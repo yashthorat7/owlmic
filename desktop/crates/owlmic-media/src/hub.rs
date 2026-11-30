@@ -119,7 +119,7 @@ impl MediaHub {
             noise: NOISE_DEFAULT,
             phone_has_ns: true,
             framing: Framing::Fit,
-            mirror: false,
+            mirror: true,
             view: State::default(),
         }
     }
