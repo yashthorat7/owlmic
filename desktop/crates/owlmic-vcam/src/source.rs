@@ -78,25 +78,31 @@ pub fn create(activate_attrs: Option<&IMFAttributes>) -> Result<IMFMediaSourceEx
         if let Some(a) = activate_attrs {
             let _ = a.CopyAllItems(&attributes);
         }
-        if let Ok(profiles) = MFCreateSensorProfileCollection() {
-            if let Ok(legacy) = MFCreateSensorProfile(&KSCAMERAPROFILE_Legacy, 0, PCWSTR::null()) {
-                let _ = legacy.AddProfileFilter(0, w!("((RES==;FRT<=30,1;SUT==))"));
-                let _ = profiles.AddProfile(&legacy);
+        let sensor_group = if let Ok(sg) = crate::register::SensorGroup::load() {
+            if let Ok(profiles) = sg.sensor_profile_collection() {
+                if let Ok(legacy) = sg.sensor_profile(&KSCAMERAPROFILE_Legacy, 0, PCWSTR::null()) {
+                    let _ = legacy.AddProfileFilter(0, w!("((RES==;FRT<=30,1;SUT==))"));
+                    let _ = profiles.AddProfile(&legacy);
+                }
+                if let Ok(hfr) =
+                    sg.sensor_profile(&KSCAMERAPROFILE_HighFrameRate, 0, PCWSTR::null())
+                {
+                    let _ = hfr.AddProfileFilter(0, w!("((RES==;FRT>=60,1;SUT==))"));
+                    let _ = profiles.AddProfile(&hfr);
+                }
+                let _ = attributes.SetUnknown(&MF_DEVICEMFT_SENSORPROFILE_COLLECTION, &profiles);
             }
-            if let Ok(hfr) =
-                MFCreateSensorProfile(&KSCAMERAPROFILE_HighFrameRate, 0, PCWSTR::null())
-            {
-                let _ = hfr.AddProfileFilter(0, w!("((RES==;FRT>=60,1;SUT==))"));
-                let _ = profiles.AddProfile(&hfr);
-            }
-            let _ = attributes.SetUnknown(&MF_DEVICEMFT_SENSORPROFILE_COLLECTION, &profiles);
-        }
+            Some(sg)
+        } else {
+            None
+        };
         let source = ComObject::new(Source {
             queue: MFCreateEventQueue()?,
             attributes,
             presentation,
             stream_attributes: stream_attributes.clone(),
             stream: Mutex::new(None),
+            _sensor_group: sensor_group,
         });
         let stream = ComObject::new(Stream::new(source.cast()?, descriptor)?);
         *source.stream.lock().unwrap_or_else(|p| p.into_inner()) = Some(stream);
@@ -113,6 +119,7 @@ struct Source {
     stream_attributes: IMFAttributes,
     /// `None` after Shutdown.
     stream: Mutex<Option<ComObject<Stream>>>,
+    _sensor_group: Option<crate::register::SensorGroup>,
 }
 
 impl Drop for Source {
