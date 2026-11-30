@@ -180,8 +180,7 @@ fn run(
                 errors = 0;
                 receiver.record_delivered();
                 preview.set_stream_size(picture.width, picture.height);
-                let (framing, mirror) = shape.get();
-                shaper.shape_into(picture, &mut out, framing, !mirror);
+                let mirror = shape_output(&mut shaper, picture, shape, &mut out);
                 feed.write(&out);
                 has_picture = true;
                 last = Instant::now();
@@ -220,4 +219,37 @@ fn run(
     receiver.clear();
     preview.clear();
     feed.placeholder();
+}
+
+fn shape_output(shaper: &mut Nv12Shaper, picture: &Nv12, shape: &Shape, out: &mut Nv12) -> bool {
+    let (framing, mirror) = shape.get();
+    shaper.shape_into(picture, out, framing, mirror);
+    mirror
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn virtual_cam_and_preview_match_mirror_setting() {
+        let mut src = Nv12::black(4, 2);
+        src.data[0] = 235;
+        src.data[4] = 235;
+        let shape = Shape::default();
+        let mut shaper = Nv12Shaper::new();
+        let mut out = Nv12::black(4, 2);
+        let mut bgra = vec![0u8; 4 * 2 * 4];
+
+        for (mirror, want_left, want_right) in [(false, true, false), (true, false, true)] {
+            shape.set(Framing::Fill, mirror);
+            let applied = shape_output(&mut shaper, &src, &shape, &mut out);
+            assert_eq!(applied, mirror);
+            src.to_bgra_scaled(4, 2, applied, &mut bgra);
+            assert_eq!(out.data[0] == 235, want_left);
+            assert_eq!(out.data[3] == 235, want_right);
+            assert_eq!(bgra[0] > 200, want_left);
+            assert_eq!(bgra[3 * 4] > 200, want_right);
+        }
+    }
 }
