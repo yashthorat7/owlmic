@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 268 208" width="268" height="208" role="img" aria-label="Zero Drop Carrier Ladder">
+  <defs>
+    <style>
+      .b-line { font: 600 11.5px ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; fill: #0A0A0A; }
+      .ui-txt { font: 500 10px ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; fill: #FFFFFF; }
+      .ui-dim { font: 500 10px ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; fill: #A1A1AA; }
+      .ui-blk { font: 600 10px ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; fill: #000000; }
+      .ui-mono { font: 500 9px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #8E8E93; }
+      .ui-hdr { font: 600 11px ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; fill: #FFFFFF; }
+    </style>
+  </defs>
+  <rect x="0.5" y="0.5" width="267" height="207" rx="14" fill="#F6F8FA" stroke="#D0D7DE" />
+  <rect x="11" y="11" width="246" height="128" rx="10" fill="#0A0A0C" stroke="#2A2A2E" />
+  <g transform="translate(11, 11)">
+    <text x="14" y="25" class="ui-hdr">Make-Before-Break</text>
+    <text x="232" y="25" text-anchor="end" class="ui-mono">30s hold</text>
+    <line x1="12" y1="36" x2="234" y2="36" stroke="#1C1C1E" />
+    <g transform="translate(12, 48)">
+      <rect x="0" y="0" width="40" height="42" rx="8" fill="#0A0A0A" stroke="#262626" />
+      <g transform="translate(11.5, 12.5) scale(0.7083)"><g fill="none" stroke="#E6E6E6" stroke-width="1.9" stroke-linecap="butt" stroke-linejoin="round"><path d="M 4 11 V 8.55 A 2.8 2.8 0 0 1 6.8 5.75 H 19.25"/>
+  <path d="M 16.5 3 L 19.25 5.75 L 16.5 8.5"/>
+  <path d="M 20 13 V 15.45 A 2.8 2.8 0 0 1 17.2 18.25 H 4.75"/>
+  <path d="M 7.5 15.5 L 4.75 18.25 L 7.5 21"/></g></g>
+      <rect x="45.5" y="0" width="40" height="42" rx="8" fill="#FFFFFF" />
+      <g transform="translate(57, 12.5) scale(0.7083)"><g fill="none" stroke="#000000" stroke-width="2.0" stroke-linecap="butt" stroke-linejoin="round"><rect x="8" y="2.75" width="8" height="5.75" rx="0.8"/>
+  <rect x="10" y="4.75" width="1.4" height="1.75" rx="0.3" fill="#000000" stroke="none"/>
+  <rect x="12.6" y="4.75" width="1.4" height="1.75" rx="0.3" fill="#000000" stroke="none"/>
+  <path d="M 6.25 8.5 H 17.75 V 13.25 L 15 16.25 H 9 L 6.25 13.25 Z"/>
+  <path d="M 12 16.25 V 21.5"/></g></g>
+      <rect x="91" y="0" width="40" height="42" rx="8" fill="#0A0A0A" stroke="#262626" />
+      <g transform="translate(102.5, 12.5) scale(0.7083)"><g fill="none" stroke="#E6E6E6" stroke-width="1.9" stroke-linecap="butt" stroke-linejoin="round"><rect x="10.6" y="10.6" width="2.8" height="2.8" rx="0.5" fill="#E6E6E6" stroke="none"/>
+  <path d="M 8.25 8.25 L 6.5 10 V 14 L 8.25 15.75"/>
+  <path d="M 5.5 5.5 L 3 8 V 16 L 5.5 18.5"/>
+  <path d="M 15.75 8.25 L 17.5 10 V 14 L 15.75 15.75"/>
+  <path d="M 18.5 5.5 L 21 8 V 16 L 18.5 18.5"/></g></g>
+      <rect x="136.5" y="0" width="40" height="42" rx="8" fill="#0A0A0A" stroke="#262626" />
+      <g transform="translate(148, 12.5) scale(0.7083)"><g fill="none" stroke="#E6E6E6" stroke-width="1.9" stroke-linecap="butt" stroke-linejoin="round"><path d="M 2.75 9.25 L 5.75 6.25 H 18.25 L 21.25 9.25"/>
+  <path d="M 5.75 12.25 L 8 10 H 16 L 18.25 12.25"/>
+  <path d="M 8.75 15.25 L 10.25 13.75 H 13.75 L 15.25 15.25"/>
+  <rect x="10.8" y="17.8" width="2.4" height="2.4" rx="0.4" fill="#E6E6E6" stroke="none"/></g></g>
+      <rect x="182" y="0" width="40" height="42" rx="8" fill="#0A0A0A" stroke="#262626" />
+      <g transform="translate(193.5, 12.5) scale(0.7083)"><g fill="none" stroke="#8E8E93" stroke-width="1.9" stroke-linecap="butt" stroke-linejoin="round"><path d="M 6.5 8.46 L 17.5 16.25 L 11.5 20.5 V 3.5 L 17.5 7.75 L 6.5 15.54"/></g></g>
+    </g>
+    <text x="77.5" y="109" text-anchor="middle" class="ui-txt">&lt;10ms</text>
+    <text x="123" y="109" text-anchor="middle" class="ui-mono">&lt;15ms</text>
+    <text x="168.5" y="109" text-anchor="middle" class="ui-mono">&lt;25ms</text>
+    <text x="214" y="109" text-anchor="middle" class="ui-mono">~45ms</text>
+  </g>
+  <text x="14" y="164" class="b-line">Zero Drop Ladder · Plug in USB</text>
+  <text x="14" y="183" class="b-line">mid call to switch seamlessly</text>
+</svg>
