@@ -55,7 +55,7 @@
 
 - **Native Hardware, Zero WebViews** &mdash; Rust 2024 engine across 13 crates using `std::thread` and bounded mailboxes. Win32 Direct2D flyout opens in `< 15 ms`, idles `< 15 MB` RAM, sub-4 MB installer. Native PipeWire, `v4l2loopback`, and KSNI on Linux.
 - **Zero-Drop Carrier Ladder** &mdash; Plug in USB mid-call and live audio/video migrates off Wi-Fi without dropping a sample (**Make-Before-Break**). 30-second **Session Hold** keeps virtual device handles alive during failover.
-- **Studio Audio DSP & Hardware Video** &mdash; 48 kHz C++ Oboe/AAudio, adaptive jitter buffer (10–30 ms), `±0.2%` cubic drift resampler, RNNoise AI suppression, and soft-knee limiter. OpenGL ES shader into hardware `MediaCodec` H.264 and atomic NV12 shared ring buffer.
+- **Studio Audio DSP & Hardware Video** &mdash; 48 kHz C++ Oboe/AAudio, adaptive jitter buffer (20 ms USB / 40 ms Wi-Fi), `±0.2%` cubic drift resampler, RNNoise AI suppression, and soft-knee limiter. OpenGL ES shader into hardware `MediaCodec` H.264 and atomic NV12 shared ring buffer.
 - **Strict Local P2P & Cryptographic Trust** &mdash; Zero cloud relays, zero accounts, zero telemetry. TOFU pairing via NIST P-256 ECDH, HKDF-SHA256, 4-digit safety code, and AES-256-GCM authenticated encryption.
 
 ---

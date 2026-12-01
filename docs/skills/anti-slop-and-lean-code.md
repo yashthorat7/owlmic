@@ -36,7 +36,7 @@ Owlmic is a high-performance, real-time media bridge where latency budgets are m
 - Avoid deep inheritance hierarchies or excessive layer-hopping (e.g., Service -> Manager -> Handler -> Processor -> Impl). Keep data flow direct and traceable.
 
 ### 4. Zero-Dependency Discipline
-- **Rust (`desktop/`)**: Standard library + bounded channels (`crossbeam_channel`). No async runtimes (Tokio is banned outside Linux `bt.rs`).
+- **Rust (`desktop/`)**: Standard library + `owlmic-hub` bounded mailboxes (`Arc<Mutex/Condvar>`). No async runtimes (Tokio is banned outside Linux `bt.rs`).
 - **Android (`android/`)**: Pure Jetpack Compose + Oboe C++. Blacklist: Retrofit, Hilt/Dagger, Room, Firebase, external analytics SDKs.
 - **Automation (`scripts/`)**: Zero-dependency standard library Python 3 only.
 - **Web (`website/`)**: React 19 + Vite + TypeScript. No heavy UI framework runtimes.

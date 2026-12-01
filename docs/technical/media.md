@@ -13,7 +13,7 @@ This document describes the capture, encoding, transmission, jitter compensation
 │  Hardware Mic Array       │                  │  Incoming Audio Datagrams  │
 │          │                │                  │             │              │
 │  Oboe / AAudio Capture    │                  │  Adaptive Jitter Buffer    │
-│  (48 kHz, 16-bit PCM mono)│                  │  (10-30 ms target depth)   │
+│  (48 kHz, 16-bit PCM mono)│                  │  (20 ms USB / 40 ms Wi-Fi) │
 │          │                │                  │             │              │
 │  [USB] PCM  │ [Wi-Fi] Opus│                  │  Cubic Drift Resampler     │
 │  (10 ms pkt)│ (48kbps FEC)│                  │  (±0.2% crystal lock)      │
@@ -21,7 +21,7 @@ This document describes the capture, encoding, transmission, jitter compensation
 │          ▼                │                  │  RNNoise, gate, level, vol │
 │   Network Transmission ───┼─────────────────►│             │              │
 │                           │                  │  WASAPI Virtual Render     │
-│                           │                  │  "Owlmic Mic (Bridge)"     │
+│                           │                  │  "Owlmic Mic (Owlmic)"     │
 +───────────────────────────+                  +────────────────────────────+
 ```
 
@@ -42,7 +42,7 @@ This document describes the capture, encoding, transmission, jitter compensation
 ### PC Audio Processing & Jitter Buffer
 - **Adaptive Jitter Buffer (`desktop/crates/owlmic-media/src/audio/mic.rs`)**:
   - Dynamically measures network jitter using arrival timestamps.
-  - Target queue depth is adaptively steered between 10 ms (wired USB) and 30 ms (Wi-Fi).
+  - Target queue depth starts at 20 ms (wired USB), 40 ms (Wi-Fi), or 80 ms (Bluetooth) and adapts dynamically up to 120 ms (200 ms hard drop cap).
   - Packets arriving out of order are re-sequenced; missing packets trigger Opus Packet Loss Concealment (PLC).
 - **Cubic Drift Resampler**:
   - Compares the average fill level of the jitter buffer against crystal oscillator variations between the phone and PC sound cards.
@@ -92,7 +92,7 @@ This document describes the capture, encoding, transmission, jitter compensation
 - **Lens (`camera.lens`)**: the front lens by default; a phone or tablet without the lens asked for uses the other one.
 - **Mirror (`camera.mirror`)**: shared between phone and PC (`on` by default); the phone's encoder always sends upright un-mirrored frames while the phone preview and PC output mirror together without double-mirroring.
 - **Ratio (`camera.ratio`)**: `full` (the default) sends everything the sensor captures, at its own aspect, nothing cut: the camera binds the sensor's own frame (4:3 unless its active area is 16:9, read through Camera2 interop), and the encoder takes its shape from the real bound frame, upright for the hold, at the plan's short side (1080p: 1440x1080 sideways, 1080x1440 upright on a 4:3 sensor; 720p: 960x720 and 720x960). The long side is rounded to a multiple of 16. Front and back lenses alike.
-  - The presets crop only because the user picked them, and keep their exact shape whichever way the phone is held: 16:9, 4:3, 1:1 or 9:16, at 1080p 1920x1080, 1440x1080, 1080x1080 or 1080x1920 (720p: 1280x720, 960x720, 720x720, 720x1280). 4:3 and 1:1 bind the sensor's 4:3 frame, 16:9 and 9:16 its 16:9 frame, so the crop loses as little of the view as it can.
+  - The presets crop only because the user picked them, and keep their exact shape whichever way the phone is held: `16:9`, `4:3`, `2:1`, `1:1`, `1:2`, `3:4` or `9:16` (at 1080p: 1920x1080, 1440x1080, 1920x960, 1080x1080, 960x1920, 1080x1440, 1080x1920). Landscape/square presets `4:3`, `3:4` and `1:1` bind the sensor's 4:3 frame; `16:9`, `9:16`, `2:1` and `1:2` bind its 16:9 frame, so the crop loses as little of the view as it can.
   - The starting bitrate follows the pixel count. The bound size is given in the sensor's own landscape terms, as CameraX compares it.
 - **Orientation (`camera.orientation`)**: Only which way is up. `auto` follows how the phone is held (CameraX `targetRotation`, with 20° hysteresis so a phone near a diagonal does not flip back and forth); `landscape` and `portrait` lock it. Turning the phone never crops or zooms. A full-frame picture flips between 4:3 and 3:4: the new encoder (and STREAM_START) comes with CameraX's new rotation, on the GL thread before the next frame, so the frame and the encoder always agree. A preset keeps its size, so it needs no new encoder.
 - **OpenGL Shaders**: Renders the preview and encoder frames on a dedicated GL thread.
@@ -110,9 +110,9 @@ This document describes the capture, encoding, transmission, jitter compensation
 ### PC Video Reassembly & Rendering
 - **Reassembly Engine (`reassembly.rs`)**:
   - Collects slices into full frames based on `frame_id`, `fragment_index`, and `fragment_count`.
-  - If a fragment is lost, the entire frame is dropped and LinkHub throttles a `KEYFRAME_REQUEST` back to the phone (max once every 500 ms).
+  - If a fragment is lost, the entire frame is dropped and LinkHub throttles a `KEYFRAME_REQUEST` back to the phone (max once every 250 ms).
 - **Backpressure & Drop Policy**: Queue depth is strictly 1 (`KEEP_ONLY_LATEST`). Intermediate frames are dropped immediately if the decoder falls behind. Multi-slice frames are preserved until the slice sequence completes to prevent partial decoding corruption or 1-frame-per-few-seconds freezes.
-- **Preview Cadence (`preview.rs`)**: Feeds the Win32 Direct2D / GDI preview at a stable 30 FPS (33 ms) update cadence while the virtual camera pipeline processes at full capture rate (up to 60 FPS).
+- **Preview Cadence (`preview.rs`)**: Feeds the Win32 Direct2D preview at up to 60 FPS (16 ms) update cadence while the virtual camera pipeline processes at full capture rate (up to 60 FPS).
 - **Visible Aperture Decoding (`decoder.rs`)**: Decodes H.264 into NV12 buffers, clipping to `MF_MT_MINIMUM_DISPLAY_APERTURE` visible width to eliminate 16-byte macroblock stride skew and preserve exact aspect ratio.
 - **Shared Memory Ring (`shared.rs`)**:
   - Writes decoded NV12 frames to a lock-free, atomic shared memory ring buffer.

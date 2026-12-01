@@ -11,7 +11,7 @@ The **Transporter** is Owlmic's networking engine, implemented in `desktop/crate
 | **7653** | **TCP** | Control channel on all IP links; Media carrier on USB debugging (via `adb reverse`) | Binary frame (`type(1) \| len(3) \| payload`) |
 | **7654** | **UDP** | Discovery beacon (probes and unicast/broadcast answers) | Fixed magic header + device identifiers |
 | **7655** | **UDP** | High-performance media datagram carrier for IP links (USB tethering, Wi-Fi) | Media header (`stream(1) \| flags(1) \| seq(4) \| ts(4)`) |
-| **RFCOMM** | **Bluetooth** | Serial Port Profile (UUID `00001101-0000-1000-8000-00805F9B34FB`) | Stream-wrapped multiplexed control & media |
+| **RFCOMM** | **Bluetooth** | Serial Port Profile (UUID `6f776c6d-6963-4000-8000-00805f9b34fb`) | Stream-wrapped multiplexed control & media |
 
 ---
 
@@ -94,7 +94,7 @@ When an active session exists on a lower-priority carrier (e.g., Wi-Fi) and a hi
 ## 5. Health Monitoring & Recovery Ladder
 
 - **Heartbeat Ping/Pong**: LinkHub transmits `PING` (`0x10`) every 1,000 ms. The receiver echoes back `PONG` (`0x11`) with the same timestamp to track round-trip time (RTT).
-- **Timeout & Watchdog**: If no packets or heartbeats arrive for 3,000 ms, the link is declared dead.
+- **Timeout & Watchdog**: If no packets or heartbeats arrive for `2,500 ms` on wired links (`2` missed heartbeats + `500 ms` slack) or `3,500 ms` on wireless links (`3` missed heartbeats + `500 ms` slack), the link is declared dead.
 - **Session Hold (30 Seconds)**: When a link dies unexpectedly, the PC does *not* teardown virtual camera or microphone devices. It enters a 30-second **Session Hold** state. If the phone reconnects on another carrier within 30 seconds, streaming resumes immediately.
 - **Anti-Flap Hysteresis**: If a carrier fails twice in succession, it is placed in a 10-second penalty box before another promotion attempt is allowed.
 

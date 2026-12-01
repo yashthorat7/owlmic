@@ -10,12 +10,13 @@ All development tasks, pre-flight checks, and platform release packaging are uni
 - **Interactive Menu**: `python scripts/menu.py`
 - **CLI Subcommands**:
   ```bash
-  python scripts/menu.py build [release|all|pc|android|windows|linux]
+  python scripts/menu.py build [release|all|desktop|pc|android|windows|linux]
   python scripts/menu.py check [--fix]
   python scripts/menu.py verify
   python scripts/menu.py clean
   python scripts/menu.py deps [--check|--fetch]
   python scripts/menu.py hooks
+  python scripts/menu.py release-update [--version X.Y.Z]
   ```
 
 ### Release Builder Backend (`scripts/core/build.py`)
@@ -71,7 +72,7 @@ All Windows packaging dependencies are tracked in `scripts/packaging/windows/dep
 - **Updating Dependencies**: When upstream releases a new driver pack or camera binary, developers update it with `python scripts/core/build.py --update-dep <name> --url <url>`, which downloads, validates, and syncs both local folders and `dependencies.json`.
 
 ### Android Packaging
-- Requires Android SDK (API 35) and Java 21 / JBR.
+- Requires Android SDK (`compileSdk 37`, `targetSdk 36`, `minSdk 26`), NDK 26+, CMake 3.22+, and JDK 17.
 - Invokes Gradle wrapper (`gradlew assembleRelease` or `gradlew assembleDebug`).
 - **On-Demand Only**: APK builds are strictly executed only when explicitly requested by the user or when invoking packaging commands (`scripts/menu.py build android` / `python scripts/core/build.py --target android`). Never compile APKs during routine development or code verification.
 

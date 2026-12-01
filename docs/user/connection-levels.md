@@ -42,5 +42,5 @@ Owlmic implements a **make-before-break** migration model:
 - Avoid guest Wi-Fi networks that have "AP Isolation" or "Client Isolation" turned on, as they prevent devices on the same network from discovering each other.
 
 ### Level 4: Bluetooth (Audio Fallback)
-- Pair your phone and PC in Windows Bluetooth settings.
-- If Wi-Fi and cables are disconnected, Owlmic will offer a **"Try Bluetooth"** button to establish an RFCOMM audio link. Note that video is disabled over Bluetooth due to bandwidth limitations.
+- Pair your phone and PC in Windows Bluetooth settings and ensure **Bluetooth** is enabled in the Connection drawer footer (with **Nearby devices** permission granted on Android 12+).
+- If Wi-Fi and cables are unavailable for 5 seconds while searching or holding a session, Owlmic automatically falls back to an RFCOMM audio link. Video is disabled over Bluetooth due to bandwidth limitations.
