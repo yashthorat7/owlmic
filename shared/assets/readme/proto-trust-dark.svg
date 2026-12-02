@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 268 108" width="268" height="108" role="img" aria-label="Zero-Trust Local Crypto">
+  <defs>
+    <style>
+      .hdr { font: 700 9.5px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #8E8E93; letter-spacing: 0.6px; }
+      .fld { font: 700 10.5px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #FFFFFF; }
+      .typ { font: 400 9px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #8E8E93; }
+      .txt { font: 500 10.5px ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; fill: #D1D1D6; }
+    </style>
+  </defs>
+  <rect x="0.5" y="0.5" width="267" height="107" rx="12" fill="#0A0A0A" stroke="#262626" />
+  <text x="14" y="23" class="hdr">CRYPTO &amp; ANTI-DOS GUARD</text>
+  <rect x="14" y="34" width="240" height="56" rx="7" fill="#121214" stroke="#262626" />
+  <text x="24" y="57" class="fld">NIST P-256 → HKDF → AES-GCM</text>
+  <text x="24" y="75" class="typ">4-digit TOFU · 64-pkt replay · 4/min cap</text>
+</svg>

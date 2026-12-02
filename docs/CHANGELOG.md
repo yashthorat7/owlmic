@@ -104,7 +104,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Trust-On-First-Use (TOFU) pairing workflow with 4-digit numeric verification code (`HMAC-SHA256`).
   - AES-256-GCM authenticated encryption for control and media on all wireless transports.
   - 64-packet replay window and strict per-direction packet sequencing.
-  - DoS mitigation: discovery rate-limiting (max 20 probes/sec) and handshake rate-limiting (max 4 per sec).
+  - DoS mitigation: discovery rate-limiting (max 20 probes/sec) and handshake rate-limiting (max 4 per min).
 - **User Interface & Design**:
   - Pure functional design system rooted in OLED pure black (`#000000`) and high-contrast status tokens.
   - Jetpack Compose interface on Android with reactive StateFlow observation from foreground service.

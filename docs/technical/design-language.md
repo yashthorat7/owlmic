@@ -35,7 +35,7 @@ Owlmic adheres to a strict **pure functional** design aesthetic:
 | `color.green` | `#30D158` | Connected, OK, healthy link (PC panel only) |
 | `color.yellow` | `#FFD60A` | Waiting for approval, reconnecting (PC panel only) |
 | `color.red` | `#FF453A` | Disconnected, error, blocked (PC panel only) |
-| `color.gap` | `#7E7E7E` | The 1 dp seam between phone tiles |
+| `color.gap` | `#727272` | The 1 px / 1 dp seam between tiles |
 | `color.ink` | `#E6E6E6` | Phone icons, the sound wave, sliders and switches; a top tile whose drawer is open (with a black icon) |
 | `color.pressed` | `#1A1A1A` | A tile while pressed |
 | `color.rule` | `#1C1C1E` | Row dividers in the phone drawers |
@@ -68,7 +68,7 @@ The phone uses no colour: green, yellow and red are the PC panel's. On the phone
 
 Rather than shipping Chromium/Electron or bloated webview engines, Owlmic PC uses a **100% native Win32 Direct2D / GDI renderer**:
 - **Geometry**: Bento layout with a fixed 312 × 312 px panel positioned above the taskbar system tray on a 1 px hairline gap (`#727272`).
-- **Rendering Architecture**: High-performance Direct2D hardware-accelerated drawing with DirectWrite typography, vector Lucide glyph paths, and double-buffered GDI memory DC fallback for offscreen testing and snapshots.
+- **Rendering Architecture**: High-performance Direct2D hardware-accelerated drawing (`ID2D1Factory` / `DCRenderTarget`) with DirectWrite typography, vector glyph paths, and offscreen GDI memory DC snapshots for testing.
 - **Instant Response**: Panel opens in < 15 ms with zero cold-start delay.
 - **Top Playground Area (312 × 250 px)**:
   - **Dot Matrix Grid & Watermark**: 18 px subtle radial dot matrix grid background with centered 152 px owl logo watermark (`opacity: 0.07`) dynamically generated from `shared/assets/brand/icon.svg` during idle and standby states. In accordance with the prototype, standby mode features pure Bauhaus minimalism with zero text pills or status overlays.
@@ -95,7 +95,7 @@ The main screen strictly replicates the Bento layout prototyped in `shared/desig
 | :--- | :--- | :--- |
 | **Top Bar** | 72 dp height (`phone.topBarDp`) | OWLMIC wordmark, **?** tile that opens Help & Info, and connection tile |
 | **Playground Area** | Flexible weight (`1f`) | Centered owl watermark on dot grid when idle; live camera preview with optical crop borders and expandable format HUD; docked/floating audio waveform; status strip |
-| **Bottom Bar** | 124 dp height (`phone.bottomBarDp`) | 3 square Bento feature tiles (Camera, Mic, Speaker) with 35 dp glyphs; tap to toggle ON/OFF, long-press for feature settings sheet |
+| **Bottom Bar** | 124 dp height (`phone.bottomBarDp`) | 3 square Bento feature tiles (Camera, Mic, Speaker) with 35 dp glyphs; tap to toggle ON/OFF |
 
 ### Key Screen Invariants & Mechanics
 - **Text & Status Signals**: Minimalist high-signal copy. The status strip shows PC state, manual selection, or user actions (tethering switch, update prompt). Searching, connecting, and reconnecting remain silent, conveyed visually by the pulsing connection tile.
@@ -104,8 +104,8 @@ The main screen strictly replicates the Bento layout prototyped in `shared/desig
   - Help and Connection tiles use 26 dp glyphs (`phone.topGlyphDp`).
   - Connection tile displays active link type (USB, Tethering, Wi-Fi, Bluetooth), or the globe icon while searching or disconnected. During negotiation, the icon breathes smoothly (`linkPulseLow`, `linkPulseMs`).
 - **Feature Tiles**:
-  - High-contrast 35 dp vector glyphs (`phone.glyphDp`) centered in 124 dp square tiles.
-  - Inverted pure white (`#FFFFFF`) with black glyphs when active; muted outline when off; dimmed when no PC is connected.
+  - High-contrast 35 dp vector glyphs (`phone.glyphDp`) centered in 124 dp square tiles on a pure `#000000` background.
+  - Active tiles switch from slashed (`*_OFF`) to solid unslashed icons; disconnected tiles dim (`dimIconAlpha: 0.3`). (Only top-bar drawer tiles invert to `#E6E6E6` with black icons when open; on PC, active bottom dock tiles invert to `#FFFFFF`.)
 - **Drawers**:
   - Slide down over the playground area with cubic easing (`DRAWER_SLIDE_MS`, `DRAWER_FADE_MS`).
   - **Connection Drawer**: Zero-dialog inline handshake sweep (`sync-beam` animated gradient line on active connecting PC row). Inline `+` / `Add PC` manual host entry. 6-column transport footer: Refresh button (spin animation), 1 px vertical divider, and 4 transport toggle buttons (USB debugging, Tethering, Wi-Fi, Bluetooth).
@@ -113,8 +113,8 @@ The main screen strictly replicates the Bento layout prototyped in `shared/desig
 - **Camera Preview & Formatting**:
   - **Auto Zoom-to-Fit**: Camera preview rendered via `GlRenderer` uses cover scaling to fill the available playground area without letterbox bars.
   - **Optical Crop Borders**: Crisp hairline guides outline target aspect ratios when explicit framing is chosen.
-  - **Format Heads-Up Display (HUD)**: Compact expandable dropdown menu at top-left (closed: `75 × 44 dp`, open: `150 × 132 dp`) featuring dual-axis easing (`CubicBezierEasing(0.16f, 1f, 0.3f, 1f)`) and Crossfade transitions for Aspect Ratio (`Auto`/Full, `16:9`, `4:3`, `2:1`, `1:1`, `1:2`, `3:4`, `9:16`) and landscape/portrait orientation toggle, paired with the Preview (`eye`/`eye-off`), Mirror, and Flip buttons. Resolution and Frame rate live in the Camera settings sheet (long-press Camera tile).
-  - **HUD Auto-Dimming**: Camera HUD controls fade to `0.2` alpha after 4 seconds idle (`controlsIdleMs`), waking immediately upon any screen touch.
+  - **Format Heads-Up Display (HUD)**: Compact expandable dropdown menu at top-left (closed: `75 × 44 dp`, open: `150 × 132 dp`) featuring dual-axis easing (`CubicBezierEasing(0.16f, 1f, 0.3f, 1f)`) and Crossfade transitions for Aspect Ratio (`Auto`/Full, `16:9`, `4:3`, `2:1`, `1:1`, `1:2`, `3:4`, `9:16`) and landscape/portrait orientation toggle, paired with the Preview (`eye`/`eye-off`), Mirror, and Flip buttons.
+  - **HUD Auto-Dimming**: Camera HUD controls fade to `0.15` alpha (`0.2` in `tokens.json`) after 4 seconds idle (`controlsIdleMs`), waking immediately upon any screen touch.
 - **Audio Waveform & Controls**:
   - Centered waveform container (`288 dp` max in mic-only mode, `236 dp` docked capsule when camera is active) using the shared `waveLevel` curve (`WAVE_THRESHOLD = 0.08`, `WAVE_EXPONENT = 0.7`, `WAVE_GAIN = 1.2`) across both platforms for peak headroom.
   - In mic-only mode, tapping the waveform opens a full-width flat black bottom quick panel with a straight `1 dp` horizontal top border line (`0x26FFFFFF`). When camera is active, tapping the docked capsule expands it upward into audio controls (voice isolation switch, independent auto-level switch, noise reduction fader, and center-filled volume fader `-12` to `+12 dB`) without stretching the internal waveform bars horizontally.
@@ -126,4 +126,4 @@ The main screen strictly replicates the Bento layout prototyped in `shared/desig
 - **Sideways & Orientation**:
   - Activity remains portrait-locked; UI responds to rotation angles (0°, 90°, 270°) by fading content, rotating icon glyphs, and reflowing drawer layouts smoothly.
 - **Single Activity Architecture**:
-  - `MainActivity.kt` observes immutable state from `AppHub`; deterministic UI decisions are calculated in `ScreenModel.kt` and tested in `ScreenModelTest.kt`.
+  - `MainActivity.kt` and `MainScreen.kt` observe immutable `StateFlow<AppState>` (`Owlmic.state`) backed by `AppHub`; deterministic UI decisions are calculated in `ScreenModel.kt` and tested in `ScreenModelTest.kt`.

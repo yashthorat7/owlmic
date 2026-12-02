@@ -66,7 +66,7 @@ Owlmic follows a strict **Trust-On-First-Use (TOFU)** security model. A new phon
 1. **Open Owlmic on PC**: Verify the Owl icon is running in your taskbar tray.
 2. **Open Owlmic on Phone**: The phone discovers your PC over Wi-Fi or USB cable within 1 second.
 3. **Check the 4-Digit Code**: The phone displays "Approve on your PC · XXXX".
-4. **Click Allow on PC**: Your PC displays a prompt showing the phone model and identical 4-digit code. Click **Allow**.
+4. **Approve on PC**: Open the PC panel's Connection drawer and click the **Pair (✓)** button next to the matching 4-digit code.
 5. Both devices derive permanent pairing keys using NIST P-256 ECDH. Subsequent connections are completely instant and automatic!`,
   },
   {
@@ -78,12 +78,12 @@ Owlmic follows a strict **Trust-On-First-Use (TOFU)** security model. A new phon
 Once paired, Owlmic operates transparently.
 
 ### Controls & Toggles
-- **Mic Tile**: Tap to turn microphone capture ON or OFF. High-contrast white when ON. Live audio level meter bounces dynamically.
-- **Camera Tile**: Tap to turn video streaming ON or OFF. Flip button switches between front and rear lenses.
+- **Mic Tile**: Tap to turn microphone capture ON or OFF. The Mic icon switches from slashed to solid when ON, and the live audio waveform responds dynamically.
+- **Camera Tile**: Tap to turn video streaming ON or OFF. The camera HUD lets you adjust ratio, preview visibility, mirror, and flip lenses.
 - **Speaker Tile**: Tap to stream your PC's audio playback through your phone speaker or headphones.
 
 ### Selecting in Meeting Apps
-- **Discord**: User Settings -> Voice & Video -> Input: **Owlmic Mic (Owlmic Bridge)**, Camera: **Owlmic Cam**.
+- **Discord**: User Settings -> Voice & Video -> Input: **Owlmic Mic (Owlmic)**, Camera: **Owlmic Cam**.
 - **Zoom / Teams / Meet**: Select **Owlmic Mic** as microphone and **Owlmic Cam** as camera.
 - **OBS Studio**: Add Audio Input Capture source -> **Owlmic Mic**.`,
   },
@@ -109,12 +109,10 @@ Upgrading from Wi-Fi to USB is seamless: the new connection is proven in the bac
     category: 'User Guides',
     content: `# Troubleshooting & Repair
 
-### One-Click Repair
-If Owlmic Mic or Cam shows an error:
-1. Click the Owl icon in your PC tray.
-2. If an alert banner appears, click **Repair**.
-3. Accept the Windows UAC elevation prompt.
-4. The automated script re-registers camera filters, restores Windows audio endpoints, and verifies firewall rules.
+### Repairing Drivers & Firewall
+If the Owlmic tray tooltip reports a repair is needed or a virtual device is missing:
+1. Re-run \`Owlmic-Setup-1.1.0.exe\`, or run \`setup-audio-device.ps1 -Silent\` and \`owlmic.exe --register-camera\` in an Administrator PowerShell terminal.
+2. Accept the Windows UAC elevation prompt to restore audio endpoints, re-register camera filters, and refresh firewall rules.
 
 ### Common Fixes
 - **Phone cannot find PC**: Ensure both devices are on the same Wi-Fi network and AP Isolation is disabled. Try entering your PC's IP address directly under the connection tile -> "Add PC by address".
@@ -140,7 +138,7 @@ If Owlmic Mic or Cam shows an error:
 ### Windows
 1. Open Windows Settings -> Apps -> Installed apps.
 2. Find Owlmic and click **Uninstall**.
-3. The uninstaller removes application binaries, deregisters virtual camera filters, cleans up audio endpoints, and restores Windows default devices.
+3. The uninstaller removes application binaries, deregisters virtual camera filters, cleans up audio endpoints and \`%APPDATA%\\Owlmic\`, and restores Windows default devices.
 
 ### Android
 Long press Owlmic -> tap **Uninstall**.`,
@@ -154,7 +152,7 @@ Long press Owlmic -> tap **Uninstall**.`,
 ### Core Invariants
 - **Client/Server Division**: Phone is always the client; PC is always the server.
 - **Hub & Mailbox Concurrency**: Decoupled supervised thread hubs communicating via bounded channels.
-- **No Async Runtime on PC**: Strictly standard threads (\`std::thread\`) and crossbeam channels. Zero Tokio outside Linux Bluetooth.
+- **No Async Runtime on PC**: Strictly standard threads (\`std::thread\`) and \`owlmic-hub\` bounded mailboxes. Zero Tokio outside Linux Bluetooth.
 - **Real-time Safety**: Audio loops never block on network I/O. Video uses queue depth = 1 (\`KEEP_ONLY_LATEST\`).
 
 ### The Hubs
@@ -178,7 +176,7 @@ Long press Owlmic -> tap **Uninstall**.`,
 
 ### Health & Supervision
 - 1,000 ms ping/pong heartbeat interval.
-- 3,000 ms socket timeout threshold.
+- **Timeout**: 2,500 ms (wired) / 3,500 ms (wireless) heartbeat timeout threshold.
 - 30-second session hold retains virtual devices on PC during temporary carrier drops.`,
   },
   {
@@ -224,7 +222,7 @@ All integers are big-endian. Text strings are UTF-8.
 ### Audio Pipeline
 - Android Oboe / AAudio native capture at 48,000 Hz 16-bit PCM mono.
 - 10 ms packet interval (20 ms over Bluetooth).
-- Adaptive jitter buffer (10-30 ms target depth).
+- Adaptive jitter buffer (20 ms USB, 40 ms Wi-Fi, 80 ms Bluetooth; up to 120 ms).
 - Cubic drift resampler steers playback pitch within ±0.2% to lock crystal clocks without audible artifacts.
 - Integrated RNNoise neural network speech enhancement.
 
@@ -259,7 +257,7 @@ All integers are big-endian. Text strings are UTF-8.
 - **KDF**: HKDF-SHA256 (RFC 5869).
 - **Encryption**: AES-256-GCM with 96-bit nonces and 128-bit authentication tags.
 - **Replay Protection**: 64-packet bitmask replay window.
-- **Rate Limits**: Max 20 probe answers/second, max 4 handshakes/second.`,
+- **Rate Limits**: Max 20 probe answers/second, max 4 handshakes/minute.`,
   },
   {
     id: 'design-language',

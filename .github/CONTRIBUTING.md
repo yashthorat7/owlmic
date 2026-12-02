@@ -27,7 +27,7 @@ cargo clippy --all-targets -- -D warnings
 > Tests that interact with system audio or device registry keys are marked `#[ignore]` and run only when explicitly targeted (`cargo test -- --ignored`).
 
 ### 1.2 Android App (`android/`)
-**Prerequisites**: JDK 17 (Eclipse Temurin or OpenJDK), Android SDK (API 34+), Android NDK (r26+), CMake 3.22+.
+**Prerequisites**: JDK 17 (Eclipse Temurin or OpenJDK), Android SDK (API 36+, `compileSdk 37`), Android NDK (r26+), CMake 3.22+.
 
 ```bash
 # 1. Navigate to android directory
@@ -101,6 +101,6 @@ Never hardcode colors, strings, or settings in platform code. Edit the shared JS
 4. **Strict Binary Ban in Git**:
    - Never commit compiled binaries (`.apk`, `.exe`, `.dll`, `.so`, `.zip`, `.aab`). Releases are distributed via GitHub Releases and CI artifacts.
 5. **Product Name Spelling**:
-   - The product name is strictly **Owlmic** (or **owlmic** in lowercase contexts, as defined in `design/copy.json`). Capitalizing the second syllable or hyphenating is forbidden.
+   - The product name is strictly **Owlmic** (or **owlmic** in lowercase contexts, as defined in `shared/design/copy.json`). Capitalizing the second syllable or hyphenating is forbidden.
 6. **Green CI Required**:
    - All automated GitHub Actions checks (PC tests/clippy, Android tests/lint, product name validation) must pass before merging.

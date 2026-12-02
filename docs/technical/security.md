@@ -78,4 +78,4 @@ From `sessionMaster`, three 32-byte keys are derived via HKDF-Expand:
 - **Sequence Number Exhaustion**: Sequence numbers never wrap. Before a 32-bit sequence counter overflows, the transport is cleanly re-negotiated to generate fresh ephemeral keys.
 - **Abuse & DoS Mitigation**:
   - Probe Answer Rate: At most 20 probe answers per second per network interface.
-  - Handshake Rate: At most 4 handshakes per second per remote IP.
+  - Handshake Rate: At most 4 handshakes per minute per remote IP (loopback exempted).

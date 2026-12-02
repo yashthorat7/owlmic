@@ -905,6 +905,16 @@ mod tests {
             self.1.load(Ordering::SeqCst)
         }
 
+        fn wait_closed(&self) -> bool {
+            for _ in 0..200 {
+                if self.closed() {
+                    return true;
+                }
+                std::thread::sleep(Duration::from_millis(5));
+            }
+            false
+        }
+
         /// Every frame so far, waiting for at least `n`. Frames after WELCOME are opened with
         /// `keys` (the PC's direction), as the phone would.
         fn frames(&self, n: usize, keys: Option<Key>) -> Vec<Message> {
@@ -1069,15 +1079,15 @@ mod tests {
         let t = Instant::now();
         r.hub.tick(t + Duration::from_millis(1500));
         assert!(!r.saw(|e| matches!(e, LinkEvent::Stalled { .. })));
-        // WELCOME, SETTINGS, SWITCH and a PING.
+        // HELLO_ACK, WELCOME, SETTINGS, SWITCH and a PING.
         assert_eq!(
-            restarts(&wire, 4),
+            restarts(&wire, 5),
             0,
             "no packet yet, but it only just started"
         );
         r.hub.tick(t + Duration::from_millis(3200));
         assert!(r.saw(|e| matches!(e, LinkEvent::Stalled { stream: 1, .. })));
-        assert_eq!(restarts(&wire, 6), 1, "now the first step");
+        assert_eq!(restarts(&wire, 7), 1, "now the first step");
         assert!(!wire.closed());
     }
 
@@ -1106,7 +1116,7 @@ mod tests {
             session_id: [4; 16],
             settings: BTreeMap::new(),
         });
-        assert!(old.closed(), "the old session's link went");
+        assert!(old.wait_closed(), "the old session's link went");
         let keys = phone.session.as_ref().unwrap().pc_to_phone;
         assert!(
             new.frames(4, Some(keys))

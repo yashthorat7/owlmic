@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 268 148" width="268" height="148" role="img" aria-label="Android 8.0+">
+  <defs>
+    <style>
+      .os-ttl { font: 700 13.5px ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; fill: #0A0A0A; }
+      .os-ver { font: 600 10px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #57606A; }
+      .drv { font: 600 11.5px ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; fill: #374151; }
+      .sub { font: 400 10.5px ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; fill: #57606A; }
+    </style>
+  </defs>
+  <rect x="0.5" y="0.5" width="267" height="147" rx="12" fill="#F6F8FA" stroke="#D0D7DE" />
+  <g transform="translate(17, 15.5)"><g fill="none" stroke="#0A0A0A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 14.5 C2.5 9.2 5.8 6.5 10 6.5 C14.2 6.5 17.5 9.2 17.5 14.5 Z"/><line x1="6.4" y1="6.6" x2="4.4" y2="3.2"/><line x1="13.6" y1="6.6" x2="15.6" y2="3.2"/><circle cx="7.4" cy="11" r="1" fill="#0A0A0A" stroke="none"/><circle cx="12.6" cy="11" r="1" fill="#0A0A0A" stroke="none"/></g></g>
+  <text x="45" y="30.5" class="os-ttl">Android 8.0+</text>
+  <text x="252" y="30.5" text-anchor="end" class="os-ver">API 26+ · .apk</text>
+  <line x1="1" y1="50" x2="267" y2="50" stroke="#E5E7EB" />
+  <text x="17" y="74" class="drv">Client &amp; Hardware Capture</text>
+  <text x="17" y="94" class="sub">Zero-alloc Oboe / AAudio 48 kHz</text>
+  <text x="17" y="112" class="sub">CameraX GPU OpenGL · MediaCodec</text>
+  <text x="17" y="134" class="os-ver">Always client · foreground service</text>
+</svg>

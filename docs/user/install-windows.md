@@ -33,7 +33,7 @@ Owlmic for PC runs as a lightweight, per-user background application in your Win
 
 ## 3. What Gets Installed
 
-Owlmic installs files into `%LOCALAPPDATA%\Programs\Owlmic`:
+Owlmic installs files into `%ProgramFiles%\Owlmic` (`C:\Program Files\Owlmic`):
 - `owlmic.exe`: The primary background application and tray coordinator.
 - `owlmic_vcam.dll`: High-performance Media Foundation virtual camera driver for Windows 11.
 - `softcam.dll`: DirectShow virtual camera driver filter for Windows 10 compatibility.
@@ -48,12 +48,12 @@ Settings and pairing tokens are stored securely in:
 ## 4. Verifying Installation
 
 1. Look for the **Owl icon** in your Windows notification area (system tray, next to the clock).
-2. Right-click or left-click the Owl icon:
+2. Click the Owl icon:
    - The Owlmic tray panel will slide open above the taskbar.
-   - You should see tiles for **Owlmic Mic**, **Owlmic Cam**, and **Speaker**.
+   - You should see the 5-button bottom dock (**Connection**, **Camera**, **Mic**, **Speaker**, **Help**) and the main playground area.
 3. Open Windows Settings (`Win + I`) -> **System** -> **Sound**:
    - Under **Input**, verify that **Owlmic Mic** is listed as an available recording device.
 4. Open the Windows **Camera** app:
    - Verify that **Owlmic Cam** is available in your camera switcher.
 
-If either device shows an alert, see [`troubleshooting.md`](troubleshooting.md) or click the **Repair** button in the Owlmic tray panel.
+If either device shows an issue, see [`troubleshooting.md`](troubleshooting.md).

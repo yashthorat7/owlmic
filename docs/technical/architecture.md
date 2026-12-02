@@ -45,7 +45,7 @@ Owlmic enforces a strict, asymmetrical role division:
 Both client and server organize functionality into decoupled **Hubs** that communicate strictly through bounded message queues (mailboxes) and broadcast state updates.
 
 ### Desktop Concurrency Rules (Rust)
-- **Standard Threads + Bounded Channels**: The desktop application uses Rust `std::thread` and bounded channels (`crossbeam_channel` or `std::sync::mpsc`). Unbounded queues are strictly forbidden to prevent memory leaks under backpressure.
+- **Standard Threads + Bounded Mailboxes**: The desktop application uses Rust `std::thread` and `owlmic-hub` bounded mailboxes (`Outbox`/`Inbox` backed by `Mutex` + `Condvar`). Unbounded queues are forbidden to prevent memory leaks under backpressure.
 - **Strict No-Async Invariant**: Async runtimes (such as Tokio) are **strictly prohibited** in the desktop app core. Thread pools and blocking I/O with explicit timeouts provide predictable, deterministic, real-time audio and video delivery.
   - *Exception*: Tokio is permitted exclusively in Linux Bluetooth RFCOMM handling (`desktop/crates/owlmic-link/src/bt.rs`) due to the async requirements of the `bluer` D-Bus crate.
 - **Supervision**: Every hub runs inside a supervised thread loop. If an unhandled panic occurs within a non-critical worker, the supervisor logs the event, cleans up stale handles, and restarts the hub state machine cleanly.
@@ -95,4 +95,4 @@ Both client and server organize functionality into decoupled **Hubs** that commu
 To prevent creeping latency and memory exhaustion:
 1. **Audio Latency Budget**: Total round-trip audio buffer depth is clamped to ≤ 20 ms on USB and ≤ 40 ms on Wi-Fi. Audio exceeding the hard drop threshold (200 ms) is purged.
 2. **Video Backpressure (`KEEP_ONLY_LATEST`)**: Queue depth for video processing is strictly 1. When the decoder or transport falls behind, older intermediate frames are dropped immediately to favor real-time freshness over playback history.
-3. **Socket Timeouts**: Every network socket has an explicit read/write timeout (maximum 3,000 ms). Blocking indefinitely on I/O is strictly disallowed.
+3. **Socket Timeouts**: Network sockets enforce explicit read/write timeouts (`3,000 ms` initial channel-byte read, `5,000 ms` write timeout, and `150,000 ms` control read backstop to accommodate the 2-minute approval window while 1-second heartbeats catch dead links early). Blocking indefinitely on I/O is disallowed.

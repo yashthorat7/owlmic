@@ -4,9 +4,9 @@ This document covers Owlmic's configuration management, versioned key-value stor
 
 ---
 
-## 1. Single Source of Truth (`design/settings.json`)
+## 1. Single Source of Truth (`shared/design/settings.json`)
 
-All setting keys, allowable value enums, scopes, and target UI visibility rules are declared centrally in `design/settings.json`. Both the Android client and the Windows application compile their setting models directly from this schema.
+All setting keys, allowable value enums, scopes, and target UI visibility rules are declared centrally in `shared/design/settings.json`. Both the Android client and the Windows application compile their setting models directly from this schema.
 
 ### Schema Fields
 - `id`: Dotted string identifier (e.g., `camera.quality`, `mic.noiseReduction`).
@@ -67,7 +67,7 @@ Shared settings synchronize via `SETTINGS` (`0x21`) control messages:
 
 ### Offline & Transport Link Configuration
 - Transport links (`link.usbDebugging`, `link.usbTethering`, `link.wifi`, `link.bluetooth`) can be toggled on the PC companion at any time, even before a phone connects.
-- While offline, transport settings persist to the PC's general settings (`d.general`). Upon phone connection, active transport preferences automatically synchronize to the phone pairing book and link monitors.
+- While offline, transport settings persist to the PC's general settings (`StoreData.general` in `owlmic.json`). Upon phone connection, active transport preferences automatically synchronize to the phone pairing book and link monitors.
 
 ---
 

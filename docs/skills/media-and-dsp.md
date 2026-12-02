@@ -10,7 +10,7 @@
 [Android Phone]                                           [PC Server]
 Hardware Mic Array                                        Incoming Audio Datagrams
        │                                                              │
-Oboe / AAudio C++ Capture (48 kHz, 16-bit mono)           Adaptive Jitter Buffer (10-30 ms)
+Oboe / AAudio C++ Capture (48 kHz, 16-bit mono)           Adaptive Jitter Buffer (20-40 ms)
        │                                                              │
 [USB] PCM  │  [Wi-Fi] Opus (48 kbps)                      Cubic Drift Resampler (±0.2%)
        │                                                              │
@@ -34,7 +34,7 @@ Network Transmission (UDP :7655 / TCP :7653) ───────────�
    - **Zero heap allocations on the audio callback thread**: all sample transfer buffers and ring queues must be pre-allocated during pipeline initialization.
    - Voice isolation (`mic.isolation`): binds Android `AcousticEchoCanceler` to the microphone session, engages `EchoSuppressor` (-24 dB residual suppression) when speaker loopback is active, and refreshes `CallMode` automatically on headset connect/disconnect (`OutputChanged`). Android `NoiseSuppressor.enabled` toggles live on the active Oboe session without reopening the stream.
 4. **PC Jitter Buffer & Drift Resampler**:
-   - Adaptive jitter buffer targets 10 ms depth on wired links and 20–30 ms on Wi-Fi. Missing packets trigger Opus Packet Loss Concealment (PLC).
+   - Adaptive jitter buffer targets 20 ms depth on wired USB links, 40 ms on Wi-Fi, and 80 ms on Bluetooth (adapting up to 120 ms, with a 200 ms hard latency cap). Missing packets trigger Opus Packet Loss Concealment (PLC).
    - Cubic drift resampler adjusts playback rate by at most **$\pm 0.2\%$** to lock to the phone's crystal oscillator without audible clicks or skips.
 5. **PC DSP Chain Order**:
    - Execute strictly per frame: `Room Noise Floor` (measured on aligned pre-RNNoise raw audio when denoiser runs, ignoring `vad >= 0.65`, `-99 dBFS` zero threshold) -> `RNNoise / nnnoiseless mix` (`0%` at 0, `15–60%` at 1–4, `75%` at 5 when phone NS exists or `100%`, `100%` at 6–10) -> `Noise Gate (-30 dB)` -> `Speech Normalization (AGC to -20 dBFS, -20..+36 dB with eased distance re-anchoring)` -> `Volume gain` -> `Soft-knee limiter (threshold 28,000)`.
@@ -71,7 +71,7 @@ Network Transmission (UDP :7655 / TCP :7653) ───────────�
    - Presets maintain exact aspect ratios (16:9, 4:3, 1:1, 9:16). PC applies `Fit` (letterbox) or `Fill` (crop) via virtual camera settings.
 4. **Loss Recovery**:
    - If any fragment of an H.264 frame is lost, the entire frame is dropped.
-   - PC reassembly engine issues a throttled `KEYFRAME_REQUEST` (`0x24`) back to the phone, rate-limited to at most once per 500 ms.
+   - PC reassembly engine issues a throttled `KEYFRAME_REQUEST` (`0x24`) back to the phone, rate-limited to at most once per 250 ms.
 5. **Visible Aperture Decoding & Shared Memory**:
    - Decoded NV12 frames are clipped to `MF_MT_MINIMUM_DISPLAY_APERTURE` to strip 16-byte macroblock stride skew.
    - Decoded frames are committed to an atomic, lock-free ring buffer for zero-copy consumption by `owlmic_vcam.dll` or `v4l2loopback`.
