@@ -234,6 +234,7 @@ fn a_standby_links_carrier_is_proven_with_its_own_keys_and_media_moves_there() {
     let pc = pc();
     let mut phone = SimPhone::new(1);
     let (w1, mut r1, auth1) = pc.link(&mut phone, Decision::Known, [5; 16]);
+    pc.next(|e| matches!(e, LinkEvent::LinkUp { .. }));
     assert!(matches!(message(&mut r1), Some(Message::Switch(_))));
     let (mut mw1, mut mr1) = pc.open(CHANNEL_MEDIA);
     mw1.media(&carrier_hello_packet([5; 16], &auth1)).unwrap();

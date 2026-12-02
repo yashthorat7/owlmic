@@ -1079,15 +1079,15 @@ mod tests {
         let t = Instant::now();
         r.hub.tick(t + Duration::from_millis(1500));
         assert!(!r.saw(|e| matches!(e, LinkEvent::Stalled { .. })));
-        // WELCOME, SETTINGS, SWITCH and a PING.
+        // HELLO_ACK, WELCOME, SETTINGS, SWITCH and a PING.
         assert_eq!(
-            restarts(&wire, 4),
+            restarts(&wire, 5),
             0,
             "no packet yet, but it only just started"
         );
         r.hub.tick(t + Duration::from_millis(3200));
         assert!(r.saw(|e| matches!(e, LinkEvent::Stalled { stream: 1, .. })));
-        assert_eq!(restarts(&wire, 6), 1, "now the first step");
+        assert_eq!(restarts(&wire, 7), 1, "now the first step");
         assert!(!wire.closed());
     }
 
