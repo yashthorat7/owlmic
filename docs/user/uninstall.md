@@ -12,15 +12,16 @@ Owlmic provides an automated uninstaller that cleanly deregisters all virtual ca
 1. Open Windows **Settings** (`Win + I`) -> **Apps** -> **Installed apps** (or **Apps & features**).
 2. Search for **Owlmic**.
 3. Click the three dots `...` and select **Uninstall**.
-4. When prompted by Windows UAC, click **Yes** to allow `setup-audio-device.ps1 -Uninstall` to remove the virtual audio cable driver and restore your previous default audio endpoints.
+4. When prompted by Windows UAC, click **Yes** to allow `setup-audio-device.ps1 -Uninstall -Silent` to remove the virtual audio cable driver and restore your previous default audio endpoints.
 5. Follow the uninstaller prompts. The uninstaller removes:
    - Application binaries (`owlmic.exe`, `owlmic_vcam.dll`, `softcam.dll`).
-   - Virtual camera COM registrations.
+   - Virtual camera registrations (`owlmic.exe --unregister-camera`).
    - Autostart registry keys under `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`.
    - Windows Defender Firewall rules for port 7653, 7654, and 7655.
+   - Local settings and pairing history under `%APPDATA%\Owlmic`.
 
-### Optional: Removing Settings & Pairing History
-To remove your local device pairings and settings:
+### Manual Settings Cleanup (If Needed)
+If you ever removed Owlmic manually or want to reset pairings without uninstalling:
 1. Press `Win + R`, type `%APPDATA%`, and press Enter.
 2. Delete the `Owlmic` directory (`%APPDATA%\Owlmic`).
 

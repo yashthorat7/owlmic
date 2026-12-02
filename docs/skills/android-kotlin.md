@@ -9,11 +9,11 @@
   - `android/app`:
     - Jetpack Compose UI (`MainActivity.kt`, `MainScreen.kt`, `Theme.kt`).
     - Foreground service (`OwlmicService.kt`) with persistent notification (`Notifier.kt`).
-    - UI coordinator (`AppHub.kt`) and screen state model (`ScreenModel.kt`).
+    - UI coordinator (`hub/AppHub.kt`) and screen state model (`ui/ScreenModel.kt`).
   - `android/core`:
     - Protocol v3 framing and message serialization (`proto/`).
     - The Transporter link state machine (`link/LinkHub.kt`, `Carriers.kt`, `Ranker.kt`, `Watchdog.kt`).
-    - Settings store and cryptographic key wrapper (`settings/Store.kt`).
+    - Settings hub, store, and cryptographic key wrapper (`settings/SettingsHub.kt`, `Store.kt`, `KeyWrapper.kt`).
   - `android/media`:
     - Native Oboe / AAudio C++ real-time microphone capture.
     - CameraX GPU OpenGL surface processing and hardware H.264 encoder.

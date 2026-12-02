@@ -905,6 +905,16 @@ mod tests {
             self.1.load(Ordering::SeqCst)
         }
 
+        fn wait_closed(&self) -> bool {
+            for _ in 0..200 {
+                if self.closed() {
+                    return true;
+                }
+                std::thread::sleep(Duration::from_millis(5));
+            }
+            false
+        }
+
         /// Every frame so far, waiting for at least `n`. Frames after WELCOME are opened with
         /// `keys` (the PC's direction), as the phone would.
         fn frames(&self, n: usize, keys: Option<Key>) -> Vec<Message> {
@@ -1106,7 +1116,7 @@ mod tests {
             session_id: [4; 16],
             settings: BTreeMap::new(),
         });
-        assert!(old.closed(), "the old session's link went");
+        assert!(old.wait_closed(), "the old session's link went");
         let keys = phone.session.as_ref().unwrap().pc_to_phone;
         assert!(
             new.frames(4, Some(keys))

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 156 72" width="156" height="72" role="img" aria-label="&lt; 4 MB Win32 installer">
+  <defs>
+    <style>
+      .val { font: 700 18.5px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #0A0A0A; letter-spacing: -0.4px; }
+      .sub { font: 500 11px ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; fill: #57606A; }
+    </style>
+  </defs>
+  <rect x="0.5" y="0.5" width="155" height="71" rx="11" fill="#F6F8FA" stroke="#D0D7DE" />
+  <text x="16" y="33" class="val">&lt; 4 MB</text>
+  <text x="16" y="54" class="sub">Win32 installer</text>
+</svg>

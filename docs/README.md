@@ -31,9 +31,9 @@ Deep-dive architectural specifications, protocols, media pipelines, and develope
 | **[`protocol.md`](technical/protocol.md)** | Wire protocol version 3 framing, control messages, media headers, test vectors |
 | **[`media.md`](technical/media.md)** | Real-time audio (AAudio/Opus/PCM), video (CameraX/H.264/NV12), and speaker loopback pipelines |
 | **[`virtual-devices.md`](technical/virtual-devices.md)** | Owlmic Mic (WASAPI bridge), Owlmic Cam (Windows 11 MF & Windows 10 DirectShow), repair engine |
-| **[`settings.md`](technical/settings.md)** | Synchronized versioned settings (`design/settings.json`), store format, persistence |
+| **[`settings.md`](technical/settings.md)** | Synchronized versioned settings (`shared/design/settings.json`), store format, persistence |
 | **[`security.md`](technical/security.md)** | P-256 ECDH, HKDF-SHA256, AES-256-GCM wireless encryption, replay protection, rate limits |
-| **[`design-language.md`](technical/design-language.md)** | OLED pure black UI tokens, typography, native GDI win32 panel, Jetpack Compose |
+| **[`design-language.md`](technical/design-language.md)** | OLED pure black UI tokens, typography, native Direct2D Win32 panel, Jetpack Compose |
 | **[`building.md`](technical/building.md)** | Building Android (Gradle/NDK) and PC (Cargo/MSVC/GNU), dependencies, environment setup |
 | **[`releasing.md`](technical/releasing.md)** | Packaging Inno Setup installer, APK/AAB signing, GitHub Releases, Google Play distribution |
 
@@ -103,7 +103,7 @@ Specialized context rulebooks routed from the root [`AGENTS.md`](../AGENTS.md) a
 | **Audio Frame Interval** | `10 ms` (20 ms on BT) | [`media.md`](technical/media.md) | 480 samples per packet (960 on BT) for ultra-low latency |
 | **Max Video Packet** | `1,200 bytes` | [`protocol.md`](technical/protocol.md) | H.264 slice size to keep IP datagrams within 1,232 bytes (MTU-safe) |
 | **Heartbeat Interval** | `1,000 ms` | [`transporter.md`](technical/transporter.md) | Ping/pong liveness verification between endpoints |
-| **Connection Timeout** | `3,000 ms` | [`transporter.md`](technical/transporter.md) | Reconnect trigger threshold upon lost heartbeats |
+| **Connection Timeout** | `2,500 ms` wired / `3,500 ms` wireless | [`transporter.md`](technical/transporter.md) | Reconnect trigger threshold upon lost heartbeats |
 | **Pairing Approval Timeout** | `120,000 ms` | [`security.md`](technical/security.md) | User authorization wait window on PC |
 | **Max Frame Payload** | `1 MiB` | [`protocol.md`](technical/protocol.md) | Framing memory exhaustion safety bound |
 

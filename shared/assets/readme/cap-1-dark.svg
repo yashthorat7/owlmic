@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 268 208" width="268" height="208" role="img" aria-label="1080p60 Virtual Camera">
+  <defs>
+    <style>
+      .b-line { font: 600 11.5px ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; fill: #FFFFFF; }
+      .ui-txt { font: 500 10px ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; fill: #FFFFFF; }
+      .ui-dim { font: 500 10px ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; fill: #A1A1AA; }
+      .ui-blk { font: 600 10px ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; fill: #000000; }
+      .ui-mono { font: 500 9px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #8E8E93; }
+      .ui-hdr { font: 600 11px ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; fill: #FFFFFF; }
+    </style>
+  </defs>
+  <rect x="0.5" y="0.5" width="267" height="207" rx="14" fill="#0A0A0A" stroke="#262626" />
+  <rect x="11" y="11" width="246" height="128" rx="10" fill="#000000" stroke="#262626" />
+  <g transform="translate(11, 11)">
+    <circle cx="16" cy="14" r="0.85" fill="#1E1E22" /><circle cx="16" cy="30" r="0.85" fill="#1E1E22" /><circle cx="16" cy="46" r="0.85" fill="#1E1E22" /><circle cx="16" cy="62" r="0.85" fill="#1E1E22" /><circle cx="16" cy="78" r="0.85" fill="#1E1E22" /><circle cx="16" cy="94" r="0.85" fill="#1E1E22" /><circle cx="16" cy="110" r="0.85" fill="#1E1E22" /><circle cx="32" cy="14" r="0.85" fill="#1E1E22" /><circle cx="32" cy="30" r="0.85" fill="#1E1E22" /><circle cx="32" cy="46" r="0.85" fill="#1E1E22" /><circle cx="32" cy="62" r="0.85" fill="#1E1E22" /><circle cx="32" cy="78" r="0.85" fill="#1E1E22" /><circle cx="32" cy="94" r="0.85" fill="#1E1E22" /><circle cx="32" cy="110" r="0.85" fill="#1E1E22" /><circle cx="48" cy="14" r="0.85" fill="#1E1E22" /><circle cx="48" cy="30" r="0.85" fill="#1E1E22" /><circle cx="48" cy="46" r="0.85" fill="#1E1E22" /><circle cx="48" cy="62" r="0.85" fill="#1E1E22" /><circle cx="48" cy="78" r="0.85" fill="#1E1E22" /><circle cx="48" cy="94" r="0.85" fill="#1E1E22" /><circle cx="48" cy="110" r="0.85" fill="#1E1E22" /><circle cx="64" cy="14" r="0.85" fill="#1E1E22" /><circle cx="64" cy="30" r="0.85" fill="#1E1E22" /><circle cx="64" cy="46" r="0.85" fill="#1E1E22" /><circle cx="64" cy="62" r="0.85" fill="#1E1E22" /><circle cx="64" cy="78" r="0.85" fill="#1E1E22" /><circle cx="64" cy="94" r="0.85" fill="#1E1E22" /><circle cx="64" cy="110" r="0.85" fill="#1E1E22" /><circle cx="80" cy="14" r="0.85" fill="#1E1E22" /><circle cx="80" cy="30" r="0.85" fill="#1E1E22" /><circle cx="80" cy="46" r="0.85" fill="#1E1E22" /><circle cx="80" cy="62" r="0.85" fill="#1E1E22" /><circle cx="80" cy="78" r="0.85" fill="#1E1E22" /><circle cx="80" cy="94" r="0.85" fill="#1E1E22" /><circle cx="80" cy="110" r="0.85" fill="#1E1E22" /><circle cx="96" cy="14" r="0.85" fill="#1E1E22" /><circle cx="96" cy="30" r="0.85" fill="#1E1E22" /><circle cx="96" cy="46" r="0.85" fill="#1E1E22" /><circle cx="96" cy="62" r="0.85" fill="#1E1E22" /><circle cx="96" cy="78" r="0.85" fill="#1E1E22" /><circle cx="96" cy="94" r="0.85" fill="#1E1E22" /><circle cx="96" cy="110" r="0.85" fill="#1E1E22" /><circle cx="112" cy="14" r="0.85" fill="#1E1E22" /><circle cx="112" cy="30" r="0.85" fill="#1E1E22" /><circle cx="112" cy="46" r="0.85" fill="#1E1E22" /><circle cx="112" cy="62" r="0.85" fill="#1E1E22" /><circle cx="112" cy="78" r="0.85" fill="#1E1E22" /><circle cx="112" cy="94" r="0.85" fill="#1E1E22" /><circle cx="112" cy="110" r="0.85" fill="#1E1E22" /><circle cx="128" cy="14" r="0.85" fill="#1E1E22" /><circle cx="128" cy="30" r="0.85" fill="#1E1E22" /><circle cx="128" cy="46" r="0.85" fill="#1E1E22" /><circle cx="128" cy="62" r="0.85" fill="#1E1E22" /><circle cx="128" cy="78" r="0.85" fill="#1E1E22" /><circle cx="128" cy="94" r="0.85" fill="#1E1E22" /><circle cx="128" cy="110" r="0.85" fill="#1E1E22" /><circle cx="144" cy="14" r="0.85" fill="#1E1E22" /><circle cx="144" cy="30" r="0.85" fill="#1E1E22" /><circle cx="144" cy="46" r="0.85" fill="#1E1E22" /><circle cx="144" cy="62" r="0.85" fill="#1E1E22" /><circle cx="144" cy="78" r="0.85" fill="#1E1E22" /><circle cx="144" cy="94" r="0.85" fill="#1E1E22" /><circle cx="144" cy="110" r="0.85" fill="#1E1E22" /><circle cx="160" cy="14" r="0.85" fill="#1E1E22" /><circle cx="160" cy="30" r="0.85" fill="#1E1E22" /><circle cx="160" cy="46" r="0.85" fill="#1E1E22" /><circle cx="160" cy="62" r="0.85" fill="#1E1E22" /><circle cx="160" cy="78" r="0.85" fill="#1E1E22" /><circle cx="160" cy="94" r="0.85" fill="#1E1E22" /><circle cx="160" cy="110" r="0.85" fill="#1E1E22" /><circle cx="176" cy="14" r="0.85" fill="#1E1E22" /><circle cx="176" cy="30" r="0.85" fill="#1E1E22" /><circle cx="176" cy="46" r="0.85" fill="#1E1E22" /><circle cx="176" cy="62" r="0.85" fill="#1E1E22" /><circle cx="176" cy="78" r="0.85" fill="#1E1E22" /><circle cx="176" cy="94" r="0.85" fill="#1E1E22" /><circle cx="176" cy="110" r="0.85" fill="#1E1E22" /><circle cx="192" cy="14" r="0.85" fill="#1E1E22" /><circle cx="192" cy="30" r="0.85" fill="#1E1E22" /><circle cx="192" cy="46" r="0.85" fill="#1E1E22" /><circle cx="192" cy="62" r="0.85" fill="#1E1E22" /><circle cx="192" cy="78" r="0.85" fill="#1E1E22" /><circle cx="192" cy="94" r="0.85" fill="#1E1E22" /><circle cx="192" cy="110" r="0.85" fill="#1E1E22" /><circle cx="208" cy="14" r="0.85" fill="#1E1E22" /><circle cx="208" cy="30" r="0.85" fill="#1E1E22" /><circle cx="208" cy="46" r="0.85" fill="#1E1E22" /><circle cx="208" cy="62" r="0.85" fill="#1E1E22" /><circle cx="208" cy="78" r="0.85" fill="#1E1E22" /><circle cx="208" cy="94" r="0.85" fill="#1E1E22" /><circle cx="208" cy="110" r="0.85" fill="#1E1E22" /><circle cx="224" cy="14" r="0.85" fill="#1E1E22" /><circle cx="224" cy="30" r="0.85" fill="#1E1E22" /><circle cx="224" cy="46" r="0.85" fill="#1E1E22" /><circle cx="224" cy="62" r="0.85" fill="#1E1E22" /><circle cx="224" cy="78" r="0.85" fill="#1E1E22" /><circle cx="224" cy="94" r="0.85" fill="#1E1E22" /><circle cx="224" cy="110" r="0.85" fill="#1E1E22" />
+    <rect x="11" y="11" width="120" height="106" rx="9" fill="#070709" stroke="#3A3A40" />
+    <rect x="15" y="15" width="54" height="30" rx="5.5" fill="#FFFFFF" />
+    <text x="42" y="34" text-anchor="middle" class="ui-blk">Auto</text>
+    <g transform="translate(94, 22) scale(0.6250)"><g fill="none" stroke="#A1A1AA" stroke-width="1.8" stroke-linecap="butt" stroke-linejoin="round"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5" stroke="#A1A1AA" stroke-width="2.15" stroke-linejoin="round"/>
+  <path d="M10.5 18L13.5 18" stroke="#A1A1AA" stroke-width="2.15" stroke-linecap="round"/></g></g>
+    <line x1="71" y1="13" x2="71" y2="115" stroke="#222226" />
+    <line x1="13" y1="47" x2="129" y2="47" stroke="#222226" />
+    <line x1="13" y1="81" x2="129" y2="81" stroke="#222226" />
+    <text x="42" y="68" text-anchor="middle" class="ui-dim">16:9</text>
+    <text x="100" y="68" text-anchor="middle" class="ui-dim">4:3</text>
+    <text x="42" y="102" text-anchor="middle" class="ui-dim">2:1</text>
+    <text x="100" y="102" text-anchor="middle" class="ui-dim">1:1</text>
+    <rect x="139" y="11" width="28" height="28" rx="7.5" fill="#101012" stroke="#2E2E32" />
+    <g transform="translate(146, 18) scale(0.5833)"><g fill="none" stroke="#FFFFFF" stroke-width="2.0" stroke-linecap="butt" stroke-linejoin="round"><path d="M 1.25 12 C 4.65 5.8 8.05 4.1 12 4.1 C 15.95 4.1 19.35 5.8 22.75 12 C 19.35 18.2 15.95 19.9 12 19.9 C 8.05 19.9 4.65 18.2 1.25 12 Z"/>
+  <rect x="9.175" y="9.175" width="5.65" height="5.65" rx="2.5"/></g></g>
+    <rect x="173" y="11" width="28" height="28" rx="7.5" fill="#FFFFFF" />
+    <g transform="translate(180, 18) scale(0.5833)"><g fill="none" stroke="#000000" stroke-width="2.0" stroke-linecap="butt" stroke-linejoin="round"><path d="M 8.5 4.5 H 5 A 2 2 0 0 0 3 6.5 V 17.5 A 2 2 0 0 0 5 19.5 H 8.5"/>
+  <path d="M 15.5 4.5 H 19 A 2 2 0 0 1 21 6.5 V 17.5 A 2 2 0 0 1 19 19.5 H 15.5"/>
+  <path d="M 12 4 V 6.5 M 12 10.75 V 13.25 M 12 17.5 V 20"/></g></g>
+    <rect x="207" y="11" width="28" height="28" rx="7.5" fill="#101012" stroke="#2E2E32" />
+    <g transform="translate(214, 18) scale(0.5833)"><g fill="none" stroke="#FFFFFF" stroke-width="2.0" stroke-linecap="butt" stroke-linejoin="round"><path d="M 4 11 V 8.55 A 2.8 2.8 0 0 1 6.8 5.75 H 19.25"/>
+  <path d="M 16.5 3 L 19.25 5.75 L 16.5 8.5"/>
+  <path d="M 20 13 V 15.45 A 2.8 2.8 0 0 1 17.2 18.25 H 4.75"/>
+  <path d="M 7.5 15.5 L 4.75 18.25 L 7.5 21"/></g></g>
+    <rect x="141" y="88" width="94" height="27" rx="7" fill="#101012" stroke="#262626" />
+    <text x="188" y="105" text-anchor="middle" class="ui-mono">1080p60 NV12</text>
+  </g>
+  <text x="14" y="164" class="b-line">1080p60 VCam · CameraX OpenGL</text>
+  <text x="14" y="183" class="b-line">into MediaCodec H.264 &amp; NV12 ring</text>
+</svg>

@@ -4,21 +4,18 @@ This guide provides practical solutions for common connection, audio, camera, an
 
 ---
 
-## 1. Quick Self-Repair: One-Click Fix
+## 1. Repairing Virtual Drivers & Firewall Rules
 
-If Owlmic Mic or Owlmic Cam shows an error, or if your phone cannot discover your PC:
-1. Click the **Owl icon** in your Windows taskbar system tray.
-2. If any component needs attention, a yellow or red banner will appear:
-   - **"Owlmic Mic needs a repair"**
-   - **"Owlmic Cam needs a repair"**
-   - **"Your phone can't reach this PC. Repair to allow it."**
-3. Click the **Repair** button.
-4. When prompted by Windows User Account Control (UAC), click **Yes**.
-5. Owlmic will run a single elevated script that automatically:
-   - Verifies and restores the virtual audio cable driver.
-   - Cleans up corrupted Windows audio endpoint registry entries.
-   - Re-registers `owlmic_vcam.dll` and `softcam.dll` virtual camera filters.
-   - Opens inbound rules on Windows Defender Firewall for ports TCP 7653 and UDP 7654/7655.
+If the Owlmic tray tooltip reports **"Owlmic · Needs a repair"**, or if Owlmic Mic, Owlmic Cam, or discovery fails after a Windows update:
+1. Re-run `Owlmic-Setup-1.1.4.exe` (which performs a clean driver reinstall, camera registration, and firewall setup), **or** run the repair commands from `%ProgramFiles%\Owlmic` in an **Administrator** PowerShell terminal:
+   ```powershell
+   & "$env:ProgramFiles\Owlmic\setup-audio-device.ps1" -Silent
+   & "$env:ProgramFiles\Owlmic\owlmic.exe" --register-camera
+   ```
+2. When prompted by Windows User Account Control (UAC), click **Yes** to allow:
+   - Re-installing the virtual audio cable driver and re-applying `Owlmic Mic` / `Owlmic Bridge` names.
+   - Re-registering Owlmic Cam (`owlmic_vcam.dll` on Windows 11 or `softcam.dll` on Windows 10) via `owlmic.exe --register-camera`.
+   - Ensuring inbound Windows Defender Firewall rules allow TCP port 7653 and UDP ports 7654/7655.
 
 ---
 
@@ -42,8 +39,8 @@ If Owlmic Mic or Owlmic Cam shows an error, or if your phone cannot discover you
 ## 3. Audio / Microphone Issues
 
 ### No Sound in Meeting Apps (Discord, Zoom, Teams)
-1. Verify the microphone is turned **ON** in the Owlmic Android app (tile is white and audio meter bounces when you speak).
-2. In your meeting app's settings, ensure the input device is set to **Owlmic Mic (Owlmic Bridge)**, not "Default Device".
+1. Verify the microphone is turned **ON** in the Owlmic Android app (the Mic icon is solid/unslashed and the audio waveform bounces when you speak).
+2. In your meeting app's settings, ensure the input device is set to **Owlmic Mic (Owlmic)**, not "Default Device".
 3. Check Windows Sound Settings:
    - Open `Settings -> System -> Sound -> Input`.
    - Ensure **Owlmic Mic** volume is set to 100%.
@@ -54,11 +51,11 @@ If Owlmic Mic or Owlmic Cam shows an error, or if your phone cannot discover you
 
 ### The Other Side Hears Themselves (Echo)
 - This happens when the phone plays the call (the **Speaker** tile) and its mic picks it up again.
-- Keep **Voice isolation** on in the mic settings: it cancels the phone's own sound out of the mic, and turns the mic down when only that sound reaches it.
+- Keep **Voice isolation** on in the mic settings (tap the live microphone waveform to open): it cancels the phone's own sound out of the mic, and turns the mic down when only that sound reaches it.
 - Headphones on the phone remove the echo completely.
 
 ### Your Voice Is Too Quiet or Too Loud
-- Keep **Auto level** on: it brings your voice to the same loudness whether you sit close to the phone or a few metres away.
+- Keep **Auto level** on (tap the live microphone waveform to open): it brings your voice to the same loudness whether you sit close to the phone or a few metres away.
 - If it is still not right for your meeting app, use the **Volume** slider in the mic settings (it applies on top of Auto level).
 
 ---
@@ -71,7 +68,7 @@ If Owlmic Mic or Owlmic Cam shows an error, or if your phone cannot discover you
 - If prompted, ensure you have granted Android camera permissions.
 
 ### Camera Not Showing in Windows 11 Apps
-- Windows 11 uses the modern Media Foundation virtual camera. If an older 32-bit app or DirectShow app does not see it, run the **Repair** action in the Owlmic tray to ensure both `owlmic_vcam.dll` and `softcam.dll` are registered.
+- Windows 11 uses the modern Media Foundation virtual camera (`owlmic_vcam.dll`). If an app does not see **Owlmic Cam**, run `owlmic.exe --register-camera` as Administrator (or re-run the installer) to refresh the registration.
 
 ---
 

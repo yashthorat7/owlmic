@@ -28,19 +28,19 @@ Ensure both your PC and phone are on the same local network (Wi-Fi), or plug you
 ### Step 2: Open Owlmic on Your Phone
 - Launch Owlmic on your Android device.
 - Within 1 to 2 seconds, your phone will broadcast a discovery beacon (`OWLMIC?3`) and your PC will answer (`OWLMIC!3`).
-- If only one PC is detected on the network, Owlmic connects automatically. If multiple PCs are running Owlmic, tap **Choose a PC** to pick your computer.
+- If only one PC is detected on the network, Owlmic connects automatically. If multiple PCs are running Owlmic, tap the **Choose a PC** status strip (or the top-right link tile) to pick your computer.
 
 ### Step 3: Verify the 4-Digit Pairing Code
 - Your phone screen will display: **"Approve on your PC · XXXX"** (e.g., `Approve on your PC · 4821`).
-- On your Windows desktop, a notification and flyout panel will appear:
-  > **Pixel 8 wants to connect**  
-  > *Check the code on your phone: 4821*  
-  > **[ Allow ]** &nbsp;&nbsp;&nbsp;&nbsp; **[ Deny ]**
+- On your Windows desktop, open the Owlmic tray panel's **Connection** drawer (`Wifi` / `Globe` button in the bottom dock) to see the request:
+  > **Pixel 8**  
+  > *Wants to pair · 4821*  
+  > **[ ✓ Pair ]** &nbsp;&nbsp;&nbsp;&nbsp; **[ ✕ Decline ]**
 
-### Step 4: Click Allow
-- Click **Allow** on your PC.
+### Step 4: Approve the Pairing
+- Click the checkmark (**Pair**) button on your PC.
 - Both devices establish long-term pairing keys derived from NIST P-256 elliptic-curve cryptography.
-- The phone screen turns OLED pure black with active controls, and the PC tray icon turns green (`#30D158`).
+- The phone link tile switches to the active carrier icon, and the PC Connection drawer shows the connected link.
 - **From this point forward, reconnecting is completely seamless and instant without requiring approval codes.**
 
 ---
@@ -61,5 +61,5 @@ If your PC and phone are connected via a USB cable:
 ## 3. Managing Paired Devices
 
 You can view, block, or forget paired devices at any time:
-- **On PC**: Click the Owl tray icon -> click the connection button in the bottom dock. You can view paired phones or click **Remove** / **Block**.
-- **On Phone**: Tap the link tile (top right) to see your PCs: the connected one first, then the others, with blocked PCs at the bottom. Tap a PC to see its IP address and when it last connected, and to **Block** or **Unblock** it. A blocked PC is never connected to until you unblock it. **Reconnect** drops the link and connects again at once. To remove a pairing, long-press a tile to open settings -> **PCs** -> **Forget**.
+- **On PC**: Click the Owl tray icon -> click the connection button in the bottom dock. You can view paired phones and click **Disconnect**, **Block** / **Unblock**, **Forget**, or **Remove**.
+- **On Phone**: Tap the link tile (top right) to see your PCs: the connected one first, then the others, with blocked PCs at the bottom. Tap a PC to see its IP address and when it last connected, and to **Block** or **Unblock** it (or **Remove** a manually added address). A blocked PC is never connected to until you unblock it. **Reconnect** drops the link and connects again at once. To completely remove a paired device record, use **Forget** or **Remove** in the PC's Connection drawer.

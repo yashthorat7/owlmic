@@ -9,11 +9,11 @@ This document covers how Owlmic creates and manages virtual hardware devices on 
 To make microphone audio available to all Windows applications without requiring complex kernel driver signing, Owlmic employs a dedicated, low-latency audio bridge:
 
 ### Driver Architecture
-- Owlmic utilizes a high-fidelity virtual audio device driver (VB-Audio virtual cable core) installed in `%LOCALAPPDATA%\Programs\Owlmic\driver`.
+- Owlmic utilizes a high-fidelity virtual audio device driver (VB-Audio virtual cable core) installed in `%ProgramFiles%\Owlmic\driver`.
 - During setup, `setup-audio-device.ps1` configures the device and injects custom Windows Property Store keys into the Windows Audio registry (`HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\MMDevices\Audio`):
   - **Capture Endpoint Name**: `Owlmic Mic`
   - **Render Endpoint Name**: `Owlmic Bridge`
-  - **Adapter Name**: `Owlmic Audio Device`
+  - **Adapter Name**: `Owlmic` (Windows displays `Owlmic Mic (Owlmic)`)
 - The `AudioEndpointBuilder` service is refreshed so Windows applications display **Owlmic Mic** immediately.
 
 ### Playback & Feed Loop
@@ -38,7 +38,7 @@ Owlmic provides dual virtual camera implementations to support both modern and l
      [ Windows 11 / Media Foundation ]               [ Windows 10 / DirectShow ]
              owlmic_vcam.dll                                 softcam.dll
      Registered via MFCreateVirtualCamera            Registered as DirectShow filter
-     CLSID: {F39D55C8-6086-4447-9759-4D3B011684AA}  CLSID: {9F3E4861-5509-4C5A-A6D8-9A3E4E8A6822}
+     CLSID: {7C1E9A3F-5B2D-4E8A-9F41-0C6D2B8E5A17}  CLSID: {AEF3B972-5FA5-4647-9571-358EB472BC9E}
                   │                                               │
                   ▼                                               ▼
           Modern UWP / Web / Desktop Apps                 Legacy 32-bit & Win32 Video Apps
@@ -53,13 +53,13 @@ Owlmic provides dual virtual camera implementations to support both modern and l
 
 ### Windows 10: DirectShow Filter (`softcam.dll`)
 - A DirectShow capture source filter for backward compatibility on Windows 10 and older 32-bit capture software.
-- Reads RGB24 / NV12 frames from the shared memory ring buffer and exposes the standard `IAMStreamConfig` DirectShow interfaces.
+- Receives 1920×1080 BGR24 frames directly from `owlmic.exe` via the `softcam` C API and exposes the standard `IAMStreamConfig` DirectShow interfaces.
 
 ### Shared Memory Ring Buffer
 - Implemented in `desktop/crates/owlmic-vcam/src/shared.rs`.
-- Backed by a named Win32 file mapping (`Local\OwlmicCamSharedMem`).
+- Backed by a named Win32 file mapping (`Global\OwlmicCamFrames`).
 - Uses atomic sequence numbers and buffer index pointers to guarantee tear-free reads without locking reader and writer threads.
-- If no frame has arrived for 500 ms, the reader falls back to a clean placeholder frame showing the centered Owlmic owl symbol on pure black.
+- If no frame has arrived for 2,000 ms (`STALE_MS`), the reader falls back to a clean placeholder frame showing the centered Owlmic owl symbol on pure black.
 
 ---
 
@@ -68,11 +68,8 @@ Owlmic provides dual virtual camera implementations to support both modern and l
 Windows driver updates, major OS upgrades, or aggressive registry cleaning can occasionally corrupt audio endpoints or camera COM registrations.
 
 Owlmic embeds an automated repair engine in `desktop/crates/owlmic-devices/src/repair.rs` and `scripts/packaging/windows/setup-audio-device.ps1` (with Linux equivalent device scripts in `scripts/packaging/linux/setup-linux-devices.sh`):
-- **Single UAC Elevation**: Clicking **Repair** executes one consolidated PowerShell script with Administrator credentials.
-- **Actions Performed**:
-  1. Detects missing audio driver files and re-installs them silently.
-  2. Cleans up stale registry entries in `MMDevices\Audio\Capture` and `MMDevices\Audio\Render`.
-  3. Re-applies the friendly names `Owlmic Mic` and `Owlmic Bridge`.
-  4. Restarts `AudioEndpointBuilder` and `Audiosrv` services.
-  5. Re-registers `owlmic_vcam.dll` and `softcam.dll` using `regsvr32.exe`.
-  6. Adds inbound firewall rules for TCP port 7653 and UDP ports 7654/7655 to Windows Defender Firewall.
+- **Single UAC Elevation**: Running a repair executes one consolidated PowerShell script (`-EncodedCommand`) with Administrator credentials.
+- **Actions Performed (for whichever component `DeviceHealth` flags)**:
+  1. Runs `setup-audio-device.ps1 -Silent` to reinstall the virtual audio cable driver from `driver/`, clear stale `MMDevices\Audio\Capture` and `Render` overrides, re-apply `Owlmic Mic` / `Owlmic Bridge`, and restart `AudioEndpointBuilder` and `Audiosrv`.
+  2. Runs `owlmic.exe --register-camera` to register `owlmic_vcam.dll` (Windows 11 Media Foundation) or `softcam.dll` (Windows 10 DirectShow).
+  3. Replaces inbound Windows Defender Firewall rules (`Owlmic TCP` :7653, `Owlmic UDP Beacon` :7654, `Owlmic UDP Media` :7655, and program rule `Owlmic`).

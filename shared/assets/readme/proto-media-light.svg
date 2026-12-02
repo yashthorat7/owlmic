@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 268 108" width="268" height="108" role="img" aria-label="Media Datagram UDP 7655">
+  <defs>
+    <style>
+      .hdr { font: 700 9.5px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #57606A; letter-spacing: 0.6px; }
+      .fld { font: 700 10.5px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #0A0A0A; }
+      .typ { font: 400 9px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #57606A; }
+      .txt { font: 500 10.5px ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; fill: #374151; }
+    </style>
+  </defs>
+  <rect x="0.5" y="0.5" width="267" height="107" rx="12" fill="#F6F8FA" stroke="#D0D7DE" />
+  <text x="14" y="23" class="hdr">MEDIA DATAGRAM · UDP :7655</text>
+  <rect x="14" y="34" width="46" height="56" rx="7" fill="#FFFFFF" stroke="#D0D7DE" />
+  <text x="37" y="57" text-anchor="middle" class="fld">str</text>
+  <text x="37" y="74" text-anchor="middle" class="typ">u8</text>
+  <rect x="65" y="34" width="42" height="56" rx="7" fill="#FFFFFF" stroke="#D0D7DE" />
+  <text x="86" y="57" text-anchor="middle" class="fld">flg</text>
+  <text x="86" y="74" text-anchor="middle" class="typ">u8</text>
+  <rect x="112" y="34" width="56" height="56" rx="7" fill="#FFFFFF" stroke="#D0D7DE" />
+  <text x="140" y="57" text-anchor="middle" class="fld">seq/ts</text>
+  <text x="140" y="74" text-anchor="middle" class="typ">2×u32</text>
+  <rect x="173" y="34" width="81" height="56" rx="7" fill="#FFFFFF" stroke="#D0D7DE" />
+  <text x="213.5" y="57" text-anchor="middle" class="fld">payload</text>
+  <text x="213.5" y="74" text-anchor="middle" class="typ">+ 16B GCM</text>
+</svg>

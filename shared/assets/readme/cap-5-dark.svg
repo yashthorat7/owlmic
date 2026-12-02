@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 268 208" width="268" height="208" role="img" aria-label="Local P2P Trust">
+  <defs>
+    <style>
+      .b-line { font: 600 11.5px ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; fill: #FFFFFF; }
+      .ui-txt { font: 500 10px ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; fill: #FFFFFF; }
+      .ui-dim { font: 500 10px ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; fill: #A1A1AA; }
+      .ui-blk { font: 600 10px ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; fill: #000000; }
+      .ui-mono { font: 500 9px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #8E8E93; }
+      .ui-hdr { font: 600 11px ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; fill: #FFFFFF; }
+    </style>
+  </defs>
+  <rect x="0.5" y="0.5" width="267" height="207" rx="14" fill="#0A0A0A" stroke="#262626" />
+  <rect x="11" y="11" width="246" height="128" rx="10" fill="#000000" stroke="#262626" />
+  <g transform="translate(11, 11)">
+    <text x="14" y="26" class="ui-hdr">DESKTOP-PC</text>
+    <text x="14" y="42" class="ui-mono">192.168.1.15:7653</text>
+    <rect x="205" y="16" width="27" height="27" rx="7" fill="#141416" stroke="#262626" />
+    <g transform="translate(211.5, 22.5) scale(0.5833)"><g fill="none" stroke="#A1A1AA" stroke-width="2.0" stroke-linecap="butt" stroke-linejoin="round"><rect x="8.5" y="8.5" width="11.5" height="11.5" rx="1.8"/>
+  <path d="M 5.8 15.5 A 1.8 1.8 0 0 1 4 13.7 V 5.8 A 1.8 1.8 0 0 1 5.8 4 H 13.7 A 1.8 1.8 0 0 1 15.5 5.8"/></g></g>
+    <line x1="12" y1="55" x2="234" y2="55" stroke="#1C1C1E" />
+    <g transform="translate(14, 79) scale(0.7083)"><g fill="none" stroke="#FFFFFF" stroke-width="2.0" stroke-linecap="butt" stroke-linejoin="round"><path d="M 2.75 9.25 L 5.75 6.25 H 18.25 L 21.25 9.25"/>
+  <path d="M 5.75 12.25 L 8 10 H 16 L 18.25 12.25"/>
+  <path d="M 8.75 15.25 L 10.25 13.75 H 13.75 L 15.25 15.25"/>
+  <rect x="10.8" y="17.8" width="2.4" height="2.4" rx="0.4" fill="#FFFFFF" stroke="none"/></g></g>
+    <text x="41" y="83" class="ui-hdr">Pixel 8</text>
+    <text x="41" y="99" class="ui-dim">Wants to pair · 4829</text>
+    <rect x="168" y="73" width="29" height="29" rx="7" fill="#FFFFFF" />
+    <g transform="translate(175, 80) scale(0.6250)"><g fill="none" stroke="#000000" stroke-width="2.3" stroke-linecap="butt" stroke-linejoin="round"><path d="M 4.5 12.5 L 9.5 17.5 L 19.5 6.5"/></g></g>
+    <rect x="203" y="73" width="29" height="29" rx="7" fill="#18181B" stroke="#262626" />
+    <g transform="translate(210, 80) scale(0.6250)"><g fill="none" stroke="#A1A1AA" stroke-width="2.2" stroke-linecap="butt" stroke-linejoin="round"><path d="M 6.5 6.5 L 17.5 17.5 M 17.5 6.5 L 6.5 17.5"/></g></g>
+  </g>
+  <text x="14" y="164" class="b-line">Local P2P Trust · NIST P-256</text>
+  <text x="14" y="183" class="b-line">TOFU pairing with AES-256-GCM</text>
+</svg>
