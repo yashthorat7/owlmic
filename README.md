@@ -22,7 +22,7 @@
   </p>
 
   <p>
-    <a href="#quick-start"><strong>Download v1.1.0</strong></a>
+    <a href="#quick-start"><strong>Download v1.1.4</strong></a>
     &nbsp;&middot;&nbsp;
     <a href="https://owlmic.com">Website</a>
     &nbsp;&middot;&nbsp;
@@ -228,9 +228,9 @@
 
 | Platform | Download | How to Set Up |
 | :--- | :--- | :--- |
-| **Windows 10 &amp; 11** | [`Owlmic-Setup-1.1.0.exe`](https://github.com/diveshpatil9104/owlmic/releases) | Run the tiny installer (under 4 MB) to set up virtual mic, cam, and tray app |
-| **Linux (x86_64)** | [`Owlmic-v1.1.0-linux-x86_64.tar.gz`](https://github.com/diveshpatil9104/owlmic/releases) | Extract the archive and enable `systemctl --user enable --now owlmic.service` ([Guide](docs/user/install-linux.md)) |
-| **Android (8.0+)** | [`Owlmic-v1.1.0.apk`](https://github.com/diveshpatil9104/owlmic/releases) | Install the APK on your phone, connect via USB or WiFi, and approve on PC |
+| **Windows 10 &amp; 11** | [`Owlmic-Setup-1.1.4.exe`](https://github.com/diveshpatil9104/owlmic/releases) | Run the tiny installer (under 4 MB) to set up virtual mic, cam, and tray app |
+| **Linux (x86_64)** | [`Owlmic-v1.1.4-linux-x86_64.tar.gz`](https://github.com/diveshpatil9104/owlmic/releases) | Extract the archive and enable `systemctl --user enable --now owlmic.service` ([Guide](docs/user/install-linux.md)) |
+| **Android (8.0+)** | [`Owlmic-v1.1.4.apk`](https://github.com/diveshpatil9104/owlmic/releases) | Install the APK on your phone, connect via USB or WiFi, and approve on PC |
 
 1. **Connect your devices**: Plug in a USB cable (USB Tethering or USB Debugging gives you the fastest wired link) or join the same WiFi network.
 2. **Approve once**: Open Owlmic on your phone, match the 4 digit code, and click **Pair (✓)** in the PC panel's Connection drawer.
@@ -250,9 +250,9 @@ cd owlmic
 python scripts/menu.py
 
 # Direct CLI targets
-python scripts/menu.py build windows   # creates releases/Owlmic-Setup-1.1.0.exe
-python scripts/menu.py build linux     # creates releases/Owlmic-v1.1.0-linux-x86_64.tar.gz
-python scripts/menu.py build android   # creates releases/Owlmic-v1.1.0.apk
+python scripts/menu.py build windows   # creates releases/Owlmic-Setup-1.1.4.exe
+python scripts/menu.py build linux     # creates releases/Owlmic-v1.1.4-linux-x86_64.tar.gz
+python scripts/menu.py build android   # creates releases/Owlmic-v1.1.4.apk
 python scripts/menu.py check           # runs invariants, rustfmt, clippy, tests, and Android lint
 ```
 

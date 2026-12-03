@@ -10,6 +10,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.1.4] - 2026-12-02
+
+### Changed
+- **Default Camera Mirroring (`shared/design/settings.json`, `owlmic-media`, `owlmic-ui`)**:
+  - Updated `camera.mirror` default from `off` to `on` across shared settings, desktop media hub defaults, and the Windows panel UI (`docs/technical/settings.md`, `docs/technical/media.md`).
+
+### Fixed
+- **Windows 10 Virtual Camera Startup Compatibility (`owlmic-vcam`)**:
+  - Loaded `mfsensorgroup.dll` and `MFCreateVirtualCamera` dynamically at runtime via `LoadLibraryExW` / `GetProcAddress` so Windows 10 systems without the Media Foundation virtual camera APIs never fail at process startup (`docs/technical/virtual-devices.md`).
+- **Virtual Camera & Preview Mirror Alignment (`owlmic-devices`)**:
+  - Fixed horizontal mirroring in `CameraOutput` (`shape_output`) so the virtual camera output matches phone and PC previews without inversion.
+
+---
+
 ## [1.1.0] - 2026-11-26
 
 ### Added
