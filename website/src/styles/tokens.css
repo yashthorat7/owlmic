@@ -1,0 +1,20 @@
+:root {
+  --bg: #000000;
+  --surface: #0c0c0e;
+  --surface-hi: #121216;
+  --bar: #1f1f24;
+  --bar-hi: #2f2f37;
+  --hairline: #2e2e35;
+  --hairline-hi: #4b4b54;
+  --text: #ffffff;
+  --text-muted: #9a9aa0;
+
+  --radius-panel: 16px;
+  --radius-card: 12px;
+  --radius-button: 10px;
+  --radius-control: 8px;
+  --radius-bar: 6px;
+
+  --max-width: 1160px;
+  --font-size-base: 14px;
+}
