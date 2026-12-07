@@ -73,6 +73,12 @@
 
 <br />
 
+<div align="center">
+  <video src="shared/assets/readme/owlmic-video.mp4" controls autoplay muted loop playsinline width="820"></video>
+</div>
+
+<br />
+
 ---
 
 ## Capabilities
