@@ -1,4 +1,4 @@
-//! Layout geometry of the 312 x 312 px (1:1) PC Bento Flyout (matching shared/design/prototypes).
+//! Layout geometry of the 312 x 312 px (1:1) PC Bento Flyout (matching shared/design/prototype).
 //! Every gap is the 1 px hairline the background shows through.
 
 use crate::panel as p;

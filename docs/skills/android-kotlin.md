@@ -37,7 +37,7 @@
    - Compose views strictly reference `com.owlmic.core.design.GeneratedGlyphs` via `Glyphs.kt`. Never embed SVG path strings directly in Kotlin code.
    - App launcher icon uses the official centered Owlmic owl SVG on a pure solid black (`#000000`) background (`ic_launcher.xml` / `ic_launcher_round.xml`).
 5. **Prototype-Accurate Bento UI Architecture**:
-   - The UI matches `shared/design/prototypes/` pixel-by-pixel with clean geometry, single source of truth tokens, and zero extraneous dialogs or legacy buttons.
+   - The UI matches `shared/design/prototype/` pixel-by-pixel with clean geometry, single source of truth tokens, and zero extraneous dialogs or legacy buttons.
    - **Header**: Wordmark, Help tile, and Connection tile with pulse breathing indicator.
    - **Center Playground**:
      - Dot grid and watermark owl when idle.

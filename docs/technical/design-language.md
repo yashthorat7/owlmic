@@ -89,7 +89,7 @@ Rather than shipping Chromium/Electron or bloated webview engines, Owlmic PC use
 
 ## 4. Android Compose UI (`android/app`)
 
-The main screen strictly replicates the Bento layout prototyped in `shared/design/prototypes/`: OLED black tiles on a 1 dp grey seam (`phone.gapDp`), organized into three primary functional bands.
+The main screen strictly replicates the Bento layout prototyped in `shared/design/prototype/`: OLED black tiles on a 1 dp grey seam (`phone.gapDp`), organized into three primary functional bands.
 
 | Band | Geometry | Contents |
 | :--- | :--- | :--- |

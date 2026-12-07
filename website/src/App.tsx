@@ -65,9 +65,7 @@ export default function App() {
       <main
         className={`page-main ${route === 'playground' ? 'page-main--flush' : ''}`}
       >
-        {route === 'home' && (
-          <HomePage onNavigate={navigate} onOpenDownload={openDownload} />
-        )}
+        {route === 'home' && <HomePage onOpenDownload={openDownload} />}
         {route === 'playground' && <PlaygroundPage />}
         {route === 'docs' && (
           <div className="container">

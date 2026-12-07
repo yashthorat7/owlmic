@@ -343,69 +343,101 @@ button {
   width: 100%;
   aspect-ratio: 16 / 9;
   border-radius: var(--radius-panel);
-  background: var(--surface);
-  border: 1px solid var(--hairline-hi);
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  background: var(--bg);
+  border: 1px solid var(--hairline);
   overflow: hidden;
-  transition:
-    border-color 140ms ease,
-    background-color 140ms ease;
+  transition: border-color 140ms ease;
 }
 
 .video-frame:hover {
-  border-color: var(--text);
-  background: var(--surface-hi);
+  border-color: var(--hairline-hi);
 }
 
-.video-dots {
+.video-media {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  cursor: pointer;
+}
+
+.video-controls {
   position: absolute;
-  inset: 0;
-  background: radial-gradient(rgba(255, 255, 255, 0.14) 1px, transparent 1px)
-    center / 22px 22px;
-  -webkit-mask-image: radial-gradient(
-    ellipse at center,
-    #000 18%,
-    rgba(0, 0, 0, 0.35) 55%,
-    transparent 85%
-  );
-  mask-image: radial-gradient(
-    ellipse at center,
-    #000 18%,
-    rgba(0, 0, 0, 0.35) 55%,
-    transparent 85%
-  );
-  pointer-events: none;
+  left: 16px;
+  right: 16px;
+  bottom: 14px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px;
+  border-radius: var(--radius-control);
+  background: rgba(10, 10, 12, 0.82);
+  border: 1px solid var(--hairline);
+  backdrop-filter: blur(8px);
+  opacity: 0;
+  transition: opacity 180ms ease;
 }
 
-.video-owl {
-  position: relative;
-  opacity: 0.08;
-  pointer-events: none;
+.video-frame:hover .video-controls,
+.video-frame:focus-within .video-controls,
+.video-frame.is-paused .video-controls {
+  opacity: 1;
 }
 
-.video-play-btn {
-  position: absolute;
-  width: 72px;
-  height: 52px;
-  border-radius: var(--radius-card);
-  background: var(--bg);
-  border: 1px solid var(--hairline-hi);
+.video-toggle-btn {
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+  border-radius: var(--radius-bar);
+  background: transparent;
+  border: 1px solid var(--hairline);
   color: var(--text);
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  cursor: pointer;
   transition:
     background-color 140ms ease,
     color 140ms ease,
     border-color 140ms ease;
 }
 
-.video-frame:hover .video-play-btn {
+.video-toggle-btn:hover {
   background: var(--text);
   color: var(--bg);
   border-color: var(--text);
+}
+
+.video-progress-wrap {
+  position: relative;
+  flex: 1;
+  height: 20px;
+  display: flex;
+  align-items: center;
+}
+
+.video-progress-track {
+  width: 100%;
+  height: 3px;
+  border-radius: 999px;
+  background: var(--bar-hi);
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.video-progress-fill {
+  height: 100%;
+  background: var(--text);
+}
+
+.video-progress-input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
 }
 
 .marquee-section {

@@ -4,7 +4,7 @@ import react from '@vitejs/plugin-react'
 import { defineConfig, type Plugin } from 'vite'
 
 const SHARED_DIR = path.resolve(import.meta.dirname, '../shared')
-const PROTOTYPES_DIR = path.join(SHARED_DIR, 'design/prototypes')
+const PROTOTYPES_DIR = path.join(SHARED_DIR, 'design/prototype')
 
 const MIME_TYPES: Record<string, string> = {
   '.html': 'text/html; charset=utf-8',
@@ -13,12 +13,17 @@ const MIME_TYPES: Record<string, string> = {
   '.svg': 'image/svg+xml',
   '.png': 'image/png',
   '.ico': 'image/x-icon',
+  '.mp4': 'video/mp4',
 }
 
 const SHARED_PUBLIC_ASSETS: Record<
   string,
   { filePath: string; contentType: string }
 > = {
+  '/owlmic-video.mp4': {
+    filePath: path.join(SHARED_DIR, 'assets/readme/owlmic-video.mp4'),
+    contentType: 'video/mp4',
+  },
   '/icon.svg': {
     filePath: path.join(SHARED_DIR, 'assets/brand/icon.svg'),
     contentType: 'image/svg+xml',
@@ -75,6 +80,22 @@ function sharedPublicAssets(): Plugin {
 
         const direct = SHARED_PUBLIC_ASSETS[pathname]
         if (direct) {
+          const stat = fs.statSync(direct.filePath)
+          const range = req.headers.range
+          if (range) {
+            const match = /^bytes=(\d*)-(\d*)$/.exec(range)
+            const start = match?.[1] ? Number(match[1]) : 0
+            const end = match?.[2] ? Number(match[2]) : stat.size - 1
+            res.statusCode = 206
+            res.setHeader('Content-Range', `bytes ${start}-${end}/${stat.size}`)
+            res.setHeader('Accept-Ranges', 'bytes')
+            res.setHeader('Content-Length', String(end - start + 1))
+            res.setHeader('Content-Type', direct.contentType)
+            fs.createReadStream(direct.filePath, { start, end }).pipe(res)
+            return
+          }
+          res.setHeader('Accept-Ranges', 'bytes')
+          res.setHeader('Content-Length', String(stat.size))
           res.setHeader('Content-Type', direct.contentType)
           fs.createReadStream(direct.filePath).pipe(res)
           return
