@@ -1,0 +1,69 @@
+import copy from '@shared/design/copy.json'
+import { NAV_ITEMS, type RouteId } from '../routes'
+
+interface NavbarProps {
+  activeRoute: RouteId
+  onNavigate: (route: RouteId) => void
+  onOpenDownload: () => void
+}
+
+export function Navbar({
+  activeRoute,
+  onNavigate,
+  onOpenDownload,
+}: NavbarProps) {
+  return (
+    <header className="topbar-wrap">
+      <div className="container">
+        <div className="topbar-shell">
+          <a
+            href="#/"
+            className="brand"
+            aria-label={copy.names.product}
+            onClick={(e) => {
+              e.preventDefault()
+              onNavigate('home')
+            }}
+          >
+            <img
+              src="/icon.svg"
+              className="brand-mark"
+              width={28}
+              height={28}
+              alt={copy.names.product}
+            />
+            <img
+              src="/owlmic-wordmark.svg"
+              className="brand-wordmark"
+              height={20}
+              alt={copy.names.wordmark}
+            />
+          </a>
+
+          <nav className="nav-links" aria-label="Primary navigation">
+            {NAV_ITEMS.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                className={`nav-link ${activeRoute === item.id ? 'is-active' : ''}`}
+                onClick={() => onNavigate(item.id)}
+              >
+                {item.label}
+              </button>
+            ))}
+          </nav>
+
+          <div className="nav-actions">
+            <button
+              type="button"
+              className="cta-button"
+              onClick={onOpenDownload}
+            >
+              Download
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
+  )
+}
