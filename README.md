@@ -74,7 +74,7 @@
 <br />
 
 <div align="center">
-  <video src="shared/assets/readme/owlmic-video.mp4" controls autoplay muted loop playsinline width="820"></video>
+  <video src="https://github.com/user-attachments/assets/d2d4b6fb-c431-495a-b81a-0bf4e640de4f" width="820" controls autoplay muted loop playsinline></video>
 </div>
 
 <br />
