@@ -139,7 +139,7 @@ class SpeakerPipeline(private val onHealth: (Health) -> Unit, private val farEnd
     fun configure(format: SpeakerFormat) {
         this.format = format
         val prev = smoother
-        smoother = if (wireless) Smoother(format.frameMs, 20, 80) else Smoother(format.frameMs, 20, 40)
+        smoother = if (wireless) Smoother(format.frameMs, 40, 140) else Smoother(format.frameMs, 20, 40)
         prev?.wakeup()
         reopen = true
     }
@@ -209,9 +209,9 @@ class SpeakerPipeline(private val onHealth: (Health) -> Unit, private val farEnd
             }
             val frameSamples = 48 * f.frameMs
             val s = smoother ?: break
-            // Let Oboe's ring drain toward its burst floor before treating an empty jitter buffer as a lost packet.
-            if (s.buffered() == 0 && Oboe.queuedFrames(handle) > lowWaterFrames) {
-                s.awaitData(AWAIT_DATA_MS)
+            // Let Oboe's ring drain toward its burst floor before concealing a missing or delayed packet.
+            if (!s.nextReady() && Oboe.queuedFrames(handle) > lowWaterFrames) {
+                s.awaitNext(AWAIT_DATA_MS)
                 continue
             }
             val outFrames: Int

@@ -21,7 +21,7 @@ pub struct SpeakerCodec {
 
 impl SpeakerCodec {
     /// Smoothness-first tiny packets per link: 96 kbps on cables (~120 B), 64 kbps on Wi-Fi
-    /// (~80 B), 48 kbps in 20 ms frames on Bluetooth.
+    /// (~80 B, 48 kbps floor), 48 kbps in 20 ms frames on Bluetooth.
     pub fn for_link(link: u8) -> Self {
         match link {
             1 | 2 => Self {
@@ -38,7 +38,7 @@ impl SpeakerCodec {
             },
             _ => Self {
                 bitrate: 64_000,
-                min_bitrate: 32_000,
+                min_bitrate: 48_000,
                 max_bitrate: 96_000,
                 frame_ms: 10,
             },
@@ -138,7 +138,7 @@ impl SpeakerSender {
             e.set_loss(loss);
         }
         let Some(codec) = s.codec else { return };
-        let stressed = loss_pct > 2.0 || jitter_ms > 25 || rtt_ms > 120;
+        let stressed = loss_pct > 2.0 || jitter_ms > 40 || rtt_ms > 120;
         if stressed {
             s.clean_reports = 0;
             if s.last_adapt
@@ -155,7 +155,7 @@ impl SpeakerSender {
             }
             return;
         }
-        if loss_pct < 1.0 && jitter_ms <= 15 {
+        if loss_pct < 1.0 && jitter_ms <= 20 {
             s.clean_reports = s.clean_reports.saturating_add(1);
             if s.clean_reports >= CLEAN_REPORTS_UP
                 && s.last_adapt
@@ -281,5 +281,27 @@ mod tests {
             sp.report_at(0.0, 5, 20, t0 + Duration::from_secs(i * 3));
         }
         assert!(sp.bitrate() > low);
+    }
+
+    #[test]
+    fn usb_codec_is_unchanged_and_wifi_keeps_48k_floor_under_moderate_jitter() {
+        let usb = SpeakerCodec::for_link(1);
+        assert_eq!(usb.bitrate, 96_000);
+        assert_eq!(usb.min_bitrate, 48_000);
+        assert_eq!(usb.frame_ms, 10);
+
+        let (sp, _) = sender();
+        let wifi = SpeakerCodec::for_link(3);
+        assert_eq!(wifi.min_bitrate, 48_000);
+        sp.start(wifi);
+        let t0 = Instant::now();
+        // Moderate Wi-Fi jitter (35 ms) should not drop bitrate.
+        sp.report_at(0.0, 35, 30, t0);
+        assert_eq!(sp.bitrate(), wifi.bitrate);
+        // Severe loss drops down to the 48 kbps floor, never lower.
+        for i in 1..=4 {
+            sp.report_at(8.0, 60, 80, t0 + Duration::from_secs(i * 3));
+        }
+        assert_eq!(sp.bitrate(), 48_000);
     }
 }

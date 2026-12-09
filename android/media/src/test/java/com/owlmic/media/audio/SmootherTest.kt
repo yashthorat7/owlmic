@@ -142,15 +142,163 @@ class SmootherTest {
     }
 
     @Test
-    fun awaitDataWaitsUntilAFrameArrivesWhilePlaying() {
+    fun awaitNextWaitsUntilExpectedFrameArrivesEvenWithGap() {
         pushOnTime(0)
         pushOnTime(1)
         assertTrue(s.pull() is Pull.Frame)
         assertTrue(s.pull() is Pull.Frame)
         assertEquals(0, s.buffered())
-        assertTrue(!s.awaitData(1))
+        assertTrue(!s.nextReady())
+        assertTrue(!s.awaitNext(1))
+        // A newer frame out-of-order does not satisfy nextReady for slot 2.
+        pushOnTime(3)
+        assertTrue(!s.nextReady())
         pushOnTime(2)
-        assertTrue(s.awaitData(1))
+        assertTrue(s.nextReady())
+        assertTrue(s.awaitNext(1))
         assertArrayEquals(frame(2), (s.pull() as Pull.Frame).data)
+        assertArrayEquals(frame(3), (s.pull() as Pull.Frame).data)
+    }
+
+    @Test
+    fun largeBurstDropsExcessOnceInsteadOfAlternatingFrames() {
+        for (seq in 0L until 20L) pushOnTime(seq)
+        // 20 frames (200 ms) against maxMs=80 jumps once to <= 80 ms remaining, then plays consecutively.
+        val first = (s.pull() as Pull.Frame).data[0].toInt()
+        val second = (s.pull() as Pull.Frame).data[0].toInt()
+        val third = (s.pull() as Pull.Frame).data[0].toInt()
+        assertTrue(first >= 10)
+        assertEquals(first + 1, second)
+        assertEquals(second + 1, third)
+    }
+
+    @Test
+    fun longGapBehindBufferedPacketRebuffersInsteadOfEndlessConcealment() {
+        pushOnTime(0)
+        pushOnTime(1)
+        assertTrue(s.pull() is Pull.Frame)
+        assertTrue(s.pull() is Pull.Frame)
+        pushOnTime(30)
+        repeat(3) { assertTrue(s.pull() is Pull.Lost) }
+        assertSame(Pull.Silence, s.pull())
+        // Rebuffering starts cleanly at the queued packet 30 once targetMs is reached.
+        pushOnTime(31)
+        assertArrayEquals(frame(30), (s.pull() as Pull.Frame).data)
+        assertArrayEquals(frame(31), (s.pull() as Pull.Frame).data)
+    }
+
+    @Test
+    fun rareWifiStallWithinWindowRaisesTargetMs() {
+        for (seq in 0L until 100L) {
+            t += if (seq == 50L) 70 else 10
+            s.push(seq, frame(0))
+        }
+        assertTrue("expected targetMs raised above 20, got ${s.targetMs}", s.targetMs > 20)
+    }
+
+    @Test
+    fun simulatedWifiStallsBurstsReorderingAndLossNeverTriggersAlternatingSkips() {
+        val wifi = Smoother(frameMs = 10, minMs = 40, maxMs = 140) { t }
+        val played = mutableListOf<Int>()
+        var concealed = 0
+        var silences = 0
+        val pendingBurst = mutableListOf<Pair<Long, ByteArray>>()
+        var nextSendTime = 0L
+
+        for (seq in 0L until 500L) {
+            // Every 100 frames simulate a 70 ms Wi-Fi radio stall where packets queue and burst together.
+            val stall = (seq % 100L) in 40L..46L
+            // Drop ~2% of packets.
+            val dropped = (seq % 53L) == 25L
+            nextSendTime += 10L
+            if (!dropped) {
+                pendingBurst += seq to ByteArray(1) { (seq and 0xFF).toByte() }
+            }
+            if (!stall) {
+                // Swap adjacent pair occasionally to mimic UDP reordering.
+                if (pendingBurst.size >= 2 && (seq % 37L) == 0L) {
+                    val last = pendingBurst.removeAt(pendingBurst.lastIndex)
+                    val prev = pendingBurst.removeAt(pendingBurst.lastIndex)
+                    pendingBurst += last
+                    pendingBurst += prev
+                }
+                t = nextSendTime
+                for ((pSeq, data) in pendingBurst) {
+                    wifi.push(pSeq, data)
+                }
+                pendingBurst.clear()
+                when (val p = wifi.pull()) {
+                    is Pull.Frame -> played += p.data[0].toInt() and 0xFF
+                    is Pull.Lost -> concealed++
+                    Pull.Silence -> silences++
+                }
+            } else {
+                t = nextSendTime
+                if (wifi.nextReady()) {
+                    when (val p = wifi.pull()) {
+                        is Pull.Frame -> played += p.data[0].toInt() and 0xFF
+                        is Pull.Lost -> concealed++
+                        Pull.Silence -> silences++
+                    }
+                }
+            }
+        }
+        // Drain remaining buffered frames.
+        repeat(30) {
+            when (val p = wifi.pull()) {
+                is Pull.Frame -> played += p.data[0].toInt() and 0xFF
+                is Pull.Lost -> concealed++
+                Pull.Silence -> silences++
+            }
+        }
+
+        assertTrue("expected most frames played, got ${played.size}", played.size > 400)
+        assertTrue("expected targetMs adapted above 40, got ${wifi.targetMs}", wifi.targetMs > 40)
+        // Verify we never fall into alternating 2x frame-skipping (consecutive deltas of 2).
+        var consecutiveDoubleSkips = 0
+        for (i in 1 until played.size) {
+            val delta = (played[i] - played[i - 1]) and 0xFF
+            if (delta == 2) {
+                consecutiveDoubleSkips++
+                assertTrue("detected 2x alternating frame skip", consecutiveDoubleSkips < 3)
+            } else {
+                consecutiveDoubleSkips = 0
+            }
+        }
+    }
+
+    @Test
+    fun burstAcrossSequenceWrapJumpsCleanlyWithoutCorruption() {
+        val start = 0xFFFFFFFAL
+        for (i in 0L until 20L) {
+            t += 10
+            s.push((start + i) and 0xFFFFFFFFL, frame(i.toInt()))
+        }
+        val first = (s.pull() as Pull.Frame).data[0].toInt()
+        val second = (s.pull() as Pull.Frame).data[0].toInt()
+        assertEquals(first + 1, second)
+    }
+
+    @Test
+    fun bluetooth20msFramesBuffer40msAndPlayInOrder() {
+        val bt = Smoother(frameMs = 20, minMs = 40, maxMs = 140) { t }
+        t += 20
+        bt.push(0, frame(0))
+        assertSame(Pull.Silence, bt.pull())
+        t += 20
+        bt.push(1, frame(1))
+        assertArrayEquals(frame(0), (bt.pull() as Pull.Frame).data)
+        assertArrayEquals(frame(1), (bt.pull() as Pull.Frame).data)
+    }
+
+    @Test
+    fun duplicatePacketsDoNotCorruptBufferCount() {
+        pushOnTime(0)
+        pushOnTime(1)
+        pushOnTime(1)
+        assertEquals(2, s.buffered())
+        assertArrayEquals(frame(0), (s.pull() as Pull.Frame).data)
+        assertArrayEquals(frame(1), (s.pull() as Pull.Frame).data)
+        assertEquals(0, s.buffered())
     }
 }

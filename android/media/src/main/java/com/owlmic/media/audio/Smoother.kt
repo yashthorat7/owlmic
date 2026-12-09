@@ -6,8 +6,8 @@ import kotlin.concurrent.withLock
 
 /**
  * The speaker's jitter buffer (section 17.3): holds just enough audio to ride out the network's timing. The target is
- * the 95th percentile of arrival jitter plus 10 ms, kept within [minMs, maxMs]. It fills before it plays, conceals
- * losses (with the next packet for Opus FEC), and skips only on severe runaway backlog while the drift resampler
+ * the 99th percentile of arrival jitter plus 15 ms, kept within [minMs, maxMs]. It fills before it plays, conceals
+ * losses (with the next packet for Opus FEC), and jumps severe runaway backlog in one step while the drift resampler
  * handles clock mismatch smoothly.
  *
  * The playback thread shares its lock with the network thread, so nothing under it allocates or sorts: packets sit in
@@ -43,12 +43,12 @@ class Smoother(private val frameMs: Int, private val minMs: Int, private val max
     var targetMs = minMs
         private set
 
-    fun push(seq32: Long, data: ByteArray) = lock.withLock {
+    fun push(seq32: Long, data: ByteArray): Unit = lock.withLock {
         val seq = unwrap(seq32)
         val t = now()
         if (lastArrival > 0) {
             addJitter(kotlin.math.abs((t - lastArrival).toInt() - frameMs))
-            targetMs = (percentile95() + 10).coerceIn(minMs, maxMs)
+            targetMs = (percentile99() + JITTER_MARGIN_MS).coerceIn(minMs, maxMs)
         }
         lastArrival = t
         if (started) {
@@ -92,23 +92,23 @@ class Smoother(private val frameMs: Int, private val minMs: Int, private val max
                 maxOf(next, lowest())
             }
         }
-        // Only hard-skip on severe backlog past maxMs; normal drift is handled smoothly by the resampler.
+        // Drop severe burst backlog down to hardCapMs in one clean jump instead of alternating frame skips.
         val hardCapMs = maxOf(maxMs, targetMs + CATCH_UP_FRAMES * frameMs)
-        if (count * frameMs > hardCapMs && take(next) != null) next++
+        while (count * frameMs > hardCapMs + frameMs && next <= highest) {
+            take(next)
+            next++
+        }
         take(next)?.let {
             next++
             misses = 0
             return Pull.Frame(it)
         }
-        if (count == 0) {
-            if (++misses > MAX_CONCEALED) {
-                playing = false
-                return Pull.Silence
-            }
-            next++
-            return Pull.Lost(null)
+        if (++misses > MAX_CONCEALED) {
+            playing = false
+            if (count > 0) next = lowest()
+            return Pull.Silence
         }
-        val following = peek(next + 1)
+        val following = if (count > 0) peek(next + 1) else null
         next++
         return Pull.Lost(following)
     }
@@ -122,13 +122,20 @@ class Smoother(private val frameMs: Int, private val minMs: Int, private val max
         playing || count * frameMs >= targetMs
     }
 
-    fun awaitData(timeoutMs: Long): Boolean = lock.withLock {
-        if (count > 0) return true
-        try {
-            ready.await(timeoutMs, TimeUnit.MILLISECONDS)
-        } catch (_: InterruptedException) {
+    fun nextReady(): Boolean = lock.withLock {
+        !playing || tags[index(next)] == next
+    }
+
+    fun awaitNext(timeoutMs: Long): Boolean = lock.withLock {
+        var remainingNs = TimeUnit.MILLISECONDS.toNanos(timeoutMs)
+        while (playing && tags[index(next)] != next && remainingNs > 0L) {
+            remainingNs = try {
+                ready.awaitNanos(remainingNs)
+            } catch (_: InterruptedException) {
+                break
+            }
         }
-        count > 0
+        !playing || tags[index(next)] == next
     }
 
     fun wakeup() = lock.withLock {
@@ -167,8 +174,8 @@ class Smoother(private val frameMs: Int, private val minMs: Int, private val max
         jitterAt = (jitterAt + 1) % WINDOW
     }
 
-    private fun percentile95(): Int {
-        val rank = (jitterCount * 95 / 100).coerceAtMost(jitterCount - 1)
+    private fun percentile99(): Int {
+        val rank = (jitterCount * 99 / 100).coerceAtMost(jitterCount - 1)
         var seen = 0
         for (ms in histogram.indices) {
             seen += histogram[ms]
@@ -191,14 +198,15 @@ class Smoother(private val frameMs: Int, private val minMs: Int, private val max
     }
 
     private companion object {
-        const val WINDOW = 50
+        const val WINDOW = 200
 
         /** A power of two above the 100 frames the old buffer held, so seq maps to a slot with a mask. */
         const val CAPACITY = 128
         const val NONE = Long.MIN_VALUE
 
         /** Jitter is counted per millisecond up to here; anything longer is past [maxMs] anyway. */
-        const val HISTOGRAM_MS = 128
+        const val HISTOGRAM_MS = 160
+        const val JITTER_MARGIN_MS = 15
         const val MAX_CONCEALED = 3
         const val CATCH_UP_FRAMES = 3
         const val HALF = 1L shl 31
