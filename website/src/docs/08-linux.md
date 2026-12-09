@@ -14,7 +14,7 @@ Or with `wget` (for Puppy Linux / minimal distros without `curl`):
 wget -qO- https://raw.githubusercontent.com/diveshpatil9104/owlmic/main/scripts/packaging/linux/install.sh | sh
 ```
 
-Pass `--deps` (`| sh -s -- --deps`) to also auto-install recommended runtime tools (`pulseaudio-utils`, `ffmpeg`, `android-tools`).
+This single command installs both the runtime prerequisites (`pulseaudio-utils`/PipeWire tools, `ffmpeg`, `v4l2loopback`, `adb` when available) and the Owlmic binary. Pass `--no-deps` (`| sh -s -- --no-deps`) to install only the binary.
 
 ## Option 2: Native Packages & Portable Formats
 

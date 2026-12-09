@@ -77,7 +77,7 @@ jobs:
           tar -xzf "$tarball" -C "$tmp_extract"
           bundle_dir=$(dirname "$(find "$tmp_extract" -maxdepth 2 -type f -name owlmic | head -n 1)")
           file "${bundle_dir}/owlmic"
-          HOME="$tmp_home" sh "${bundle_dir}/install.sh"
+          HOME="$tmp_home" sh "${bundle_dir}/install.sh" --no-deps
           HOME="$tmp_home" "${tmp_home}/.local/bin/owlmic" --version
           HOME="$tmp_home" "${tmp_home}/.local/bin/owlmic" --help >/dev/null
           HOME="$tmp_home" sh "${bundle_dir}/install.sh" --uninstall

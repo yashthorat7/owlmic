@@ -18,9 +18,9 @@ Using `wget` (Puppy Linux / BusyBox / minimal installs without `curl`):
 wget -qO- https://raw.githubusercontent.com/diveshpatil9104/owlmic/main/scripts/packaging/linux/install.sh | sh
 ```
 
+- Installs prerequisites (`pulseaudio-utils` / PipeWire tools, `ffmpeg`, `v4l2loopback`, `adb`) automatically when `sudo`/`doas`/root is available (pass `--no-deps` to skip).
 - Non-root installs to `~/.local/bin/owlmic` and enables `owlmic.service` when `systemd` is active.
 - Root installs (such as Puppy Linux) install cleanly to `/usr/local/bin/owlmic` without requiring `systemd`.
-- Pass `--deps` (`curl -fsSL ... | sh -s -- --deps`) to also install runtime helpers (`pulseaudio-utils`, `ffmpeg`, `android-tools`).
 
 ---
 

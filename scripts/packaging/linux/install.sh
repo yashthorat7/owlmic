@@ -6,18 +6,19 @@ API_LATEST="https://api.github.com/repos/${REPO}/releases/latest"
 FALLBACK_TARBALL="https://github.com/${REPO}/releases/latest/download/Owlmic-linux-x86_64.tar.gz"
 
 UNINSTALL=0
-INSTALL_DEPS=0
+INSTALL_DEPS=1
 for arg in "$@"; do
     case "$arg" in
         --uninstall) UNINSTALL=1 ;;
         --deps|--install-deps) INSTALL_DEPS=1 ;;
+        --no-deps) INSTALL_DEPS=0 ;;
         -h|--help)
             cat <<'EOF'
 Owlmic Linux Installer (universal static x86_64 build)
 
 Usage:
-  ./install.sh                Install Owlmic (from local bundle or latest GitHub release)
-  ./install.sh --deps         Also attempt to install recommended runtime packages
+  ./install.sh                Install prerequisites + Owlmic (from local bundle or latest release)
+  ./install.sh --no-deps      Install only the Owlmic binary, desktop entry, and service
   ./install.sh --uninstall    Remove installed Owlmic binary, desktop entry, and service
 EOF
             exit 0
@@ -177,31 +178,48 @@ print_distro_hint() {
 }
 
 if [ "$INSTALL_DEPS" -eq 1 ]; then
-    ELEVATE=""
-    if [ "$(id -u)" -ne 0 ]; then
-        if command -v sudo >/dev/null 2>&1; then
-            ELEVATE="sudo"
-        elif command -v doas >/dev/null 2>&1; then
-            ELEVATE="doas"
+    NEED_DEPS=0
+    command -v pactl >/dev/null 2>&1 || command -v pw-cat >/dev/null 2>&1 || NEED_DEPS=1
+    command -v ffmpeg >/dev/null 2>&1 || NEED_DEPS=1
+    command -v adb >/dev/null 2>&1 || NEED_DEPS=1
+    [ -d /sys/module/v4l2loopback ] || NEED_DEPS=1
+
+    if [ "$NEED_DEPS" -eq 1 ]; then
+        ELEVATE=""
+        if [ "$(id -u)" -ne 0 ]; then
+            if command -v sudo >/dev/null 2>&1; then
+                ELEVATE="sudo"
+            elif command -v doas >/dev/null 2>&1; then
+                ELEVATE="doas"
+            fi
         fi
-    fi
-    if [ "$(id -u)" -eq 0 ] || [ -n "$ELEVATE" ]; then
-        if command -v apt-get >/dev/null 2>&1; then
-            $ELEVATE apt-get update -qq || true
-            $ELEVATE apt-get install -y pulseaudio-utils ffmpeg v4l2loopback-dkms android-tools-adb || true
-        elif command -v dnf >/dev/null 2>&1; then
-            $ELEVATE dnf install -y pulseaudio-utils ffmpeg android-tools || true
-        elif command -v pacman >/dev/null 2>&1; then
-            $ELEVATE pacman -S --noconfirm --needed libpulse ffmpeg android-tools || true
-        elif command -v zypper >/dev/null 2>&1; then
-            $ELEVATE zypper install -y pulseaudio-utils ffmpeg android-tools || true
-        elif command -v apk >/dev/null 2>&1; then
-            $ELEVATE apk add pulseaudio-utils ffmpeg || true
-        elif command -v xbps-install >/dev/null 2>&1; then
-            $ELEVATE xbps-install -y pulseaudio-utils ffmpeg v4l2loopback android-tools || true
+        if [ "$(id -u)" -eq 0 ] || [ -n "$ELEVATE" ]; then
+            say "Installing Linux audio, camera, and USB prerequisites..."
+            if command -v apt-get >/dev/null 2>&1; then
+                $ELEVATE apt-get update -qq || true
+                $ELEVATE apt-get install -y pulseaudio-utils ffmpeg v4l2loopback-dkms android-tools-adb || true
+            elif command -v dnf >/dev/null 2>&1; then
+                $ELEVATE dnf install -y pulseaudio-utils ffmpeg android-tools || true
+                $ELEVATE dnf install -y v4l2loopback >/dev/null 2>&1 || true
+            elif command -v pacman >/dev/null 2>&1; then
+                $ELEVATE pacman -S --noconfirm --needed libpulse ffmpeg v4l2loopback-dkms android-tools || true
+            elif command -v zypper >/dev/null 2>&1; then
+                $ELEVATE zypper install -y pulseaudio-utils ffmpeg android-tools || true
+                $ELEVATE zypper install -y v4l2loopback-kmp-default >/dev/null 2>&1 || true
+            elif command -v apk >/dev/null 2>&1; then
+                $ELEVATE apk add pulseaudio-utils ffmpeg android-tools || true
+            elif command -v xbps-install >/dev/null 2>&1; then
+                $ELEVATE xbps-install -y pulseaudio-utils ffmpeg v4l2loopback android-tools || true
+            fi
+            if [ ! -d /sys/module/v4l2loopback ] && command -v modprobe >/dev/null 2>&1; then
+                $ELEVATE modprobe v4l2loopback devices=1 video_nr=10 card_label="Owlmic Cam" exclusive_caps=1 >/dev/null 2>&1 || true
+            fi
+            if [ "$(id -u)" -ne 0 ] && command -v usermod >/dev/null 2>&1 && [ -n "${USER:-}" ]; then
+                $ELEVATE usermod -aG video "$USER" >/dev/null 2>&1 || true
+            fi
+        else
+            warn "Skipping prerequisite installation (no root/sudo/doas)."
         fi
-    else
-        warn "Skipping dependency installation (no root/sudo/doas)."
     fi
 fi
 
