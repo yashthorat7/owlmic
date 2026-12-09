@@ -12,27 +12,26 @@ const SAMPLE_RATE: &str = "48000";
 const BRIDGE_SINK: &str = "owlmic_bridge";
 const MIC_SOURCE: &str = "owlmic_mic";
 
+fn is_executable(path: &std::path::Path) -> bool {
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        path.is_file()
+            && std::fs::metadata(path)
+                .map(|m| m.permissions().mode() & 0o111 != 0)
+                .unwrap_or(false)
+    }
+    #[cfg(not(unix))]
+    {
+        path.is_file()
+    }
+}
+
 fn has_tool(name: &str) -> bool {
     let Some(paths) = std::env::var_os("PATH") else {
         return false;
     };
-    std::env::split_paths(&paths).any(|dir| {
-        let p = dir.join(name);
-        if !p.is_file() {
-            return false;
-        }
-        #[cfg(unix)]
-        {
-            use std::os::unix::fs::PermissionsExt;
-            std::fs::metadata(&p)
-                .map(|m| m.permissions().mode() & 0o111 != 0)
-                .unwrap_or(false)
-        }
-        #[cfg(not(unix))]
-        {
-            true
-        }
-    })
+    std::env::split_paths(&paths).any(|dir| is_executable(&dir.join(name)))
 }
 
 fn run_ok(cmd: &str, args: &[&str]) -> bool {
