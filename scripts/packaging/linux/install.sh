@@ -22,6 +22,10 @@ Usage:
 EOF
             exit 0
             ;;
+        *)
+            printf 'Unknown option: %s\n' "$arg" >&2
+            exit 1
+            ;;
     esac
 done
 
@@ -98,18 +102,37 @@ else
     say "Downloading latest Owlmic Linux release..."
     TMP_DIR="$(mktemp -d 2>/dev/null || mktemp -d -t owlmic)"
     TAR_URL=""
+    SHA_URL=""
     if JSON="$(fetch_text "$API_LATEST" 2>/dev/null || true)"; then
-        TAR_URL="$(printf '%s\n' "$JSON" | grep -Eo 'https://[^"]+Owlmic-v[^"]+-linux-x86_64\.tar\.gz' | head -n 1 || true)"
+        TAR_URL="$(printf '%s\n' "$JSON" | sed -n 's/.*"browser_download_url"[[:space:]]*:[[:space:]]*"\([^"]*Owlmic-v[^"]*-linux-x86_64\.tar\.gz\)".*/\1/p' | head -n 1)"
+        SHA_URL="$(printf '%s\n' "$JSON" | sed -n 's/.*"browser_download_url"[[:space:]]*:[[:space:]]*"\([^"]*SHA256SUMS\.txt\)".*/\1/p' | head -n 1)"
     fi
     if [ -z "$TAR_URL" ]; then
         TAR_URL="$FALLBACK_TARBALL"
     fi
-    ARCHIVE="${TMP_DIR}/owlmic.tar.gz"
+    ARCHIVE_NAME="$(basename -- "$TAR_URL")"
+    ARCHIVE="${TMP_DIR}/${ARCHIVE_NAME}"
     fetch_url "$TAR_URL" "$ARCHIVE" || fail "Download failed from ${TAR_URL}"
+
+    if [ -n "$SHA_URL" ] && command -v sha256sum >/dev/null 2>&1; then
+        SUMS_FILE="${TMP_DIR}/SHA256SUMS.txt"
+        if fetch_url "$SHA_URL" "$SUMS_FILE" 2>/dev/null; then
+            EXPECTED="$(awk -v name="$ARCHIVE_NAME" '$2 == name || $2 ~ ("/" name "$") { print $1; exit }' "$SUMS_FILE" 2>/dev/null || true)"
+            if [ -n "$EXPECTED" ]; then
+                ACTUAL="$(sha256sum "$ARCHIVE" | awk '{print $1}')"
+                [ "$ACTUAL" = "$EXPECTED" ] || fail "Checksum mismatch for ${ARCHIVE_NAME} (expected ${EXPECTED}, got ${ACTUAL})."
+            fi
+        fi
+    fi
+
     tar -xzf "$ARCHIVE" -C "$TMP_DIR" || fail "Failed to extract ${ARCHIVE}"
-    BIN_FOUND="$(find "$TMP_DIR" -maxdepth 2 -type f -name owlmic | head -n 1 || true)"
-    [ -n "$BIN_FOUND" ] || fail "Archive did not contain owlmic binary."
-    BUNDLE_DIR="$(dirname -- "$BIN_FOUND")"
+    for candidate in "${TMP_DIR}/owlmic" "${TMP_DIR}"/*/owlmic; do
+        if [ -f "$candidate" ]; then
+            BUNDLE_DIR="$(dirname -- "$candidate")"
+            break
+        fi
+    done
+    [ -n "$BUNDLE_DIR" ] || fail "Archive did not contain owlmic binary."
 fi
 
 mkdir -p "$BIN_DIR" "$APP_DIR" "$ICON_DIR"
@@ -119,6 +142,7 @@ chmod 755 "${BIN_DIR}/owlmic"
 if [ -f "${BUNDLE_DIR}/owlmic.desktop" ]; then
     sed "s|^Exec=.*|Exec=${BIN_DIR}/owlmic|" "${BUNDLE_DIR}/owlmic.desktop" > "${APP_DIR}/owlmic.desktop"
     chmod 644 "${APP_DIR}/owlmic.desktop"
+    command -v update-desktop-database >/dev/null 2>&1 && update-desktop-database "$APP_DIR" >/dev/null 2>&1 || true
 fi
 if [ -f "${BUNDLE_DIR}/owlmic.svg" ]; then
     cp "${BUNDLE_DIR}/owlmic.svg" "${ICON_DIR}/owlmic.svg"
@@ -144,7 +168,7 @@ print_distro_hint() {
     elif command -v zypper >/dev/null 2>&1; then
         say "  openSUSE:           sudo zypper install -y pulseaudio-utils ffmpeg v4l2loopback-kmp-default android-tools"
     elif command -v apk >/dev/null 2>&1; then
-        say "  Alpine:             sudo apk add pulseaudio-utils ffmpeg android-tools"
+        say "  Alpine:             apk add pulseaudio-utils ffmpeg android-tools"
     elif command -v xbps-install >/dev/null 2>&1; then
         say "  Void Linux:         sudo xbps-install -y pulseaudio-utils ffmpeg v4l2loopback android-tools"
     else
@@ -153,25 +177,31 @@ print_distro_hint() {
 }
 
 if [ "$INSTALL_DEPS" -eq 1 ]; then
-    SUDO=""
-    if [ "$(id -u)" -ne 0 ] && command -v sudo >/dev/null 2>&1; then
-        SUDO="sudo"
+    ELEVATE=""
+    if [ "$(id -u)" -ne 0 ]; then
+        if command -v sudo >/dev/null 2>&1; then
+            ELEVATE="sudo"
+        elif command -v doas >/dev/null 2>&1; then
+            ELEVATE="doas"
+        fi
     fi
-    if [ "$(id -u)" -eq 0 ] || [ -n "$SUDO" ]; then
+    if [ "$(id -u)" -eq 0 ] || [ -n "$ELEVATE" ]; then
         if command -v apt-get >/dev/null 2>&1; then
-            $SUDO apt-get update -qq || true
-            $SUDO apt-get install -y pulseaudio-utils ffmpeg v4l2loopback-dkms android-tools-adb || true
+            $ELEVATE apt-get update -qq || true
+            $ELEVATE apt-get install -y pulseaudio-utils ffmpeg v4l2loopback-dkms android-tools-adb || true
         elif command -v dnf >/dev/null 2>&1; then
-            $SUDO dnf install -y pulseaudio-utils ffmpeg android-tools || true
+            $ELEVATE dnf install -y pulseaudio-utils ffmpeg android-tools || true
         elif command -v pacman >/dev/null 2>&1; then
-            $SUDO pacman -S --noconfirm --needed libpulse ffmpeg android-tools || true
+            $ELEVATE pacman -S --noconfirm --needed libpulse ffmpeg android-tools || true
         elif command -v zypper >/dev/null 2>&1; then
-            $SUDO zypper install -y pulseaudio-utils ffmpeg android-tools || true
+            $ELEVATE zypper install -y pulseaudio-utils ffmpeg android-tools || true
         elif command -v apk >/dev/null 2>&1; then
-            $SUDO apk add pulseaudio-utils ffmpeg || true
+            $ELEVATE apk add pulseaudio-utils ffmpeg || true
+        elif command -v xbps-install >/dev/null 2>&1; then
+            $ELEVATE xbps-install -y pulseaudio-utils ffmpeg v4l2loopback android-tools || true
         fi
     else
-        warn "Skipping dependency installation (no root/sudo)."
+        warn "Skipping dependency installation (no root/sudo/doas)."
     fi
 fi
 

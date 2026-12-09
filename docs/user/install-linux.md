@@ -54,8 +54,8 @@ owlmic quit             # Stop the running server cleanly
 
 ## 4. Audio, Camera & Firewall Prerequisites
 
-- **Audio (`Owlmic Mic` & Speaker Loopback)**: Uses PipeWire (`pipewire-pulse`) or PulseAudio (`pactl`, `pacat`, `parec`) in userspace—no kernel audio drivers needed.
-- **Virtual Camera (`Owlmic Cam`)**: Uses `ffmpeg` and the `v4l2loopback` kernel module:
+- **Audio (`Owlmic_Mic` / `Owlmic Mic` & Speaker Loopback)**: Uses PipeWire (`pipewire-pulse` or `pw-loopback`/`pw-cat`) or PulseAudio (`pactl`, `pacat`, `parec`) in userspace—no kernel audio drivers needed.
+- **Virtual Camera (`Owlmic Cam`)**: Uses `ffmpeg` + `v4l2loopback` (`YUYV` 1080p for universal compatibility with OBS Studio, Discord, Zoom, Chrome/Google Meet, Teams, and Firefox):
   ```bash
   # Debian / Ubuntu / Mint
   sudo apt install pulseaudio-utils ffmpeg v4l2loopback-dkms android-tools-adb
@@ -66,9 +66,11 @@ owlmic quit             # Stop the running server cleanly
   # Arch Linux
   sudo pacman -S libpulse ffmpeg v4l2loopback-dkms android-tools
 
-  # Load virtual camera
+  # Load virtual camera (and grant your user video device access if needed)
   sudo modprobe v4l2loopback devices=1 video_nr=10 card_label="Owlmic Cam" exclusive_caps=1
+  sudo usermod -aG video "$USER"
   ```
+- **Supported Transports on Linux**: USB Debugging (`adb reverse`), USB Tethering, and Wi-Fi LAN (`TCP 7653`, `UDP 7654/7655`) work on Linux; Bluetooth RFCOMM is currently Windows-only.
 - **Firewall Ports** (for Wi-Fi pairing & media): Allow `TCP 7653` and `UDP 7654, 7655`:
   ```bash
   sudo ufw allow 7653/tcp && sudo ufw allow 7654,7655/udp

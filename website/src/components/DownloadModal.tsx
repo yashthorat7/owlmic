@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import copy from '@shared/design/copy.json'
 import closeIcon from '@shared/assets/icons/close.svg?raw'
 import {
@@ -31,27 +31,66 @@ const SETUP_STEPS = [
   { step: '3. Stream', detail: 'Pick Owlmic Mic & Cam in apps' },
 ] as const
 
+async function writeClipboard(text: string): Promise<boolean> {
+  if (navigator.clipboard?.writeText) {
+    try {
+      await navigator.clipboard.writeText(text)
+      return true
+    } catch {
+      // Fall through to legacy selection copy on restricted origins.
+    }
+  }
+  const el = document.createElement('textarea')
+  el.value = text
+  el.setAttribute('readonly', '')
+  el.style.position = 'fixed'
+  el.style.opacity = '0'
+  document.body.appendChild(el)
+  el.select()
+  try {
+    return document.execCommand('copy')
+  } catch {
+    return false
+  } finally {
+    document.body.removeChild(el)
+  }
+}
+
 export function DownloadModal({
   initialPlatform,
   onClose,
   onNavigate,
 }: DownloadModalProps) {
-  const [copiedCmd, setCopiedCmd] = useState<'curl' | 'wget' | null>(null)
+  const [cliTool, setCliTool] = useState<'curl' | 'wget'>('curl')
+  const [copied, setCopied] = useState(false)
+  const timerRef = useRef<number | null>(null)
+
+  useEffect(() => {
+    return () => {
+      if (timerRef.current !== null) {
+        window.clearTimeout(timerRef.current)
+      }
+    }
+  }, [])
 
   const goTo = (route: RouteId) => {
     onClose()
     onNavigate(route)
   }
 
-  const copyCommand = async (kind: 'curl' | 'wget') => {
-    const cmd = kind === 'curl' ? LINUX_CURL_CMD : LINUX_WGET_CMD
-    try {
-      await navigator.clipboard.writeText(cmd)
-      setCopiedCmd(kind)
-      window.setTimeout(() => setCopiedCmd(null), 1800)
-    } catch {
-      setCopiedCmd(null)
+  const activeCmd = cliTool === 'curl' ? LINUX_CURL_CMD : LINUX_WGET_CMD
+
+  const copyActiveCommand = async () => {
+    const ok = await writeClipboard(activeCmd)
+    if (!ok) return
+    setCopied(true)
+    if (timerRef.current !== null) {
+      window.clearTimeout(timerRef.current)
     }
+    timerRef.current = window.setTimeout(() => {
+      setCopied(false)
+      timerRef.current = null
+    }, 1800)
   }
 
   return (
@@ -107,7 +146,7 @@ export function DownloadModal({
         </div>
 
         <div
-          className="modal-linux-box"
+          className={`modal-linux-box ${initialPlatform === 'linux' ? 'is-highlighted' : ''}`}
           aria-label="Linux terminal and package options"
         >
           <div className="modal-linux-head">
@@ -132,20 +171,40 @@ export function DownloadModal({
           </div>
 
           <div className="modal-cli-row">
-            <code className="modal-cli-code mono">{LINUX_CURL_CMD}</code>
+            <div
+              className="modal-cli-switch"
+              role="group"
+              aria-label="Download tool"
+            >
+              <button
+                type="button"
+                className={`modal-cli-tab mono ${cliTool === 'curl' ? 'is-active' : ''}`}
+                onClick={() => {
+                  setCliTool('curl')
+                  setCopied(false)
+                }}
+              >
+                curl
+              </button>
+              <button
+                type="button"
+                className={`modal-cli-tab mono ${cliTool === 'wget' ? 'is-active' : ''}`}
+                onClick={() => {
+                  setCliTool('wget')
+                  setCopied(false)
+                }}
+              >
+                wget
+              </button>
+            </div>
+            <code className="modal-cli-code mono">{activeCmd}</code>
             <button
               type="button"
               className="modal-copy-btn"
-              onClick={() => copyCommand('curl')}
+              onClick={copyActiveCommand}
+              aria-live="polite"
             >
-              {copiedCmd === 'curl' ? 'Copied' : 'Copy curl'}
-            </button>
-            <button
-              type="button"
-              className="modal-copy-btn"
-              onClick={() => copyCommand('wget')}
-            >
-              {copiedCmd === 'wget' ? 'Copied' : 'Copy wget'}
+              {copied ? 'Copied' : 'Copy'}
             </button>
           </div>
         </div>

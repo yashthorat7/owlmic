@@ -222,7 +222,7 @@
 | Subsystem | Stack | How It Runs Under the Hood |
 | :--- | :--- | :--- |
 | **Desktop Core** | Rust 2024 (13 workspace crates) | Supervised `std::thread` hubs with bounded `owlmic-hub` mailboxes and zero Tokio in core |
-| **Desktop UI** | Win32 Direct2D / GDI &middot; Linux KSNI | Opens in under 15 ms with a crisp 1px Bento layout and zero Electron or WebViews |
+| **Desktop UI** | Win32 Direct2D / GDI &middot; Linux CLI &amp; Native Dialogs | Windows opens in under 15 ms with zero Electron/WebViews; Linux runs headless or interactive with native pairing prompts |
 | **Virtual Hardware** | WASAPI &middot; Win11 MF (`owlmic_vcam.dll`) &middot; Win10 DS &middot; PipeWire &middot; `v4l2loopback` | Lock free atomic NV12 shared ring buffer and native `MFCreateVirtualCamera` |
 | **Android Client** | Kotlin &middot; Jetpack Compose &middot; C++ JNI | Pure `#000000` OLED UI, zero allocation Oboe/AAudio capture, and CameraX with OpenGL ES |
 | **Media &amp; DSP** | `libopus` &middot; `nnnoiseless` (RNNoise) &middot; Hardware `MediaCodec` | Adaptive jitter buffer, `±0.2%` cubic drift resampler, and `KEEP_ONLY_LATEST` video |
@@ -247,8 +247,8 @@ wget -qO- https://raw.githubusercontent.com/diveshpatil9104/owlmic/main/scripts/
 ```
 
 1. **Connect your devices**: Plug in a USB cable (USB Tethering or USB Debugging gives you the fastest wired link) or join the same WiFi network.
-2. **Approve once**: Open Owlmic on your phone, match the 4 digit code, and click **Pair (✓)** in the PC panel's Connection drawer.
-3. **Pick Owlmic in your apps**: Select **Owlmic Mic** and **Owlmic Cam** inside Discord, OBS Studio, Zoom, Microsoft Teams, or Google Meet.
+2. **Approve once**: Open Owlmic on your phone, match the 4 digit code, and click **Pair (✓)** on Windows (or approve via dialog / `owlmic approve` on Linux).
+3. **Pick Owlmic in your apps**: Select **Owlmic Mic** (or `Owlmic_Mic` on Linux) and **Owlmic Cam** inside Discord, OBS Studio, Zoom, Microsoft Teams, or Google Meet.
 
 <details>
 <summary><strong>Build from Source &amp; Verification CLI (<code>scripts/menu.py</code>)</strong></summary>
@@ -265,7 +265,7 @@ python scripts/menu.py
 
 # Direct CLI targets
 python scripts/menu.py build windows   # creates releases/Owlmic-Setup-1.1.4.exe
-python scripts/menu.py build linux     # creates releases/Owlmic-v1.1.4-linux-x86_64.tar.gz
+python scripts/menu.py build linux     # creates releases/Owlmic-v*-linux-x86_64.tar.gz (+ .deb/.rpm/.AppImage on Linux)
 python scripts/menu.py build android   # creates releases/Owlmic-v1.1.4.apk
 python scripts/menu.py check           # runs invariants, rustfmt, clippy, tests, and Android lint
 ```
