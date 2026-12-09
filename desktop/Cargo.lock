@@ -409,6 +409,7 @@ checksum = "c08d65885ee38876c4f86fa503fb49d7b507c2b62552df7c70b2fce627e06381"
 name = "owlmic-app"
 version = "1.2.0"
 dependencies = [
+ "libc",
  "owlmic-devices",
  "owlmic-hub",
  "owlmic-link",
@@ -459,6 +460,7 @@ dependencies = [
 name = "owlmic-linux"
 version = "1.2.0"
 dependencies = [
+ "libc",
  "owlmic-hub",
  "owlmic-platform",
  "owlmic-settings",

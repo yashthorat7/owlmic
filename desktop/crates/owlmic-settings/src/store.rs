@@ -97,13 +97,12 @@ pub fn default_dir() -> Option<PathBuf> {
     }
     #[cfg(target_os = "linux")]
     {
-        if let Some(xdg) = std::env::var_os("XDG_CONFIG_HOME") {
-            Some(PathBuf::from(xdg).join("owlmic"))
-        } else if let Some(home) = std::env::var_os("HOME") {
-            Some(PathBuf::from(home).join(".config").join("owlmic"))
-        } else {
-            None
-        }
+        std::env::var_os("XDG_CONFIG_HOME")
+            .map(|xdg| PathBuf::from(xdg).join("owlmic"))
+            .or_else(|| {
+                std::env::var_os("HOME")
+                    .map(|home| PathBuf::from(home).join(".config").join("owlmic"))
+            })
     }
     #[cfg(not(any(target_os = "windows", target_os = "linux")))]
     {

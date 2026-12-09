@@ -19,7 +19,13 @@ mod loopback_tests;
 
 #[cfg(windows)]
 pub mod adb;
+#[cfg(not(windows))]
+#[path = "adb_unix.rs"]
+pub mod adb;
 #[cfg(windows)]
+pub mod bt;
+#[cfg(not(windows))]
+#[path = "bt_unix.rs"]
 pub mod bt;
 
 pub use hub::{BtAddr, LinkEvent, LinkHub, LinkMsg, LinkView};
