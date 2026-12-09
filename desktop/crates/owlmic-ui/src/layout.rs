@@ -260,7 +260,7 @@ pub const CONN_FOOTER_DIVIDER_X: f32 = 67.5;
 pub const HELP_HEADER: Rect = Rect::new(0.0, 0.0, WIDTH, 44.0);
 
 pub fn help_credit_row(idx: usize) -> Rect {
-    let row_h = 32.0;
+    let row_h = 28.0;
     let y = HELP_HEADER.bottom() + 4.0 + idx as f32 * row_h;
     Rect::new(0.0, y, WIDTH, row_h)
 }
@@ -452,12 +452,12 @@ pub fn hit(screen: Screen, x: f32, y: f32) -> Option<Target> {
                     if HELP_BACK_BTN.contains(x, y) {
                         return Some(Target::HelpBack);
                     }
-                    for i in 0..5 {
+                    for i in 0..6 {
                         if help_credit_row(i).contains(x, y) {
                             return Some(Target::HelpCredit(i));
                         }
                     }
-                    if help_credit_row(5).contains(x, y) {
+                    if help_credit_row(6).contains(x, y) {
                         return Some(Target::HelpGitHub);
                     }
                 }

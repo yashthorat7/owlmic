@@ -24,6 +24,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.IntrinsicSize
@@ -70,6 +71,7 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.owlmic.Owlmic
@@ -476,7 +478,7 @@ private fun ColumnScope.InfoDrawer(sideways: Boolean) {
 
 private data class InfoTile(val glyph: Glyph, val label: Int, val onClick: () -> Unit)
 
-/** 2x3 bento grid in portrait, 3x2 in landscape: How-to, Privacy, Rate, GitHub, Donate, Credits; version at bottom. */
+/** 2x3 bento grid in portrait, 3x2 in landscape: scales tiles to fit cleanly without scrolling, version pinned at bottom. */
 @Composable
 private fun InfoGrid(sideways: Boolean, onPage: (InfoPage) -> Unit) {
     val context = LocalContext.current
@@ -490,43 +492,57 @@ private fun InfoGrid(sideways: Boolean, onPage: (InfoPage) -> Unit) {
         InfoTile(Glyph.USERS, Copy.string.ui_credits) { onPage(InfoPage.CREDITS) },
     )
     val columns = if (sideways) 3 else 2
-    Column(
+    val rows = if (sideways) 2 else 3
+    val gap = 10.dp
+    BoxWithConstraints(
         Modifier
             .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(16.dp),
-        verticalArrangement = Arrangement.SpaceBetween,
-        horizontalAlignment = Alignment.CenterHorizontally,
+            .padding(horizontal = 20.dp, vertical = 12.dp),
     ) {
+        val versionReserve = 28.dp
+        val gridMaxW = minOf(maxWidth, if (sideways) 460.dp else 340.dp)
+        val gridMaxH = (maxHeight - versionReserve).coerceAtLeast(100.dp)
+        val tileByW = (gridMaxW - gap * (columns - 1)) / columns
+        val tileByH = (gridMaxH - gap * (rows - 1)) / rows
+        val tileSize = minOf(tileByW, tileByH).coerceAtLeast(48.dp)
+
         Column(
-            Modifier
-                .fillMaxWidth()
-                .widthIn(max = if (sideways) 358.dp else 236.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
+            Modifier.fillMaxSize(),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            tiles.chunked(columns).forEach { row ->
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    row.forEach { tile ->
-                        InfoBentoTile(tile.glyph, tile.label, Modifier.weight(1f), tile.onClick)
+            Box(
+                Modifier.weight(1f).fillMaxWidth(),
+                contentAlignment = Alignment.Center,
+            ) {
+                Column(
+                    verticalArrangement = Arrangement.spacedBy(gap),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    tiles.chunked(columns).forEach { row ->
+                        Row(horizontalArrangement = Arrangement.spacedBy(gap)) {
+                            row.forEach { tile ->
+                                InfoBentoTile(tile.glyph, tile.label, Modifier.size(tileSize), tileSize, tile.onClick)
+                            }
+                        }
                     }
                 }
             }
+            BasicText(
+                stringResource(Copy.string.ui_version_tag, version),
+                Modifier.padding(top = 6.dp, bottom = 2.dp),
+                style = Theme.pageDetail.copy(color = Color(0x73FFFFFF), fontFamily = Theme.mono, fontSize = 12.sp, textAlign = TextAlign.Center),
+            )
         }
-        BasicText(
-            stringResource(Copy.string.ui_version_tag, version),
-            Modifier.padding(top = 16.dp, bottom = 4.dp),
-            style = Theme.pageDetail.copy(color = Color(0x73FFFFFF), fontFamily = Theme.mono, fontSize = 12.sp, textAlign = TextAlign.Center),
-        )
     }
 }
 
 @Composable
-private fun InfoBentoTile(glyph: Glyph, label: Int, modifier: Modifier, onClick: () -> Unit) {
+private fun InfoBentoTile(glyph: Glyph, label: Int, modifier: Modifier, tileSize: Dp, onClick: () -> Unit) {
     val shape = RoundedCornerShape(12.dp)
+    val compact = tileSize < 96.dp
+    val iconSize = (tileSize * 0.23f).coerceIn(20.dp, 28.dp)
     Box(
         modifier
-            .aspectRatio(1f)
             .clip(shape)
             .background(Color.Black)
             .border(1.dp, Color(0x26FFFFFF), shape)
@@ -535,12 +551,16 @@ private fun InfoBentoTile(glyph: Glyph, label: Int, modifier: Modifier, onClick:
     ) {
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(if (compact) 6.dp else 8.dp),
         ) {
-            Icon(glyph, Color.White, null, size = 26.dp, stroke = 2f)
+            Icon(glyph, Color.White, null, size = iconSize, stroke = 2f)
             BasicText(
                 stringResource(label),
-                style = Theme.pageDetail.copy(color = Color(0xB3FFFFFF), fontSize = 13.5.sp, fontWeight = FontWeight.Medium),
+                style = Theme.pageDetail.copy(
+                    color = Color(0xB3FFFFFF),
+                    fontSize = if (compact) 12.sp else 14.sp,
+                    fontWeight = FontWeight.Medium,
+                ),
             )
         }
     }
@@ -590,15 +610,52 @@ private fun HowTo() {
     Step(1, Copy.string.phone_step_download, Copy.string.phone_step_download_detail, last = false) { Links.open(context, Links.RELEASES) }
     Step(2, Copy.string.phone_step_connect, Copy.string.phone_step_connect_detail, last = false)
     Step(3, Copy.string.phone_step_stream, Copy.string.phone_step_stream_detail, last = true)
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .padding(top = 20.dp)
+            .drawBehind { drawLine(Color(0x1AFFFFFF), Offset(0f, 0f), Offset(size.width, 0f), 1f) }
+            .padding(top = 14.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        BasicText(stringResource(Copy.string.help_tip_title), style = Theme.pageName.copy(fontSize = 14.sp))
+        BasicText(stringResource(Copy.string.help_how_to_usb_tip), style = Theme.pageDetail.copy(fontSize = 13.sp, lineHeight = 18.sp))
+        BasicText(stringResource(Copy.string.help_background), style = Theme.pageDetail.copy(fontSize = 13.sp, lineHeight = 18.sp))
+    }
 }
 
 @Composable
 private fun Privacy() {
-    BasicText(
-        stringResource(Copy.string.help_privacy_statement),
-        Modifier.padding(vertical = 4.dp),
-        style = Theme.pageDetail.copy(fontSize = 14.sp, lineHeight = 21.sp, color = Color(0xB3FFFFFF)),
+    val context = LocalContext.current
+    val items = listOf(
+        Copy.string.help_privacy_local_title to Copy.string.help_privacy_local_detail,
+        Copy.string.help_privacy_encrypted_title to Copy.string.help_privacy_encrypted_detail,
+        Copy.string.help_privacy_control_title to Copy.string.help_privacy_control_detail,
     )
+    items.forEachIndexed { i, (titleRes, detailRes) ->
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .padding(bottom = if (i == items.lastIndex) 16.dp else 14.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            BasicText(stringResource(titleRes), style = Theme.pageName.copy(fontSize = 15.5.sp))
+            BasicText(
+                stringResource(detailRes),
+                style = Theme.pageDetail.copy(fontSize = 14.sp, lineHeight = 20.sp, color = Color(0xB3FFFFFF)),
+            )
+        }
+    }
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .clickable(role = Role.Button) { Links.open(context, Links.PRIVACY) }
+            .padding(top = 8.dp, bottom = 14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        BasicText(stringResource(Copy.string.help_privacy_policy), Modifier.weight(1f), style = Theme.pageName.copy(fontSize = 16.sp))
+        Icon(Glyph.EXTERNAL, Color.White, null, size = 18.dp, stroke = 2f)
+    }
 }
 
 @Composable
