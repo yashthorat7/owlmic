@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Owlmic
+Comment=Use your Android phone as a PC microphone, 1080p60 webcam, and speaker
+Exec=owlmic
+Icon=owlmic
+Terminal=true
+Categories=AudioVideo;Audio;Video;Utility;
+Keywords=microphone;webcam;camera;speaker;android;
+StartupNotify=false

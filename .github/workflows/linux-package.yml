@@ -1,6 +1,6 @@
 name: Linux package
 
-# Builds the Owlmic Linux binary and packages Owlmic-vX.Y.Z-linux-x86_64.tar.gz on Ubuntu.
+# Builds the static musl Owlmic Linux binary and packages .tar.gz, .deb, .rpm, and .AppImage on Ubuntu.
 on:
   workflow_dispatch:
   # The Release workflow calls this one for version tags.
@@ -18,7 +18,7 @@ permissions:
 
 jobs:
   linux:
-    name: Build the Linux package
+    name: Build the Linux packages
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -26,8 +26,17 @@ jobs:
         with:
           submodules: recursive
 
+      - name: Install Linux packaging tools (musl, rpm, appimagetool)
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y musl-tools rpm dpkg libfuse2
+          curl -fsSL -L -o /tmp/appimagetool https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage
+          chmod +x /tmp/appimagetool
+
       - name: Install Rust toolchain
         uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-unknown-linux-musl
 
       - name: Cache Cargo registry and build artifacts
         uses: actions/cache@v6
@@ -39,18 +48,25 @@ jobs:
           key: cargo-${{ runner.os }}-${{ hashFiles('desktop/Cargo.lock') }}
           restore-keys: cargo-${{ runner.os }}-
 
-      - name: Build and package Linux tarball
+      - name: Build and package Linux artifacts
+        env:
+          APPIMAGETOOL: /tmp/appimagetool
         run: python3 scripts/core/build.py --target linux
 
-      - name: Verify Linux archive contains binary
+      - name: Verify Linux packages
         run: |
+          ls -lh releases/Owlmic-v*-linux-*
           tarball=$(ls releases/Owlmic-v*-linux-x86_64.tar.gz)
           tar -tzf "$tarball"
-          tar -tzf "$tarball" | grep -qx "owlmic"
+          tar -tzf "$tarball" | grep -Eq '/owlmic$'
+          tar -tzf "$tarball" | grep -Eq '/install\.sh$'
+          test -f releases/Owlmic-v*-linux-amd64.deb
+          test -f releases/Owlmic-v*-linux-x86_64.rpm
+          test -f releases/Owlmic-v*-linux-x86_64.AppImage
 
-      - name: Upload Linux package
+      - name: Upload Linux packages
         uses: actions/upload-artifact@v7
         with:
           name: owlmic-linux
-          path: releases/Owlmic-v*-linux-x86_64.tar.gz
+          path: releases/Owlmic-v*-linux-*
           if-no-files-found: error

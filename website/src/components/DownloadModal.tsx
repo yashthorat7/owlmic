@@ -1,6 +1,14 @@
+import { useState } from 'react'
 import copy from '@shared/design/copy.json'
 import closeIcon from '@shared/assets/icons/close.svg?raw'
-import { PLATFORM_ASSETS, VERSION, type PlatformAsset } from '../data/releases'
+import {
+  LINUX_CURL_CMD,
+  LINUX_FORMATS,
+  LINUX_WGET_CMD,
+  PLATFORM_ASSETS,
+  VERSION,
+  type PlatformAsset,
+} from '../data/releases'
 import type { RouteId } from '../routes'
 import { PlatformIcon } from './PlatformIcon'
 import { SharedIcon } from './SharedIcon'
@@ -13,7 +21,7 @@ interface DownloadModalProps {
 
 const PLATFORM_HINTS: Record<PlatformAsset['id'], string> = {
   windows: 'Run installer on Windows 10 / 11',
-  linux: 'Extract archive and run ./install.sh',
+  linux: 'Static x86_64 build: AppImage, .deb, .rpm, .tar.gz, or CLI',
   android: 'Sideload APK on Android 8.0+',
 }
 
@@ -28,9 +36,22 @@ export function DownloadModal({
   onClose,
   onNavigate,
 }: DownloadModalProps) {
+  const [copiedCmd, setCopiedCmd] = useState<'curl' | 'wget' | null>(null)
+
   const goTo = (route: RouteId) => {
     onClose()
     onNavigate(route)
+  }
+
+  const copyCommand = async (kind: 'curl' | 'wget') => {
+    const cmd = kind === 'curl' ? LINUX_CURL_CMD : LINUX_WGET_CMD
+    try {
+      await navigator.clipboard.writeText(cmd)
+      setCopiedCmd(kind)
+      window.setTimeout(() => setCopiedCmd(null), 1800)
+    } catch {
+      setCopiedCmd(null)
+    }
   }
 
   return (
@@ -83,6 +104,50 @@ export function DownloadModal({
               </a>
             </div>
           ))}
+        </div>
+
+        <div
+          className="modal-linux-box"
+          aria-label="Linux terminal and package options"
+        >
+          <div className="modal-linux-head">
+            <span className="modal-guide-title">
+              Linux Quick Install (All Distros)
+            </span>
+            <div className="modal-linux-formats">
+              {LINUX_FORMATS.map((fmt) => (
+                <a
+                  key={fmt.label}
+                  href={fmt.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="modal-format-pill"
+                  title={fmt.hint}
+                >
+                  <span className="mono">{fmt.label}</span>
+                  <span className="modal-format-hint">{fmt.hint}</span>
+                </a>
+              ))}
+            </div>
+          </div>
+
+          <div className="modal-cli-row">
+            <code className="modal-cli-code mono">{LINUX_CURL_CMD}</code>
+            <button
+              type="button"
+              className="modal-copy-btn"
+              onClick={() => copyCommand('curl')}
+            >
+              {copiedCmd === 'curl' ? 'Copied' : 'Copy curl'}
+            </button>
+            <button
+              type="button"
+              className="modal-copy-btn"
+              onClick={() => copyCommand('wget')}
+            >
+              {copiedCmd === 'wget' ? 'Copied' : 'Copy wget'}
+            </button>
+          </div>
         </div>
 
         <div className="modal-guide" aria-label="Quick setup instructions">

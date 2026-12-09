@@ -1,106 +1,77 @@
 # Installing Owlmic on Linux
 
-Owlmic for PC runs as a lightweight, per-user background application in your desktop system tray. It integrates with **PipeWire** or **PulseAudio** for microphone input and speaker loopback, and uses **v4l2loopback** to provide a standard `/dev/video*` camera endpoint for any Linux application (Zoom, Discord, OBS, Google Meet, Firefox, Chromium).
+Owlmic for Linux ships as a **statically linked `x86_64` musl binary** with zero `glibc` version dependency—so it runs on Ubuntu, Debian, Linux Mint, Fedora, RHEL, Arch, openSUSE, Alpine, Void, and Puppy Linux.
 
 ---
 
-## 1. System Requirements
+## 1. Quick Install (Any Distro)
 
-- **Operating System**: Linux (Ubuntu 22.04+, Debian 12+, Fedora 38+, Arch Linux, or any modern distribution).
-- **Architecture**: x86_64.
-- **Audio Server**: PipeWire (recommended) or PulseAudio.
-- **Virtual Camera**: `v4l2loopback` kernel module (optional, required only for video webcam).
-- **RAM**: ~15 MB idle footprint.
+Run the universal installer in your terminal:
 
----
-
-## 2. Prerequisites & Driver Setup
-
-### 2.1 Audio Setup (PipeWire / PulseAudio)
-Owlmic creates a userspace virtual microphone source (`Owlmic Mic`) using standard sound server protocols. **Zero kernel audio drivers are required.**
-
-Ensure PipeWire or PulseAudio is running:
 ```bash
-# Verify PipeWire
-pw-cli info 0
-
-# Or verify PulseAudio
-pactl info
+curl -fsSL https://raw.githubusercontent.com/diveshpatil9104/owlmic/main/scripts/packaging/linux/install.sh | sh
 ```
 
-### 2.2 Virtual Camera Setup (v4l2loopback)
-To expose your phone's camera feed to desktop applications:
+Using `wget` (Puppy Linux / BusyBox / minimal installs without `curl`):
 
-1. Install `v4l2loopback`:
-   ```bash
-   # Debian / Ubuntu
-   sudo apt install v4l2loopback-dkms v4l2loopback-utils
+```bash
+wget -qO- https://raw.githubusercontent.com/diveshpatil9104/owlmic/main/scripts/packaging/linux/install.sh | sh
+```
 
-   # Fedora
-   sudo dnf install v4l2loopback
-
-   # Arch Linux
-   sudo pacman -S v4l2loopback-dkms
-   ```
-
-2. Load the module with the **Owlmic Cam** label:
-   ```bash
-   sudo modprobe v4l2loopback devices=1 video_nr=10 card_label="Owlmic Cam" exclusive_caps=1
-   ```
-
-3. To persist across reboots, add to `/etc/modules-load.d/owlmic.conf`:
-   ```text
-   v4l2loopback
-   ```
-   and add options to `/etc/modprobe.d/owlmic.conf`:
-   ```text
-   options v4l2loopback devices=1 video_nr=10 card_label="Owlmic Cam" exclusive_caps=1
-   ```
+- Non-root installs to `~/.local/bin/owlmic` and enables `owlmic.service` when `systemd` is active.
+- Root installs (such as Puppy Linux) install cleanly to `/usr/local/bin/owlmic` without requiring `systemd`.
+- Pass `--deps` (`curl -fsSL ... | sh -s -- --deps`) to also install runtime helpers (`pulseaudio-utils`, `ffmpeg`, `android-tools`).
 
 ---
 
-## 3. Installation & Service Management
+## 2. Package & Portable Downloads
 
-### 3.1 Binary Installation
-Place `owlmic` into `~/.local/bin/` and ensure it is executable:
-```bash
-chmod +x ~/.local/bin/owlmic
-```
+All formats are attached to [GitHub Releases](https://github.com/diveshpatil9104/owlmic/releases/latest):
 
-### 3.2 Running as a Systemd User Service
-Enable and start Owlmic at desktop login:
+| Format | Best For | Install / Run |
+| :--- | :--- | :--- |
+| **CLI `install.sh`** | Every Linux distro | `curl -fsSL https://raw.githubusercontent.com/diveshpatil9104/owlmic/main/scripts/packaging/linux/install.sh \| sh` |
+| **AppImage** | Any desktop distro (no install) | `chmod +x Owlmic-*.AppImage && ./Owlmic-*.AppImage` |
+| **`.deb`** | Debian, Ubuntu, Mint, Pop!_OS | `sudo apt install ./Owlmic-*-linux-amd64.deb` |
+| **`.rpm`** | Fedora, RHEL, Rocky, openSUSE | `sudo dnf install ./Owlmic-*-linux-x86_64.rpm` |
+| **`.tar.gz`** | Portable / custom setups | `tar -xzf Owlmic-*.tar.gz && cd Owlmic-* && ./install.sh` |
+
+---
+
+## 3. Running & Pairing on Linux
+
 ```bash
-mkdir -p ~/.config/systemd/user
-# If running from source repository:
-cp scripts/packaging/linux/owlmic.service ~/.config/systemd/user/
-# Or if extracting from release tarball:
-# cp owlmic.service ~/.config/systemd/user/
-systemctl --user daemon-reload
-systemctl --user enable --now owlmic.service
+owlmic                  # Interactive mode: shows IPs, pairing code, and quick keys
+owlmic --daemon         # Headless / systemd daemon mode (pops zenity/kdialog on pair)
+owlmic status           # Show connection state, IPs, and pending pairing code
+owlmic approve          # Approve a pending pairing request from another terminal
+owlmic reject           # Reject a pending pairing request
+owlmic mic on           # Turn mic / cam / speaker on or off
+owlmic quit             # Stop the running server cleanly
 ```
 
 ---
 
-## 4. Where Files & Settings Live
+## 4. Audio, Camera & Firewall Prerequisites
 
-Settings and pairing tokens are stored in:
-- `$XDG_CONFIG_HOME/owlmic/owlmic.json` (defaults to `~/.config/owlmic/owlmic.json`).
+- **Audio (`Owlmic Mic` & Speaker Loopback)**: Uses PipeWire (`pipewire-pulse`) or PulseAudio (`pactl`, `pacat`, `parec`) in userspace—no kernel audio drivers needed.
+- **Virtual Camera (`Owlmic Cam`)**: Uses `ffmpeg` and the `v4l2loopback` kernel module:
+  ```bash
+  # Debian / Ubuntu / Mint
+  sudo apt install pulseaudio-utils ffmpeg v4l2loopback-dkms android-tools-adb
 
----
+  # Fedora
+  sudo dnf install pulseaudio-utils ffmpeg v4l2loopback android-tools
 
-## 5. Verifying Installation
+  # Arch Linux
+  sudo pacman -S libpulse ffmpeg v4l2loopback-dkms android-tools
 
-1. **System Tray**:
-   - Look for the Owl icon in your system tray (GNOME AppIndicator, KDE StatusNotifierItem, Waybar, Polybar).
-2. **Audio Input**:
-   ```bash
-   pactl list sources short | grep -i owlmic
-   ```
-   Verify that **Owlmic Mic** is listed as an audio source.
-3. **Video Camera**:
-   ```bash
-   v4l2-ctl --list-devices
-   ```
-   Verify that **Owlmic Cam** is listed.
+  # Load virtual camera
+  sudo modprobe v4l2loopback devices=1 video_nr=10 card_label="Owlmic Cam" exclusive_caps=1
+  ```
+- **Firewall Ports** (for Wi-Fi pairing & media): Allow `TCP 7653` and `UDP 7654, 7655`:
+  ```bash
+  sudo ufw allow 7653/tcp && sudo ufw allow 7654,7655/udp
+  ```
 
-If any endpoint shows an issue, see [`troubleshooting.md`](troubleshooting.md).
+Settings and pairing keys are stored in `$XDG_CONFIG_HOME/owlmic/owlmic.json` (defaults to `~/.config/owlmic/owlmic.json`).

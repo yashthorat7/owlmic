@@ -1270,6 +1270,85 @@ button {
   background: var(--surface-hi);
 }
 
+.modal-linux-box {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: var(--radius-card);
+  border: 1px solid var(--hairline);
+  background: var(--surface-hi);
+}
+
+.modal-linux-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.modal-linux-formats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.modal-format-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 9px;
+  border-radius: var(--radius-control);
+  border: 1px solid var(--hairline);
+  background: var(--surface);
+  font-size: 12px;
+  color: var(--text);
+}
+
+.modal-format-pill:hover {
+  border-color: var(--hairline-hi);
+}
+
+.modal-format-hint {
+  color: var(--text-muted);
+}
+
+.modal-cli-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.modal-cli-code {
+  flex: 1 1 260px;
+  min-width: 0;
+  overflow-x: auto;
+  white-space: nowrap;
+  padding: 7px 10px;
+  border-radius: var(--radius-control);
+  background: var(--bg);
+  border: 1px solid var(--hairline);
+  font-size: 12px;
+  color: var(--text);
+}
+
+.modal-copy-btn {
+  padding: 7px 10px;
+  border-radius: var(--radius-control);
+  border: 1px solid var(--hairline);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.modal-copy-btn:hover {
+  border-color: var(--hairline-hi);
+}
+
 .modal-guide-step {
   display: flex;
   flex-direction: column;

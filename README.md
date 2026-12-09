@@ -235,8 +235,16 @@
 | Platform | Download | How to Set Up |
 | :--- | :--- | :--- |
 | **Windows 10 &amp; 11** | [`Owlmic-Setup-1.1.4.exe`](https://github.com/diveshpatil9104/owlmic/releases) | Run the tiny installer (under 4 MB) to set up virtual mic, cam, and tray app |
-| **Linux (x86_64)** | [`Owlmic-v1.1.4-linux-x86_64.tar.gz`](https://github.com/diveshpatil9104/owlmic/releases) | Extract the archive and enable `systemctl --user enable --now owlmic.service` ([Guide](docs/user/install-linux.md)) |
+| **Linux (All Distros, x86_64)** | [`AppImage` / `.deb` / `.rpm` / `.tar.gz`](https://github.com/diveshpatil9104/owlmic/releases/latest) | Run one-line CLI below or install `.AppImage` / `.deb` / `.rpm` ([Guide](docs/user/install-linux.md)) |
 | **Android (8.0+)** | [`Owlmic-v1.1.4.apk`](https://github.com/diveshpatil9104/owlmic/releases) | Install the APK on your phone, connect via USB or WiFi, and approve on PC |
+
+**Linux One-Line Install (Ubuntu, Debian, Fedora, Arch, Alpine, Puppy Linux, etc.):**
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/diveshpatil9104/owlmic/main/scripts/packaging/linux/install.sh | sh
+# Or with wget (minimal / Puppy Linux):
+wget -qO- https://raw.githubusercontent.com/diveshpatil9104/owlmic/main/scripts/packaging/linux/install.sh | sh
+```
 
 1. **Connect your devices**: Plug in a USB cable (USB Tethering or USB Debugging gives you the fastest wired link) or join the same WiFi network.
 2. **Approve once**: Open Owlmic on your phone, match the 4 digit code, and click **Pair (✓)** in the PC panel's Connection drawer.
