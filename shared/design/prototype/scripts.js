@@ -65,6 +65,7 @@
       ["Vedant Newadkar", "vedantnewadkar"],
       ["Vaibhav Sonawane", "Vaibhav-Sonawane105"],
       ["aipd506", "aipd506"],
+      ["Little Flower", "a-little-flower"],
     ],
     bars: 25,
     hudIdleMs: 4000,

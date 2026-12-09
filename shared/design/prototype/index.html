@@ -513,7 +513,7 @@
                         <div
                           class="text-center tabular-nums text-[11px] text-white/35 pb-3.5"
                         >
-                          v1.1.4
+                          v1.2.0
                         </div>
                       </div>
                       <div
@@ -563,7 +563,8 @@
                                     data-icon="external"
                                 /></a>
                                 <p class="text-[12px] text-white/55 mt-0.5">
-                                  Get Windows (owlmic.exe) &amp; APK on GitHub
+                                  Get Owlmic for Windows, Linux, and Android
+                                  from GitHub Releases
                                 </p>
                               </div>
                             </div>
@@ -580,7 +581,8 @@
                                   Connect Devices
                                 </div>
                                 <p class="text-[12px] text-white/55 mt-0.5">
-                                  Plug USB cable or join same Wi-Fi
+                                  Plug in USB or join the same Wi-Fi, then enter
+                                  your PC's IP and 4-digit code
                                 </p>
                               </div>
                             </div>
@@ -597,10 +599,24 @@
                                   Start Streaming
                                 </div>
                                 <p class="text-[12px] text-white/55 mt-0.5">
-                                  Tap camera, mic or speaker tile
+                                  Tap Camera, Mic, or Speaker on your phone,
+                                  then select Owlmic in your PC apps
                                 </p>
                               </div>
                             </div>
+                          </div>
+                          <div
+                            class="mt-5 pt-3.5 border-t border-white/10 space-y-2"
+                          >
+                            <div class="text-[12.5px] font-medium">Tips</div>
+                            <p class="text-[12px] text-white/55 leading-relaxed">
+                              For lowest latency, use USB debugging or USB
+                              tethering. On Wi-Fi, keep AP isolation off.
+                            </p>
+                            <p class="text-[12px] text-white/55 leading-relaxed">
+                              If Owlmic stops in the background, allow it to run
+                              in your phone's battery settings.
+                            </p>
                           </div>
                         </div>
                       </div>
@@ -649,13 +665,52 @@
                           </button>
                           <span class="text-[13.5px] font-medium">Privacy</span>
                         </div>
-                        <p
-                          class="p-4 text-[12.5px] text-white/60 leading-relaxed"
+                        <div
+                          class="p-4 overflow-y-auto thin-scroll space-y-3.5"
                         >
-                          Owlmic streams camera, microphone, and speaker audio
-                          strictly over your local USB or Wi-Fi network. Zero
-                          media or telemetry leaves your local network.
-                        </p>
+                          <div>
+                            <div class="text-[14px] font-medium">
+                              Local network only
+                            </div>
+                            <p class="text-[12.5px] text-white/65 mt-1 leading-relaxed">
+                              Media flows strictly over USB or your local Wi-Fi.
+                              No cloud servers, accounts, analytics, or
+                              telemetry.
+                            </p>
+                          </div>
+                          <div>
+                            <div class="text-[14px] font-medium">
+                              Verified &amp; encrypted
+                            </div>
+                            <p class="text-[12.5px] text-white/65 mt-1 leading-relaxed">
+                              Pairing checks a 4-digit code with P-256 keys.
+                              Wi-Fi uses AES-256-GCM; USB uses local loopback.
+                            </p>
+                          </div>
+                          <div>
+                            <div class="text-[14px] font-medium">
+                              Default off &amp; nothing saved
+                            </div>
+                            <p class="text-[12.5px] text-white/65 mt-1 leading-relaxed">
+                              Camera, mic, and speaker only run when toggled on.
+                              Zero audio or video is ever written to disk.
+                            </p>
+                          </div>
+                          <a
+                            href="https://github.com/diveshpatil9104/owlmic/blob/main/docs/user/privacy.md"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="pt-2 flex items-center justify-between text-[14.5px] font-medium text-white hover:opacity-80"
+                          >
+                            <span>Privacy policy</span>
+                            <img
+                              src="../../assets/icons/external.svg"
+                              class="w-4 h-4 owl-img"
+                              alt="↗"
+                              data-icon="external"
+                            />
+                          </a>
+                        </div>
                       </div>
                     </div>
                   </div>
@@ -1123,7 +1178,7 @@
                   <div
                     class="text-center tabular-nums text-[10.5px] text-white/35 pb-2"
                   >
-                    v1.1.4
+                    v1.2.0
                   </div>
                 </div>
                 <div id="p-helpHowto" class="hidden w-full h-full flex-col">
@@ -1168,7 +1223,8 @@
                               data-icon="external"
                           /></a>
                           <p class="text-[11px] text-white/55 mt-0.5">
-                            Install and open Owlmic on your phone
+                            Install Owlmic on your phone from GitHub Releases
+                            and open it
                           </p>
                         </div>
                       </div>
@@ -1183,8 +1239,8 @@
                             Pair with this PC
                           </div>
                           <p class="text-[11px] text-white/55 mt-0.5">
-                            Plug in USB or join the same Wi-Fi, or copy this
-                            PC's IP from Connections
+                            Plug in USB or join the same Wi-Fi, then match the
+                            4-digit code
                           </p>
                         </div>
                       </div>
@@ -1196,7 +1252,7 @@
                         </div>
                         <div>
                           <div class="text-[12.5px] font-medium">
-                            Pick Owlmic in Windows apps
+                            Pick Owlmic in apps
                           </div>
                           <p class="text-[11px] text-white/55 mt-0.5">
                             Select Owlmic Camera or Mic in Discord, OBS, Meet,
@@ -1246,11 +1302,35 @@
                     </button>
                     <span class="text-[12.5px] font-medium">Privacy</span>
                   </div>
-                  <p class="p-4 text-[12px] text-white/60 leading-relaxed">
-                    Owlmic receives camera, microphone, and speaker streams
-                    strictly over your local USB or Wi-Fi network. Zero media or
-                    telemetry leaves your local network.
-                  </p>
+                  <div class="p-3.5 overflow-y-auto thin-scroll space-y-2.5">
+                    <div>
+                      <div class="text-[12.5px] font-medium">
+                        Local network only
+                      </div>
+                      <p class="text-[11px] text-white/60 mt-0.5 leading-snug">
+                        Media flows strictly over USB or your local Wi-Fi. No
+                        cloud servers, accounts, analytics, or telemetry.
+                      </p>
+                    </div>
+                    <div>
+                      <div class="text-[12.5px] font-medium">
+                        Verified &amp; encrypted
+                      </div>
+                      <p class="text-[11px] text-white/60 mt-0.5 leading-snug">
+                        Pairing checks a 4-digit code with P-256 keys. Wi-Fi
+                        uses AES-256-GCM; USB uses local loopback.
+                      </p>
+                    </div>
+                    <div>
+                      <div class="text-[12.5px] font-medium">
+                        Default off &amp; nothing saved
+                      </div>
+                      <p class="text-[11px] text-white/60 mt-0.5 leading-snug">
+                        Camera, mic, and speaker only run when toggled on. Zero
+                        audio or video is ever written to disk.
+                      </p>
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>
