@@ -1,6 +1,5 @@
 package com.owlmic.ui
 
-import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import androidx.core.net.toUri
@@ -14,7 +13,6 @@ object Links {
     const val CONTRIBUTORS = "$REPO/graphs/contributors"
     const val WEBSITE = "https://owlmic.app"
     const val DONATE = "https://github.com/sponsors/diveshpatil9104"
-    const val STORE = "https://play.google.com/store/apps/details?id=com.owlmic"
 
     /** The people who built Owlmic, with their GitHub names, for the credits. */
     val CONTRIBUTORS_LIST = listOf(
@@ -23,6 +21,7 @@ object Links {
         "Vedant Newadkar" to "vedantnewadkar",
         "Vaibhav Sonawane" to "Vaibhav-Sonawane105",
         "aipd506" to "aipd506",
+        "Little Flower" to "a-little-flower",
     )
 
     fun profile(login: String) = "https://github.com/$login"
@@ -32,13 +31,6 @@ object Links {
         runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, url.toUri()).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
     }
 
-    /** The store's own app when there is one, else its web page. */
-    fun rate(context: Context) {
-        val market = Intent(Intent.ACTION_VIEW, "market://details?id=${context.packageName}".toUri()).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        try {
-            context.startActivity(market)
-        } catch (_: ActivityNotFoundException) {
-            open(context, STORE)
-        }
-    }
+    /** Opens the GitHub repo where users can star and follow the project. */
+    fun rate(context: Context) = open(context, REPO)
 }

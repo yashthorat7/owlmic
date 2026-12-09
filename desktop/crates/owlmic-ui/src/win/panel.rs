@@ -81,12 +81,13 @@ const WHITE_80: u32 = 0xCCCCCC; // refresh icon
 const _WHITE_85: u32 = 0xD9D9D9; // pairing icon
 const WHITE_90: u32 = 0xE6E6E6; // host PC name
 
-const CREDITS: [(&str, &str); 5] = [
+const CREDITS: [(&str, &str); 6] = [
     ("Divesh Patil", "diveshpatil9104"),
     ("Yash Thorat", "yashthorat7"),
     ("Vedant Newadkar", "vedantnewadkar"),
     ("Vaibhav Sonawane", "Vaibhav-Sonawane105"),
     ("aipd506", "aipd506"),
+    ("Little Flower", "a-little-flower"),
 ];
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -2850,8 +2851,12 @@ impl Panel {
                         false,
                     );
                 }
+                let version = crate::fill(
+                    crate::messages::UI_VERSION_TAG,
+                    &[("version", s.version.trim_start_matches('v'))],
+                );
                 self.painter.text(
-                    &s.version,
+                    &version,
                     Rect::new(
                         l::PLAYGROUND.x,
                         l::PLAYGROUND.bottom() - 22.0,
@@ -2954,19 +2959,44 @@ impl Panel {
             }
             HelpScreen::Privacy => {
                 self.draw_help_sub_header(crate::messages::UI_PRIVACY);
-                self.painter.text(
-                    "Owlmic receives camera, microphone, and speaker streams strictly over your local USB or Wi-Fi network. Zero media or telemetry leaves your local network.",
-                    Rect::new(
-                        l::PLAYGROUND.x + 16.0,
-                        l::HELP_HEADER.bottom() + 16.0,
-                        l::PLAYGROUND.w - 32.0,
-                        180.0,
+                let items = [
+                    (
+                        54.0,
+                        crate::messages::HELP_PRIVACY_LOCAL_TITLE,
+                        crate::messages::HELP_PRIVACY_LOCAL_DETAIL,
                     ),
-                    Font::Body,
-                    WHITE_60,
-                    Align::Left,
-                    true,
-                );
+                    (
+                        114.0,
+                        crate::messages::HELP_PRIVACY_ENCRYPTED_TITLE,
+                        crate::messages::HELP_PRIVACY_ENCRYPTED_DETAIL,
+                    ),
+                    (
+                        174.0,
+                        crate::messages::HELP_PRIVACY_CONTROL_TITLE,
+                        crate::messages::HELP_PRIVACY_CONTROL_DETAIL,
+                    ),
+                ];
+                let x = l::PLAYGROUND.x + 16.0;
+                let w = l::PLAYGROUND.w - 32.0;
+                for (y_off, title, detail) in items {
+                    let y = l::PLAYGROUND.y + y_off;
+                    self.painter.text(
+                        title,
+                        Rect::new(x, y, w, 18.0),
+                        Font::Body,
+                        WHITE,
+                        Align::Left,
+                        false,
+                    );
+                    self.painter.text(
+                        detail,
+                        Rect::new(x, y + 18.0, w, 40.0),
+                        Font::Caption,
+                        WHITE_60,
+                        Align::Left,
+                        true,
+                    );
+                }
             }
             HelpScreen::Credits => {
                 self.draw_help_sub_header(crate::messages::UI_CREDITS);
@@ -3381,7 +3411,7 @@ mod tests {
                         weak: false,
                     },
                     settings: settings.clone(),
-                    version: "v1.0.0".into(),
+                    version: env!("CARGO_PKG_VERSION").into(),
                     ..Default::default()
                 },
                 Drawer::Help(HelpScreen::Bento),

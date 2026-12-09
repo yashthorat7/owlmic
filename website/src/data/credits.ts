@@ -49,6 +49,14 @@ export const CONTRIBUTORS: ReadonlyArray<Contributor> = [
     avatar: '/contributors/Vaibhav-Sonawane105.png',
   },
   {
+    name: 'Little Flower',
+    handle: '@a-little-flower',
+    meta: 'Bug report & testing · Dec 2026',
+    href: 'https://github.com/a-little-flower',
+    avatar: '/contributors/a-little-flower.png',
+    isIdenticon: true,
+  },
+  {
     name: 'Join on GitHub',
     handle: 'CONTRIBUTING.md',
     meta: 'PRs, issues & device testing',

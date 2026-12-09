@@ -6,6 +6,7 @@ import android.app.NotificationManager
 import android.app.PendingIntent
 import android.app.Service
 import android.content.Intent
+import android.graphics.Color
 import android.graphics.drawable.Icon
 import com.owlmic.core.hub.AppState
 import com.owlmic.core.hub.Connection
@@ -52,6 +53,8 @@ class Notifier(private val service: Service) {
         lastPc = pc
         val builder = Notification.Builder(service, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_notification)
+            .setColor(Color.BLACK)
+            .setShowWhen(false)
             .setContentTitle(service.getString(Copy.string.app_name))
             .setContentText(service.getString(Copy.string.notification_text, names, pc))
             .setContentIntent(PendingIntent.getActivity(service, 0, Intent(service, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE))

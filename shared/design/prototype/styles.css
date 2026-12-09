@@ -779,12 +779,12 @@ body {
   grid-template-columns: repeat(2, 1fr);
   gap: 8px;
   width: 100%;
-  max-width: 236px;
+  max-width: 280px;
   margin: 0 auto;
 }
 .device-mobile.is-landscape .help-grid {
   grid-template-columns: repeat(3, 1fr);
-  max-width: 360px;
+  max-width: 416px;
 }
 
 .phone-notif-shade {
