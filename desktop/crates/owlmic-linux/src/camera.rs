@@ -7,9 +7,9 @@ use std::path::{Path, PathBuf};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum PixelFmt {
-    Nv12,
-    #[cfg_attr(not(target_os = "linux"), allow(dead_code))]
     Yuyv,
+    #[cfg_attr(not(target_os = "linux"), allow(dead_code))]
+    Nv12,
 }
 
 /// v4l2loopback virtual camera device output (`/dev/videoX`, card label `"Owlmic Cam"`).
@@ -76,7 +76,16 @@ impl V4l2Cam {
             .read(true)
             .write(true)
             .open(path)
-            .map_err(|e| format!("Failed to open {}: {e}", path.display()))?;
+            .map_err(|e| {
+                if e.kind() == std::io::ErrorKind::PermissionDenied {
+                    format!(
+                        "Permission denied opening {} — add your user to the `video` group (`sudo usermod -aG video $USER`) and re-login",
+                        path.display()
+                    )
+                } else {
+                    format!("Failed to open {}: {e}", path.display())
+                }
+            })?;
         let fmt = configure_v4l2(&file, width, height)?;
         self.file = Some(file);
         self.fmt = fmt;
@@ -124,8 +133,8 @@ fn configure_v4l2(file: &File, width: u32, height: u32) -> Result<PixelFmt, Stri
 
     const V4L2_BUF_TYPE_VIDEO_OUTPUT: u32 = 2;
     const V4L2_FIELD_NONE: u32 = 1;
-    // VIDIOC_S_FMT = _IOWR('V', 5, struct v4l2_format) where sizeof(v4l2_format) == 208 on 64-bit
-    const VIDIOC_S_FMT: libc::c_ulong = 0xC0D0_5605;
+    // VIDIOC_S_FMT = _IOWR('V', 5, struct v4l2_format) where sizeof(v4l2_format) == 208 on x86_64
+    const VIDIOC_S_FMT: libc::Ioctl = 0xC0D0_5605u32 as libc::Ioctl;
 
     #[repr(C)]
     #[derive(Clone, Copy)]
@@ -162,18 +171,19 @@ fn configure_v4l2(file: &File, width: u32, height: u32) -> Result<PixelFmt, Stri
     }
 
     let fd = file.as_raw_fd();
+    // Prefer YUYV first: Chrome, Discord, Zoom, Firefox, and OBS all accept YUYV reliably.
     for (kind, pf, bpl, size) in [
-        (
-            PixelFmt::Nv12,
-            fourcc(b"NV12"),
-            width,
-            width * height * 3 / 2,
-        ),
         (
             PixelFmt::Yuyv,
             fourcc(b"YUYV"),
             width * 2,
             width * height * 2,
+        ),
+        (
+            PixelFmt::Nv12,
+            fourcc(b"NV12"),
+            width,
+            width * height * 3 / 2,
         ),
     ] {
         let mut fmt = V4l2Format {
@@ -197,7 +207,7 @@ fn configure_v4l2(file: &File, width: u32, height: u32) -> Result<PixelFmt, Stri
             quantization: 0,
             xfer_func: 0,
         };
-        let rc = unsafe { libc::ioctl(fd, VIDIOC_S_FMT as _, &mut fmt) };
+        let rc = unsafe { libc::ioctl(fd, VIDIOC_S_FMT, &mut fmt) };
         if rc == 0 {
             return Ok(kind);
         }
@@ -207,7 +217,7 @@ fn configure_v4l2(file: &File, width: u32, height: u32) -> Result<PixelFmt, Stri
 
 #[cfg(not(target_os = "linux"))]
 fn configure_v4l2(_file: &File, _width: u32, _height: u32) -> Result<PixelFmt, String> {
-    Ok(PixelFmt::Nv12)
+    Ok(PixelFmt::Yuyv)
 }
 
 fn nv12_to_yuyv(width: usize, height: usize, nv12: &[u8], out: &mut Vec<u8>) {

@@ -13,11 +13,25 @@ const BRIDGE_SINK: &str = "owlmic_bridge";
 const MIC_SOURCE: &str = "owlmic_mic";
 
 fn has_tool(name: &str) -> bool {
-    std::env::var_os("PATH").is_some_and(|paths| {
-        std::env::split_paths(&paths).any(|dir| {
-            let p = dir.join(name);
-            p.is_file()
-        })
+    let Some(paths) = std::env::var_os("PATH") else {
+        return false;
+    };
+    std::env::split_paths(&paths).any(|dir| {
+        let p = dir.join(name);
+        if !p.is_file() {
+            return false;
+        }
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            std::fs::metadata(&p)
+                .map(|m| m.permissions().mode() & 0o111 != 0)
+                .unwrap_or(false)
+        }
+        #[cfg(not(unix))]
+        {
+            true
+        }
     })
 }
 
@@ -44,9 +58,10 @@ fn run_stdout(cmd: &str, args: &[&str]) -> Option<String> {
     Some(String::from_utf8_lossy(&out.stdout).trim().to_owned())
 }
 
-/// Virtual microphone source exposed to Linux apps via PulseAudio / `pipewire-pulse`.
+/// Virtual microphone source exposed to Linux apps via PulseAudio / `pipewire-pulse` / `pw-loopback`.
 pub struct PipeWireMic {
     modules: Vec<String>,
+    loopback_node: Option<Child>,
     player: Option<Child>,
     pcm_bytes: Vec<u8>,
 }
@@ -61,14 +76,18 @@ impl PipeWireMic {
     pub fn new() -> Self {
         Self {
             modules: Vec::new(),
+            loopback_node: None,
             player: None,
             pcm_bytes: Vec::with_capacity(960),
         }
     }
 
     fn ensure_endpoints(&mut self) -> Result<(), String> {
-        if self.player.is_some() {
-            return Ok(());
+        if let Some(child) = self.player.as_mut() {
+            if child.try_wait().ok().flatten().is_none() {
+                return Ok(());
+            }
+            self.stop();
         }
         if has_tool("pactl") {
             let sources = run_stdout("pactl", &["list", "sources", "short"]).unwrap_or_default();
@@ -102,29 +121,64 @@ impl PipeWireMic {
                     self.modules.push(id);
                 }
             }
-            if let Ok(child) = Command::new("pacat")
-                .args([
-                    "--playback",
-                    "-d",
-                    BRIDGE_SINK,
-                    "--rate",
-                    SAMPLE_RATE,
-                    "--channels=1",
-                    "--format=s16le",
-                    "--raw",
-                    "--latency-msec=10",
-                ])
-                .stdin(Stdio::piped())
-                .stdout(Stdio::null())
-                .stderr(Stdio::null())
-                .spawn()
+            if has_tool("pacat")
+                && let Ok(child) = Command::new("pacat")
+                    .args([
+                        "--playback",
+                        "-d",
+                        BRIDGE_SINK,
+                        "--rate",
+                        SAMPLE_RATE,
+                        "--channels=1",
+                        "--format=s16le",
+                        "--raw",
+                        "--latency-msec=10",
+                    ])
+                    .stdin(Stdio::piped())
+                    .stdout(Stdio::null())
+                    .stderr(Stdio::null())
+                    .spawn()
             {
                 self.player = Some(child);
                 return Ok(());
             }
-        }
-        if has_tool("pw-cat")
-            && let Ok(child) = Command::new("pw-cat")
+            if has_tool("pw-cat")
+                && let Ok(child) = Command::new("pw-cat")
+                    .args([
+                        "--playback",
+                        "--raw",
+                        "--rate",
+                        SAMPLE_RATE,
+                        "--channels=1",
+                        "--format=s16",
+                        "--target",
+                        BRIDGE_SINK,
+                        "-",
+                    ])
+                    .stdin(Stdio::piped())
+                    .stdout(Stdio::null())
+                    .stderr(Stdio::null())
+                    .spawn()
+            {
+                self.player = Some(child);
+                return Ok(());
+            }
+        } else if has_tool("pw-loopback") && has_tool("pw-cat") {
+            if self.loopback_node.is_none()
+                && let Ok(lb) = Command::new("pw-loopback")
+                    .args([
+                        "--capture-props=media.class=Audio/Sink node.name=owlmic_bridge",
+                        "--playback-props=media.class=Audio/Source/Virtual node.name=owlmic_mic node.description=\"Owlmic Mic\"",
+                    ])
+                    .stdin(Stdio::null())
+                    .stdout(Stdio::null())
+                    .stderr(Stdio::null())
+                    .spawn()
+            {
+                self.loopback_node = Some(lb);
+                std::thread::sleep(std::time::Duration::from_millis(120));
+            }
+            if let Ok(child) = Command::new("pw-cat")
                 .args([
                     "--playback",
                     "--raw",
@@ -140,17 +194,26 @@ impl PipeWireMic {
                 .stdout(Stdio::null())
                 .stderr(Stdio::null())
                 .spawn()
-        {
-            self.player = Some(child);
-            return Ok(());
+            {
+                self.player = Some(child);
+                return Ok(());
+            }
         }
-        Err("No PipeWire/PulseAudio playback bridge (pactl/pacat or pw-cat) found".into())
+        Err(
+            "No PipeWire/PulseAudio playback bridge (pactl+pacat or pw-loopback+pw-cat) found"
+                .into(),
+        )
     }
 
     pub fn stop(&mut self) {
         if let Some(mut child) = self.player.take() {
+            drop(child.stdin.take());
             let _ = child.kill();
             let _ = child.wait();
+        }
+        if let Some(mut lb) = self.loopback_node.take() {
+            let _ = lb.kill();
+            let _ = lb.wait();
         }
         if has_tool("pactl") {
             for id in self.modules.drain(..).rev() {
@@ -194,7 +257,9 @@ impl VirtualMic for PipeWireMic {
     }
 
     fn is_healthy(&self) -> bool {
-        (has_tool("pactl") && has_tool("pacat") && run_ok("pactl", &["info"]))
+        (has_tool("pactl")
+            && (has_tool("pacat") || has_tool("pw-cat"))
+            && run_ok("pactl", &["info"]))
             || (has_tool("pw-cli") && has_tool("pw-cat") && run_ok("pw-cli", &["info", "0"]))
     }
 }
@@ -204,7 +269,7 @@ pub struct PipeWireLoopback {
     stop: Arc<AtomicBool>,
     child_pid: Arc<std::sync::Mutex<Option<u32>>>,
     thread: Option<JoinHandle<()>>,
-    muted: bool,
+    muted_by_us: bool,
 }
 
 impl Default for PipeWireLoopback {
@@ -219,7 +284,7 @@ impl PipeWireLoopback {
             stop: Arc::new(AtomicBool::new(false)),
             child_pid: Arc::new(std::sync::Mutex::new(None)),
             thread: None,
-            muted: false,
+            muted_by_us: false,
         }
     }
 }
@@ -227,7 +292,7 @@ impl PipeWireLoopback {
 impl Drop for PipeWireLoopback {
     fn drop(&mut self) {
         self.stop();
-        if self.muted {
+        if self.muted_by_us {
             let _ = self.set_local_mute(false);
         }
     }
@@ -240,6 +305,11 @@ fn default_monitor_source() -> String {
         return format!("{sink}.monitor");
     }
     "@DEFAULT_MONITOR@".to_owned()
+}
+
+fn is_default_sink_muted() -> Option<bool> {
+    let out = run_stdout("pactl", &["get-sink-mute", "@DEFAULT_SINK@"])?;
+    Some(out.to_ascii_lowercase().contains("yes"))
 }
 
 fn spawn_loopback_reader() -> Option<Child> {
@@ -292,8 +362,7 @@ impl SpeakerLoopback for PipeWireLoopback {
         let mut child = spawn_loopback_reader().ok_or_else(|| {
             "No PipeWire/PulseAudio capture tool (parec or pw-record) found".to_owned()
         })?;
-        let pid = child.id();
-        *self.child_pid.lock().unwrap_or_else(|p| p.into_inner()) = Some(pid);
+        *self.child_pid.lock().unwrap_or_else(|p| p.into_inner()) = Some(child.id());
 
         let stop = self.stop.clone();
         stop.store(false, Ordering::Release);
@@ -345,6 +414,12 @@ impl SpeakerLoopback for PipeWireLoopback {
     }
 
     fn set_local_mute(&mut self, muted: bool) -> Result<(), String> {
+        if muted && is_default_sink_muted() == Some(true) && !self.muted_by_us {
+            return Ok(());
+        }
+        if !muted && !self.muted_by_us {
+            return Ok(());
+        }
         let state_num = if muted { "1" } else { "0" };
         let ok = (has_tool("pactl")
             && run_ok("pactl", &["set-sink-mute", "@DEFAULT_SINK@", state_num]))
@@ -356,7 +431,7 @@ impl SpeakerLoopback for PipeWireLoopback {
                     &["-q", "set", "Master", if muted { "mute" } else { "unmute" }],
                 ));
         if ok {
-            self.muted = muted;
+            self.muted_by_us = muted;
             Ok(())
         } else {
             Err("Could not change system speaker mute (pactl/wpctl/amixer unavailable)".into())

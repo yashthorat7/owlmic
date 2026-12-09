@@ -60,9 +60,29 @@ jobs:
           tar -tzf "$tarball"
           tar -tzf "$tarball" | grep -Eq '/owlmic$'
           tar -tzf "$tarball" | grep -Eq '/install\.sh$'
-          test -f releases/Owlmic-v*-linux-amd64.deb
-          test -f releases/Owlmic-v*-linux-x86_64.rpm
-          test -f releases/Owlmic-v*-linux-x86_64.AppImage
+
+          deb=$(ls releases/Owlmic-v*-linux-amd64.deb)
+          dpkg-deb -I "$deb"
+          dpkg-deb -c "$deb" | grep -q '/usr/bin/owlmic'
+
+          rpm_pkg=$(ls releases/Owlmic-v*-linux-x86_64.rpm)
+          rpm -qpil "$rpm_pkg" | grep -q '/usr/bin/owlmic'
+
+          appimage=$(ls releases/Owlmic-v*-linux-x86_64.AppImage)
+          chmod +x "$appimage"
+          "$appimage" --appimage-extract-and-run --version
+
+          tmp_home=$(mktemp -d)
+          tmp_extract=$(mktemp -d)
+          tar -xzf "$tarball" -C "$tmp_extract"
+          bundle_dir=$(dirname "$(find "$tmp_extract" -maxdepth 2 -type f -name owlmic | head -n 1)")
+          file "${bundle_dir}/owlmic"
+          HOME="$tmp_home" sh "${bundle_dir}/install.sh"
+          HOME="$tmp_home" "${tmp_home}/.local/bin/owlmic" --version
+          HOME="$tmp_home" "${tmp_home}/.local/bin/owlmic" --help >/dev/null
+          HOME="$tmp_home" sh "${bundle_dir}/install.sh" --uninstall
+          test ! -e "${tmp_home}/.local/bin/owlmic"
+          rm -rf "$tmp_home" "$tmp_extract"
 
       - name: Upload Linux packages
         uses: actions/upload-artifact@v7

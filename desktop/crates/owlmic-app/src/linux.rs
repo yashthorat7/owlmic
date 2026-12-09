@@ -30,7 +30,7 @@ use std::process::{Child, Command, Stdio};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Condvar, Mutex, mpsc};
 use std::thread::JoinHandle;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 const TCP_PORT: u16 = 7653;
 const BEACON_PORT: u16 = 7654;
@@ -82,7 +82,8 @@ pub fn cli(args: &[String]) -> Result<(), Box<dyn std::error::Error>> {
         }
         Some("--daemon") | None => run(first == Some("--daemon")),
         Some(
-            "status" | "approve" | "pair" | "reject" | "quit" | "stop" | "mic" | "cam" | "speaker",
+            "status" | "approve" | "pair" | "reject" | "quit" | "stop" | "mic" | "cam" | "speaker"
+            | "refresh",
         ) => {
             let line = args.join(" ");
             send_ipc(&line)
@@ -105,6 +106,7 @@ Usage:
   owlmic mic [on|off]    Toggle or set microphone streaming
   owlmic cam [on|off]    Toggle or set camera streaming
   owlmic speaker [on|off] Toggle or set speaker loopback
+  owlmic refresh         Re-announce this PC on local networks
   owlmic quit            Stop the running Owlmic server",
         env!("CARGO_PKG_VERSION")
     );
@@ -118,12 +120,25 @@ fn send_ipc(cmd: &str) -> Result<(), Box<dyn std::error::Error>> {
             path.display()
         )
     })?;
+    let _ = stream.set_read_timeout(Some(Duration::from_secs(2)));
+    let _ = stream.set_write_timeout(Some(Duration::from_secs(2)));
     writeln!(stream, "{cmd}")?;
     stream.flush()?;
     let mut reply = String::new();
     stream.read_to_string(&mut reply)?;
     print!("{reply}");
     Ok(())
+}
+
+fn try_query_running() -> Option<String> {
+    let mut stream = UnixStream::connect(socket_path()).ok()?;
+    let _ = stream.set_read_timeout(Some(Duration::from_secs(1)));
+    let _ = stream.set_write_timeout(Some(Duration::from_secs(1)));
+    writeln!(stream, "status").ok()?;
+    stream.flush().ok()?;
+    let mut reply = String::new();
+    stream.read_to_string(&mut reply).ok()?;
+    (!reply.is_empty()).then_some(reply)
 }
 
 fn addresses() -> Vec<String> {
@@ -187,6 +202,8 @@ impl MicPump {
                 let mut f32_buf = [0.0f32; 480];
                 let mut i16_buf = [0i16; 480];
                 let mut warned = false;
+                let step = Duration::from_millis(10);
+                let mut next_tick = Instant::now() + step;
                 while !s.load(Ordering::Acquire) {
                     jitter.pop_samples(&mut f32_buf, 1);
                     for (dst, &src) in i16_buf.iter_mut().zip(f32_buf.iter()) {
@@ -198,9 +215,18 @@ impl MicPump {
                             warned = true;
                         }
                         std::thread::sleep(Duration::from_millis(250));
+                        next_tick = Instant::now() + step;
                     } else {
                         warned = false;
-                        std::thread::sleep(Duration::from_millis(10));
+                        let now = Instant::now();
+                        if next_tick > now {
+                            std::thread::sleep(next_tick - now);
+                            next_tick += step;
+                        } else if now.duration_since(next_tick) > Duration::from_millis(50) {
+                            next_tick = now + step;
+                        } else {
+                            next_tick += step;
+                        }
                     }
                 }
             })
@@ -284,74 +310,95 @@ fn spawn_ffmpeg_decoder(framing: Framing, mirror: bool) -> Option<Child> {
         .ok()
 }
 
+fn feed_black_frame(cam: &mut V4l2Cam) {
+    let y_len = CAM_WIDTH * CAM_HEIGHT;
+    let mut black = vec![16u8; y_len];
+    black.resize(y_len * 3 / 2, 128);
+    let _ = cam.feed_frame(CAM_WIDTH as u32, CAM_HEIGHT as u32, &black);
+}
+
 fn run_cam_loop(video: &VideoReceiver, framing: Framing, mirror: bool, stop: &AtomicBool) {
-    let mut cam = V4l2Cam::new();
-    let Some(mut child) = spawn_ffmpeg_decoder(framing, mirror) else {
-        eprintln!(
-            "Owlmic camera warning: `ffmpeg` not found in PATH; install ffmpeg for camera decoding."
-        );
-        while !stop.load(Ordering::Acquire) {
-            let _ = video.next_frame(Duration::from_millis(250));
-        }
-        return;
-    };
-
-    let Some(mut stdin) = child.stdin.take() else {
-        let _ = child.kill();
-        let _ = child.wait();
-        return;
-    };
-    let Some(mut stdout) = child.stdout.take() else {
-        let _ = child.kill();
-        let _ = child.wait();
-        return;
-    };
-
-    let reader_stop = Arc::new(AtomicBool::new(false));
-    let rs = reader_stop.clone();
-    let reader = std::thread::Builder::new()
-        .name("linux cam out".into())
-        .spawn(move || {
-            let frame_bytes = CAM_WIDTH * CAM_HEIGHT * 3 / 2;
-            let mut buf = vec![0u8; frame_bytes];
-            let mut warned = false;
-            while !rs.load(Ordering::Acquire) {
-                if stdout.read_exact(&mut buf).is_err() {
-                    break;
-                }
-                if let Err(e) = cam.feed_frame(CAM_WIDTH as u32, CAM_HEIGHT as u32, &buf) {
-                    if !warned {
-                        eprintln!("Owlmic camera warning: {e}");
-                        warned = true;
-                    }
-                } else {
-                    warned = false;
-                }
-            }
-            cam.close();
-        })
-        .ok();
-
+    let mut warned_ffmpeg = false;
     while !stop.load(Ordering::Acquire) {
-        let Some(next) = video.next_frame(Duration::from_millis(120)) else {
+        let Some(mut child) = spawn_ffmpeg_decoder(framing, mirror) else {
+            if !warned_ffmpeg {
+                eprintln!(
+                    "Owlmic camera warning: `ffmpeg` not found in PATH; install ffmpeg for camera decoding."
+                );
+                warned_ffmpeg = true;
+            }
+            let _ = video.next_frame(Duration::from_millis(250));
             continue;
         };
-        if stdin.write_all(&next.frame.data).is_err() {
-            break;
-        }
-        if next.more {
-            video.record_behind();
-        } else {
-            video.record_delivered();
-        }
-    }
+        warned_ffmpeg = false;
 
-    drop(stdin);
-    reader_stop.store(true, Ordering::Release);
-    let _ = child.kill();
-    let _ = child.wait();
-    if let Some(r) = reader {
-        let _ = r.join();
+        let Some(mut stdin) = child.stdin.take() else {
+            let _ = child.kill();
+            let _ = child.wait();
+            std::thread::sleep(Duration::from_millis(250));
+            continue;
+        };
+        let Some(mut stdout) = child.stdout.take() else {
+            let _ = child.kill();
+            let _ = child.wait();
+            std::thread::sleep(Duration::from_millis(250));
+            continue;
+        };
+
+        let reader_stop = Arc::new(AtomicBool::new(false));
+        let rs = reader_stop.clone();
+        let reader = std::thread::Builder::new()
+            .name("linux cam out".into())
+            .spawn(move || {
+                let mut cam = V4l2Cam::new();
+                let frame_bytes = CAM_WIDTH * CAM_HEIGHT * 3 / 2;
+                let mut buf = vec![0u8; frame_bytes];
+                let mut warned_cam = false;
+                while !rs.load(Ordering::Acquire) {
+                    if stdout.read_exact(&mut buf).is_err() {
+                        break;
+                    }
+                    if let Err(e) = cam.feed_frame(CAM_WIDTH as u32, CAM_HEIGHT as u32, &buf) {
+                        if !warned_cam {
+                            eprintln!("Owlmic camera warning: {e}");
+                            warned_cam = true;
+                        }
+                    } else {
+                        warned_cam = false;
+                    }
+                }
+                feed_black_frame(&mut cam);
+                cam.close();
+            })
+            .ok();
+
+        let mut pipe_broken = false;
+        while !stop.load(Ordering::Acquire) {
+            let Some(next) = video.next_frame(Duration::from_millis(120)) else {
+                continue;
+            };
+            if stdin.write_all(&next.frame.data).is_err() {
+                pipe_broken = true;
+                break;
+            }
+            if next.more {
+                video.record_behind();
+            } else {
+                video.record_delivered();
+            }
+        }
+
+        drop(stdin);
+        reader_stop.store(true, Ordering::Release);
+        let _ = child.kill();
+        let _ = child.wait();
+        if let Some(r) = reader {
+            let _ = r.join();
+        }
+        if pipe_broken && !stop.load(Ordering::Acquire) {
+            video.resync();
+            std::thread::sleep(Duration::from_millis(250));
+        }
     }
     video.clear();
 }
@@ -442,6 +489,12 @@ impl LinuxDeviceHub {
 
 /// Runs the Owlmic host service on Linux until Quit or SIGINT/SIGTERM.
 pub fn run(daemon: bool) -> Result<(), Box<dyn std::error::Error>> {
+    if let Some(running_status) = try_query_running() {
+        println!(
+            "Owlmic is already running.\n{running_status}Control with: owlmic status | owlmic approve | owlmic quit"
+        );
+        return Ok(());
+    }
     install_signal_handlers();
 
     let dir = owlmic_settings::default_dir()
@@ -611,7 +664,7 @@ pub fn run(daemon: bool) -> Result<(), Box<dyn std::error::Error>> {
             println!("Local IPs: {}", ips.join(", "));
         }
         println!(
-            "Commands: [a] approve  [r] reject  [m] mic  [c] cam  [s] speaker  [p] status  [q] quit"
+            "Commands: [a] approve  [r] reject  [m] mic  [c] cam  [s] speaker  [f] refresh  [p] status  [q] quit"
         );
         let w_tty = wake.clone();
         let a_tty = app.clone();
@@ -632,13 +685,14 @@ pub fn run(daemon: bool) -> Result<(), Box<dyn std::error::Error>> {
                         "m" | "mic" => a_tty.send(AppMsg::Ui(Action::Pause(Which::Mic))),
                         "c" | "cam" => a_tty.send(AppMsg::Ui(Action::Pause(Which::Camera))),
                         "s" | "speaker" => a_tty.send(AppMsg::Ui(Action::Pause(Which::Speaker))),
+                        "f" | "refresh" => a_tty.send(AppMsg::Ui(Action::Refresh)),
                         "p" | "status" => print!("{}", format_status(&p_tty.read())),
                         "q" | "quit" | "exit" => {
                             w_tty.quit();
                             break;
                         }
                         "" => {}
-                        other => println!("Unknown command `{other}` (use a/r/m/c/s/p/q)"),
+                        other => println!("Unknown command `{other}` (use a/r/m/c/s/f/p/q)"),
                     }
                 }
             });
@@ -792,6 +846,8 @@ fn handle_ipc_client(
     app: &Outbox<AppMsg>,
     wake: &WakeFlag,
 ) {
+    let _ = stream.set_read_timeout(Some(Duration::from_secs(2)));
+    let _ = stream.set_write_timeout(Some(Duration::from_secs(2)));
     let mut reader = BufReader::new(match stream.try_clone() {
         Ok(s) => s,
         Err(_) => return,
@@ -810,6 +866,10 @@ fn handle_ipc_client(
         ["reject"] => {
             app.send(AppMsg::Ui(Action::Deny));
             "Rejected pending pairing.\n".to_owned()
+        }
+        ["refresh"] => {
+            app.send(AppMsg::Ui(Action::Refresh));
+            "Refreshed local network announcements.\n".to_owned()
         }
         ["quit" | "stop"] => {
             wake.quit();
