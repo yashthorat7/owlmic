@@ -40,13 +40,13 @@ jobs:
         working-directory: releases
         run: |
           mkdir -p others
-          find . -maxdepth 2 -type f \( -name '*.exe' -o -name '*.tar.gz' -o -name '*.apk' \) ! -name 'SHA256SUMS*' -printf '%P\n' | sort | xargs sha256sum > others/SHA256SUMS.txt
+          find . -maxdepth 2 -type f \( -name '*.exe' -o -name '*.tar.gz' -o -name '*.deb' -o -name '*.rpm' -o -name '*.AppImage' -o -name '*.apk' \) ! -name 'SHA256SUMS*' -printf '%P\n' | sort | xargs sha256sum > others/SHA256SUMS.txt
 
       - name: Create the draft release
         env:
           GH_TOKEN: ${{ github.token }}
         run: >
-          gh release create "$GITHUB_REF_NAME" releases/Owlmic-Setup-*.exe releases/Owlmic-v*-linux-x86_64.tar.gz releases/others/*
+          gh release create "$GITHUB_REF_NAME" releases/Owlmic-Setup-*.exe releases/Owlmic-v*-linux-* releases/others/*
           --repo "$GITHUB_REPOSITORY"
           --draft --generate-notes
           --title "Owlmic $GITHUB_REF_NAME"

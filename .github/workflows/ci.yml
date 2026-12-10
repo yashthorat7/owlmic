@@ -108,10 +108,10 @@ jobs:
           restore-keys: cargo-${{ runner.os }}-
 
       - name: Check portable & Linux crates
-        run: cargo check --manifest-path desktop/Cargo.toml -p owlmic-proto -p owlmic-platform -p owlmic-link -p owlmic-media -p owlmic-settings -p owlmic-hub -p owlmic-session -p owlmic-linux -p owlmic-app
+        run: cargo clippy --manifest-path desktop/Cargo.toml -p owlmic-proto -p owlmic-platform -p owlmic-link -p owlmic-media -p owlmic-settings -p owlmic-hub -p owlmic-session -p owlmic-linux -p owlmic-app --all-targets -- -D warnings
 
       - name: Tests
-        run: cargo test --manifest-path desktop/Cargo.toml -p owlmic-proto -p owlmic-platform -p owlmic-settings -p owlmic-hub -p owlmic-session
+        run: cargo test --manifest-path desktop/Cargo.toml -p owlmic-proto -p owlmic-platform -p owlmic-settings -p owlmic-hub -p owlmic-session -p owlmic-linux -p owlmic-link
 
   website-checks:
     name: Website (React/Vite)

@@ -5,7 +5,7 @@ After=network.target sound.target pipewire.service
 
 [Service]
 Type=simple
-ExecStart=%h/.local/bin/owlmic
+ExecStart=%h/.local/bin/owlmic --daemon
 Restart=on-failure
 RestartSec=3s
 Environment=XDG_CURRENT_DESKTOP=generic

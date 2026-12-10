@@ -1,6 +1,39 @@
 export const VERSION = '1.1.4'
 export const REPO_URL = 'https://github.com/diveshpatil9104/owlmic'
 export const RELEASES_URL = `${REPO_URL}/releases`
+export const LINUX_INSTALL_SH =
+  'https://raw.githubusercontent.com/diveshpatil9104/owlmic/main/scripts/packaging/linux/install.sh'
+export const LINUX_CURL_CMD = `curl -fsSL ${LINUX_INSTALL_SH} | sh`
+export const LINUX_WGET_CMD = `wget -qO- ${LINUX_INSTALL_SH} | sh`
+
+export interface LinuxFormatLink {
+  label: string
+  hint: string
+  href: string
+}
+
+export const LINUX_FORMATS: ReadonlyArray<LinuxFormatLink> = [
+  {
+    label: 'AppImage',
+    hint: 'Any distro',
+    href: `${RELEASES_URL}/latest`,
+  },
+  {
+    label: '.deb',
+    hint: 'Debian / Ubuntu',
+    href: `${RELEASES_URL}/latest`,
+  },
+  {
+    label: '.rpm',
+    hint: 'Fedora / openSUSE',
+    href: `${RELEASES_URL}/latest`,
+  },
+  {
+    label: '.tar.gz',
+    hint: 'Static musl',
+    href: `${RELEASES_URL}/download/v${VERSION}/Owlmic-v${VERSION}-linux-x86_64.tar.gz`,
+  },
+]
 
 export interface PlatformAsset {
   id: 'windows' | 'linux' | 'android'
@@ -25,7 +58,7 @@ export const PLATFORM_ASSETS: ReadonlyArray<PlatformAsset> = [
     platform: 'Linux (x86_64)',
     shortLabel: 'Linux',
     file: `Owlmic-v${VERSION}-linux-x86_64.tar.gz`,
-    meta: 'PipeWire + V4L2',
+    meta: 'Static binary · All distros',
     href: `${RELEASES_URL}/download/v${VERSION}/Owlmic-v${VERSION}-linux-x86_64.tar.gz`,
   },
   {

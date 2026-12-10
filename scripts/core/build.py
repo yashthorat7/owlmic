@@ -548,9 +548,14 @@ def _ensure_rust_target(target: str) -> bool:
     return subprocess.run(["rustup", "target", "add", target]).returncode == 0
 
 
-def _build_linux_with_zig(zig_exe: Path, manifest: str, cross_bin: Path) -> Path | None:
-    """Cross-compile `owlmic` for `x86_64-unknown-linux-gnu` using Zig as C compiler & linker."""
-    target = "x86_64-unknown-linux-gnu"
+def _build_linux_with_zig(
+    zig_exe: Path,
+    manifest: str,
+    cross_bin: Path,
+    target: str = "x86_64-unknown-linux-musl",
+    zig_target: str = "x86_64-linux-musl",
+) -> Path | None:
+    """Cross-compile `owlmic` using Zig as C compiler & linker."""
     if not _ensure_rust_target(target):
         return None
 
@@ -560,7 +565,7 @@ def _build_linux_with_zig(zig_exe: Path, manifest: str, cross_bin: Path) -> Path
     zigcc_py.write_text(
         "import subprocess, sys\n"
         'args = [a for a in sys.argv[1:] if not a.startswith("--target=")]\n'
-        f'cmd = [r"{zig_exe}", "cc", "-target", "x86_64-linux-gnu.2.28", "-fno-sanitize=all"] + args\n'
+        f'cmd = [r"{zig_exe}", "cc", "-target", "{zig_target}", "-fno-sanitize=all"] + args\n'
         "sys.exit(subprocess.call(cmd))\n",
         encoding="utf-8",
     )
@@ -579,11 +584,15 @@ def _build_linux_with_zig(zig_exe: Path, manifest: str, cross_bin: Path) -> Path
         zigar_wrap.chmod(0o755)
 
     env = os.environ.copy()
-    env["CC_x86_64_unknown_linux_gnu"] = str(zigcc_wrap)
-    env["AR_x86_64_unknown_linux_gnu"] = str(zigar_wrap)
-    env["CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER"] = str(zigcc_wrap)
+    env_key = target.replace("-", "_")
+    env[f"CC_{env_key}"] = str(zigcc_wrap)
+    env[f"AR_{env_key}"] = str(zigar_wrap)
+    env[f"CARGO_TARGET_{env_key.upper()}_LINKER"] = str(zigcc_wrap)
+    if target.endswith("-musl"):
+        existing_flags = env.get("RUSTFLAGS", "").strip()
+        env["RUSTFLAGS"] = f"{existing_flags} -C target-feature=+crt-static -C link-self-contained=no".strip()
 
-    print("  Cross-compiling Linux x86_64 release binary via Zig ...")
+    print(f"  Cross-compiling Linux release binary ({target}) via Zig ...")
     res = subprocess.run(
         ["cargo", "build", "--release", "--manifest-path", manifest, "-p", "owlmic-app", "--target", target],
         cwd=ROOT,
@@ -593,12 +602,28 @@ def _build_linux_with_zig(zig_exe: Path, manifest: str, cross_bin: Path) -> Path
 
 
 def _build_linux_binary(desktop_dir: Path) -> Path | None:
-    """Compile or locate the release `owlmic` Linux x86_64 binary."""
+    """Compile or locate the release `owlmic` Linux x86_64 binary (preferring static musl)."""
     manifest = "desktop/Cargo.toml"
+    musl_target = "x86_64-unknown-linux-musl"
+    gnu_target = "x86_64-unknown-linux-gnu"
+    musl_bin = desktop_dir / "target" / musl_target / "release" / "owlmic"
+    gnu_bin = desktop_dir / "target" / gnu_target / "release" / "owlmic"
     native_bin = desktop_dir / "target" / "release" / "owlmic"
-    cross_bin = desktop_dir / "target" / "x86_64-unknown-linux-gnu" / "release" / "owlmic"
 
     if platform.system() == "Linux":
+        if shutil.which("musl-gcc") and _ensure_rust_target(musl_target):
+            print(f"  Compiling static Linux release binary ({musl_target}) ...")
+            env = os.environ.copy()
+            env["CC_x86_64_unknown_linux_musl"] = "musl-gcc"
+            existing_flags = env.get("RUSTFLAGS", "").strip()
+            env["RUSTFLAGS"] = f"{existing_flags} -C target-feature=+crt-static".strip()
+            res = subprocess.run(
+                ["cargo", "build", "--release", "--manifest-path", manifest, "-p", "owlmic-app", "--target", musl_target],
+                cwd=ROOT,
+                env=env,
+            )
+            if res.returncode == 0 and musl_bin.exists():
+                return musl_bin
         print("  Compiling native Linux release binary (cargo build --release -p owlmic-app) ...")
         res = subprocess.run(
             ["cargo", "build", "--release", "--manifest-path", manifest, "-p", "owlmic-app"],
@@ -606,9 +631,10 @@ def _build_linux_binary(desktop_dir: Path) -> Path | None:
         )
         return native_bin if res.returncode == 0 and native_bin.exists() else None
 
-    # Non-Linux host: prefer Zig cross-compilation (zero Docker/WSL overhead), then WSL / cross
     if zig_exe := _find_zig():
-        if built := _build_linux_with_zig(zig_exe, manifest, cross_bin):
+        if built := _build_linux_with_zig(zig_exe, manifest, musl_bin, musl_target, "x86_64-linux-musl"):
+            return built
+        if built := _build_linux_with_zig(zig_exe, manifest, gnu_bin, gnu_target, "x86_64-linux-gnu.2.28"):
             return built
 
     if distro := _find_wsl_distro():
@@ -618,78 +644,239 @@ def _build_linux_binary(desktop_dir: Path) -> Path | None:
         wsl_path = f"/mnt/{drive}{rest}"
         wsl_cmd = (
             f'cd "{wsl_path}" && '
-            "cargo build --release --manifest-path desktop/Cargo.toml -p owlmic-app --target x86_64-unknown-linux-gnu"
+            f"cargo build --release --manifest-path desktop/Cargo.toml -p owlmic-app --target {gnu_target}"
         )
         res = subprocess.run(["wsl", "-d", distro, "bash", "-lc", wsl_cmd])
-        if res.returncode == 0 and cross_bin.exists():
-            return cross_bin
+        if res.returncode == 0 and gnu_bin.exists():
+            return gnu_bin
 
     if shutil.which("cross"):
         print("  Compiling Linux x86_64 release binary via `cross` ...")
         res = subprocess.run(
-            ["cross", "build", "--release", "--manifest-path", manifest, "-p", "owlmic-app", "--target", "x86_64-unknown-linux-gnu"],
+            ["cross", "build", "--release", "--manifest-path", manifest, "-p", "owlmic-app", "--target", musl_target],
             cwd=ROOT,
         )
-        if res.returncode == 0 and cross_bin.exists():
-            return cross_bin
+        if res.returncode == 0 and musl_bin.exists():
+            return musl_bin
 
-    if cross_bin.exists():
-        print(f"  Using pre-built Linux binary: {cross_bin.relative_to(ROOT)}")
-        return cross_bin
+    if musl_bin.exists():
+        print(f"  Using pre-built static Linux binary: {musl_bin.relative_to(ROOT)}")
+        return musl_bin
+    if gnu_bin.exists():
+        print(f"  Using pre-built Linux binary: {gnu_bin.relative_to(ROOT)}")
+        return gnu_bin
 
     return None
 
 
+def _build_linux_deb(bin_path: Path, version: str, out_dir: Path) -> Path | None:
+    """Package a .deb archive if `dpkg-deb` is available."""
+    if not shutil.which("dpkg-deb"):
+        return None
+    pkg_dir = ROOT / "scripts" / "packaging" / "linux" / "deb_staging"
+    shutil.rmtree(pkg_dir, ignore_errors=True)
+    for rel in (
+        "DEBIAN",
+        "usr/bin",
+        "usr/lib/systemd/user",
+        "usr/share/applications",
+        "usr/share/icons/hicolor/scalable/apps",
+    ):
+        (pkg_dir / rel).mkdir(parents=True, exist_ok=True)
+
+    shutil.copy2(bin_path, pkg_dir / "usr/bin/owlmic")
+    (pkg_dir / "usr/bin/owlmic").chmod(0o755)
+
+    svc = ROOT / "scripts" / "packaging" / "linux" / "owlmic.service"
+    if svc.exists():
+        svc_text = svc.read_text(encoding="utf-8").replace("%h/.local/bin/owlmic", "/usr/bin/owlmic")
+        (pkg_dir / "usr/lib/systemd/user/owlmic.service").write_text(svc_text, encoding="utf-8")
+
+    desktop = ROOT / "scripts" / "packaging" / "linux" / "owlmic.desktop"
+    if desktop.exists():
+        shutil.copy2(desktop, pkg_dir / "usr/share/applications/owlmic.desktop")
+
+    icon = ROOT / "shared" / "assets" / "brand" / "icon.svg"
+    if icon.exists():
+        shutil.copy2(icon, pkg_dir / "usr/share/icons/hicolor/scalable/apps/owlmic.svg")
+
+    control = (
+        f"Package: owlmic\n"
+        f"Version: {version}\n"
+        f"Section: sound\n"
+        f"Priority: optional\n"
+        f"Architecture: amd64\n"
+        f"Maintainer: Owlmic Contributors <https://github.com/diveshpatil9104/owlmic>\n"
+        f"Recommends: pulseaudio-utils | pipewire-pulse, ffmpeg, v4l2loopback-dkms, android-tools-adb\n"
+        f"Description: Use your Android phone as a PC microphone, webcam, and speaker\n"
+        f" Local peer-to-peer continuity mic, 1080p60 virtual camera, and speaker loopback.\n"
+    )
+    (pkg_dir / "DEBIAN/control").write_text(control, encoding="utf-8")
+
+    dest = out_dir / f"Owlmic-v{version}-linux-amd64.deb"
+    res = subprocess.run(["dpkg-deb", "--root-owner-group", "--build", str(pkg_dir), str(dest)])
+    shutil.rmtree(pkg_dir, ignore_errors=True)
+    return dest if res.returncode == 0 and dest.exists() else None
+
+
+def _build_linux_rpm(bin_path: Path, version: str, out_dir: Path) -> Path | None:
+    """Package an .rpm archive if `rpmbuild` is available."""
+    if not shutil.which("rpmbuild"):
+        return None
+    topdir = ROOT / "scripts" / "packaging" / "linux" / "rpm_staging"
+    shutil.rmtree(topdir, ignore_errors=True)
+    for d in ("BUILD", "RPMS", "SOURCES", "SPECS", "SRPMS"):
+        (topdir / d).mkdir(parents=True, exist_ok=True)
+
+    src_dir = topdir / "SOURCES"
+    shutil.copy2(bin_path, src_dir / "owlmic")
+    svc = ROOT / "scripts" / "packaging" / "linux" / "owlmic.service"
+    svc_text = svc.read_text(encoding="utf-8").replace("%h/.local/bin/owlmic", "/usr/bin/owlmic")
+    (src_dir / "owlmic.service").write_text(svc_text, encoding="utf-8")
+    shutil.copy2(ROOT / "scripts" / "packaging" / "linux" / "owlmic.desktop", src_dir / "owlmic.desktop")
+    shutil.copy2(ROOT / "shared" / "assets" / "brand" / "icon.svg", src_dir / "owlmic.svg")
+
+    spec = (
+        f"Name:           owlmic\n"
+        f"Version:        {version}\n"
+        f"Release:        1%{{?dist}}\n"
+        f"Summary:        Use your Android phone as a PC microphone, webcam, and speaker\n"
+        f"License:        MIT\n"
+        f"URL:            https://github.com/diveshpatil9104/owlmic\n"
+        f"AutoReqProv:    no\n\n"
+        f"%description\n"
+        f"Local peer-to-peer continuity microphone, virtual camera, and speaker loopback.\n\n"
+        f"%install\n"
+        f"install -Dm755 {src_dir}/owlmic %{{buildroot}}/usr/bin/owlmic\n"
+        f"install -Dm644 {src_dir}/owlmic.service %{{buildroot}}/usr/lib/systemd/user/owlmic.service\n"
+        f"install -Dm644 {src_dir}/owlmic.desktop %{{buildroot}}/usr/share/applications/owlmic.desktop\n"
+        f"install -Dm644 {src_dir}/owlmic.svg %{{buildroot}}/usr/share/icons/hicolor/scalable/apps/owlmic.svg\n\n"
+        f"%files\n"
+        f"/usr/bin/owlmic\n"
+        f"/usr/lib/systemd/user/owlmic.service\n"
+        f"/usr/share/applications/owlmic.desktop\n"
+        f"/usr/share/icons/hicolor/scalable/apps/owlmic.svg\n"
+    )
+    spec_path = topdir / "SPECS" / "owlmic.spec"
+    spec_path.write_text(spec, encoding="utf-8")
+
+    res = subprocess.run(
+        ["rpmbuild", "-bb", "--target", "x86_64", "--define", f"_topdir {topdir}", str(spec_path)],
+        capture_output=True,
+        text=True,
+    )
+    dest = out_dir / f"Owlmic-v{version}-linux-x86_64.rpm"
+    built = list((topdir / "RPMS").rglob("*.rpm"))
+    if res.returncode == 0 and built:
+        shutil.copy2(built[0], dest)
+        shutil.rmtree(topdir, ignore_errors=True)
+        return dest
+    shutil.rmtree(topdir, ignore_errors=True)
+    return None
+
+
+def _build_linux_appimage(bin_path: Path, version: str, out_dir: Path) -> Path | None:
+    """Package an AppImage if `appimagetool` or APPIMAGETOOL is available."""
+    tool = os.environ.get("APPIMAGETOOL") or shutil.which("appimagetool")
+    if not tool or not Path(tool).exists():
+        return None
+    appdir = ROOT / "scripts" / "packaging" / "linux" / "Owlmic.AppDir"
+    shutil.rmtree(appdir, ignore_errors=True)
+    (appdir / "usr/bin").mkdir(parents=True, exist_ok=True)
+    (appdir / "usr/share/icons/hicolor/scalable/apps").mkdir(parents=True, exist_ok=True)
+
+    shutil.copy2(bin_path, appdir / "usr/bin/owlmic")
+    (appdir / "usr/bin/owlmic").chmod(0o755)
+    shutil.copy2(ROOT / "scripts" / "packaging" / "linux" / "owlmic.desktop", appdir / "owlmic.desktop")
+    icon = ROOT / "shared" / "assets" / "brand" / "icon.svg"
+    shutil.copy2(icon, appdir / "owlmic.svg")
+    shutil.copy2(icon, appdir / "usr/share/icons/hicolor/scalable/apps/owlmic.svg")
+
+    apprun = appdir / "AppRun"
+    apprun.write_text('#!/bin/sh\nHERE="$(dirname "$(readlink -f "$0")")"\nexec "${HERE}/usr/bin/owlmic" "$@"\n', encoding="utf-8")
+    apprun.chmod(0o755)
+
+    dest = out_dir / f"Owlmic-v{version}-linux-x86_64.AppImage"
+    env = os.environ.copy()
+    env["ARCH"] = "x86_64"
+    res = subprocess.run([str(tool), "--appimage-extract-and-run", str(appdir), str(dest)], env=env)
+    if res.returncode != 0:
+        res = subprocess.run([str(tool), str(appdir), str(dest)], env=env)
+    shutil.rmtree(appdir, ignore_errors=True)
+    return dest if res.returncode == 0 and dest.exists() else None
+
+
 def build_linux(version: str, out_dir: Path = RELEASES) -> Path | None:
-    """Build Linux portable package (.tar.gz with `owlmic` binary, systemd unit, and setup script)."""
+    """Build Linux packages (.tar.gz universal bundle + .deb / .rpm / .AppImage when tools exist)."""
     print("\n========================================================")
     print("  BUILDING LINUX PACKAGE")
     print("========================================================")
     out_dir.mkdir(parents=True, exist_ok=True)
-    archive_name = f"Owlmic-v{version}-linux-x86_64.tar.gz"
+    folder_name = f"Owlmic-v{version}-linux-x86_64"
+    archive_name = f"{folder_name}.tar.gz"
     dest_archive = out_dir / archive_name
 
     desktop_dir = ROOT / "desktop"
     bin_path = _build_linux_binary(desktop_dir)
     if not bin_path:
         print(f"  [ERROR] Cannot compile Linux `owlmic` binary on host OS ({platform.system()}).")
-        print("  No Linux toolchain found (`wsl`, `cross`, or `cargo-zigbuild` + `zig`).")
-        print("  Options to produce the Linux tarball:")
-        print("    1. Run `wsl --install` (Ubuntu) on Windows, then install Rust inside WSL")
-        print("    2. Install `cross` (with Docker) or `cargo-zigbuild` + `zig`")
-        print("    3. Trigger the `Linux package` / `Release` workflow on GitHub Actions")
+        print("  No Linux toolchain found (`wsl`, `cross`, or `zig`).")
         if dest_archive.exists() and dest_archive.stat().st_size < 100_000:
             dest_archive.unlink(missing_ok=True)
         return None
 
     staging_dir = ROOT / "scripts" / "packaging" / "linux" / "staging"
     shutil.rmtree(staging_dir, ignore_errors=True)
-    staging_dir.mkdir(parents=True, exist_ok=True)
+    bundle_dir = staging_dir / folder_name
+    bundle_dir.mkdir(parents=True, exist_ok=True)
 
-    shutil.copy2(bin_path, staging_dir / "owlmic")
-    svc = ROOT / "scripts" / "packaging" / "linux" / "owlmic.service"
-    setup = ROOT / "scripts" / "packaging" / "linux" / "setup-linux-devices.sh"
-    if svc.exists():
-        shutil.copy2(svc, staging_dir / "owlmic.service")
-    if setup.exists():
-        shutil.copy2(setup, staging_dir / "setup-linux-devices.sh")
+    shutil.copy2(bin_path, bundle_dir / "owlmic")
+    for name in ("install.sh", "owlmic.service", "owlmic.desktop", "setup-linux-devices.sh"):
+        src = ROOT / "scripts" / "packaging" / "linux" / name
+        if src.exists():
+            shutil.copy2(src, bundle_dir / name)
+    icon = ROOT / "shared" / "assets" / "brand" / "icon.svg"
+    if icon.exists():
+        shutil.copy2(icon, bundle_dir / "owlmic.svg")
+    (bundle_dir / "README.txt").write_text(
+        f"Owlmic v{version} (Linux x86_64 static build)\n\n"
+        "Quick Install:\n"
+        "  ./install.sh\n\n"
+        "Or run directly without installing:\n"
+        "  ./owlmic\n",
+        encoding="utf-8",
+    )
 
     import tarfile
 
+    exec_names = {"owlmic", "install.sh", "setup-linux-devices.sh"}
+
     def _set_perms(tarinfo: tarfile.TarInfo) -> tarfile.TarInfo:
-        tarinfo.mode = 0o755 if tarinfo.name in {"owlmic", "setup-linux-devices.sh"} else 0o644
+        base = Path(tarinfo.name).name
+        if tarinfo.isdir():
+            tarinfo.mode = 0o755
+        else:
+            tarinfo.mode = 0o755 if base in exec_names else 0o644
         return tarinfo
 
     with tarfile.open(dest_archive, "w:gz") as tar:
-        for f in sorted(staging_dir.iterdir()):
-            tar.add(f, arcname=f.name, filter=_set_perms)
+        tar.add(bundle_dir, arcname=folder_name, filter=_set_perms)
     shutil.rmtree(staging_dir, ignore_errors=True)
 
     size_mb = dest_archive.stat().st_size / (1024 * 1024)
     sha = sha256_file(dest_archive)
-    print(f"\n  [SUCCESS] Linux package created: {dest_archive}")
+    print(f"\n  [SUCCESS] Linux tarball created: {dest_archive}")
     print(f"  Size:    {size_mb:.2f} MB")
     print(f"  SHA-256: {sha}")
+
+    for label, builder in (
+        (".deb", _build_linux_deb),
+        (".rpm", _build_linux_rpm),
+        (".AppImage", _build_linux_appimage),
+    ):
+        if pkg := builder(bin_path, version, out_dir):
+            print(f"  [SUCCESS] Linux {label} created: {pkg} ({pkg.stat().st_size / (1024 * 1024):.2f} MB)")
+
     return dest_archive
 
 
@@ -702,7 +889,7 @@ def generate_checksums(directory: Path = RELEASES) -> Path | None:
     directory.mkdir(parents=True, exist_ok=True)
     others_dir = directory / "others"
     others_dir.mkdir(parents=True, exist_ok=True)
-    valid_exts = {".exe", ".apk", ".dll", ".tar.gz", ".zip"}
+    valid_exts = {".exe", ".apk", ".dll", ".tar.gz", ".zip", ".deb", ".rpm", ".AppImage"}
     artifacts = []
     for scan_dir in (directory, others_dir):
         if not scan_dir.exists():

@@ -32,8 +32,7 @@ fn main() {
 #[cfg(target_os = "linux")]
 fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();
-    let daemon = args.iter().any(|a| a == "--daemon");
-    if let Err(e) = owlmic_app::linux::run(daemon) {
+    if let Err(e) = owlmic_app::linux::cli(&args) {
         eprintln!("Owlmic Linux error: {e}");
         std::process::exit(1);
     }
