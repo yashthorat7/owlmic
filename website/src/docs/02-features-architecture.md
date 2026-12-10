@@ -6,7 +6,7 @@
 - **1080p60 Virtual Webcam**: Streams CameraX hardware H.264 video (`24` / `30` / `60` fps, `auto` / `480p` / `720p` / `1080p`) into native PC virtual camera drivers (`Owlmic Cam`) with zero browser capture overhead.
 - **PC Speaker Loopback**: Captures system playback audio via WASAPI (Windows) or PipeWire (Linux) and streams it to your phone speaker or wired earbuds — automatically muting desktop speakers via `speaker.quietPc`.
 - **Make-Before-Break Switching**: Upgrades from Wi-Fi or Bluetooth to plugged-in USB silently by proving the cable link in the background before shifting streams with zero dropped frames.
-- **Hive Mind Bidirectional Sync**: Every hardware toggle and slider synchronizes instantaneously between Android Jetpack Compose UI and the PC Direct2D/KSNI flyout.
+- **Hive Mind Bidirectional Sync**: Every hardware toggle and slider synchronizes instantaneously between Android Jetpack Compose UI and the PC Direct2D flyout / Linux CLI.
 - **Zero-Cloud P-256 Cryptography**: Device identity uses NIST P-256 TOFU pairing with 4-digit visual confirmation, and all wireless media is encrypted with `AES-256-GCM`.
 
 ## Bidirectional media & control pipeline

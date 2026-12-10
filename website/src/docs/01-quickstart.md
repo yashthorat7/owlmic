@@ -2,7 +2,7 @@
 
 ## Get started
 
-1. **Install on Desktop & Phone** — Run `Owlmic-Setup-1.1.4.exe` on Windows, install via CLI (`curl -fsSL https://raw.githubusercontent.com/diveshpatil9104/owlmic/main/scripts/packaging/linux/install.sh | sh`) or `.AppImage`/`.deb`/`.rpm`/`.tar.gz` on Linux, then install `Owlmic-v1.1.4.apk` on Android 8.0+.
+1. **Install on Desktop & Phone** — Run `Owlmic-Setup-1.2.0.exe` on Windows, install via CLI (`curl -fsSL https://raw.githubusercontent.com/diveshpatil9104/owlmic/main/scripts/packaging/linux/install.sh | sh`) or `.AppImage`/`.deb`/`.rpm`/`.tar.gz` on Linux, then install `Owlmic-v1.2.0.apk` on Android 8.0+.
 2. **Connect & Pair** — Plug in a USB cable for sub-10 ms wired transport or join the same Wi-Fi router and verify the 4-digit P-256 pairing code on your PC tray.
 3. **Select Devices in Apps** — Pick `Owlmic Mic` as your microphone and `Owlmic Cam` as your webcam in Discord, OBS Studio, Zoom, Teams, Meet, or Camera.
 4. **Toggle Capture Live** — Audio, camera, and speaker start muted by default. Tap any tile on your phone or click the PC tray flyout — both sides sync immediately.

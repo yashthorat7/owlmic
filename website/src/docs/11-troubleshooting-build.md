@@ -2,7 +2,7 @@
 
 ## Common fixes
 
-- **`"Owlmic · Needs a repair"` (Windows)**: Re-run `Owlmic-Setup-1.1.4.exe` or execute `setup-audio-device.ps1 -Silent` and `owlmic.exe --register-camera` in Administrator PowerShell.
+- **`"Owlmic · Needs a repair"` (Windows)**: Re-run `Owlmic-Setup-1.2.0.exe` or execute `setup-audio-device.ps1 -Silent` and `owlmic.exe --register-camera` in Administrator PowerShell.
 - **`"Looking for your PC"` on Wi-Fi**: Switch Windows network profile from Public to **Private**, disable router AP/Client Isolation, or tap `+` (**Add PC by address**) in Android's Link drawer (`192.168.x.x`).
 - **USB Debugging Not Connecting**: Enable Developer Options -> **USB debugging**, run `adb devices` to trigger the RSA trust dialog, and tap **Always allow from this computer**.
 - **Voice Echo During Calls**: Keep `mic.isolation` ON when using the phone speaker (`Mic settings` sheet by tapping the live waveform), or plug earphones into the phone.

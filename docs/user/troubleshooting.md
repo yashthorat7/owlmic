@@ -7,7 +7,7 @@ This guide provides practical solutions for common connection, audio, camera, an
 ## 1. Repairing Virtual Drivers & Firewall Rules
 
 If the Owlmic tray tooltip reports **"Owlmic · Needs a repair"**, or if Owlmic Mic, Owlmic Cam, or discovery fails after a Windows update:
-1. Re-run `Owlmic-Setup-1.1.4.exe` (which performs a clean driver reinstall, camera registration, and firewall setup), **or** run the repair commands from `%ProgramFiles%\Owlmic` in an **Administrator** PowerShell terminal:
+1. Re-run `Owlmic-Setup-1.2.0.exe` (which performs a clean driver reinstall, camera registration, and firewall setup), **or** run the repair commands from `%ProgramFiles%\Owlmic` in an **Administrator** PowerShell terminal:
    ```powershell
    & "$env:ProgramFiles\Owlmic\setup-audio-device.ps1" -Silent
    & "$env:ProgramFiles\Owlmic\owlmic.exe" --register-camera

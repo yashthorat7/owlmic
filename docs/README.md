@@ -43,7 +43,7 @@ The desktop companion server is partitioned into 13 decoupled crates under Rust 
 - **`owlmic-devices`**: System virtual audio endpoints (WASAPI / PipeWire), camera frame feeder, and repair engine.
 - **`owlmic-hub`**: Actor-like Hub supervisor, mailbox channels, and restart policies.
 - **`owlmic-link`**: Multi-transport link manager (USB debugging via ADB, USB tethering, Wi-Fi UDP/TCP, Bluetooth RFCOMM).
-- **`owlmic-linux`**: Linux platform integration: PipeWire virtual source, v4l2loopback feeder, KSNI status notifier.
+- **`owlmic-linux`**: Linux platform integration: PipeWire/PulseAudio virtual source & loopback, `v4l2loopback` feeder, desktop notifications and pairing dialogs.
 - **`owlmic-media`**: Low-latency audio DSP (RNNoise, cubic drift resampler, jitter buffer) and video frame processing (H.264 slice reassembly, NV12 conversion).
 - **`owlmic-platform`**: Cross-platform abstractions (paths, single instance mutex, OS detection, elevation).
 - **`owlmic-proto`**: Wire Protocol v3 framing, binary envelopes, JSON control framing, and serialization.
@@ -68,7 +68,7 @@ The desktop companion server is partitioned into 13 decoupled crates under Rust 
 - **[`scripts/hooks/`](../scripts/hooks/)**: Git `pre-commit` (invariants + cargo fmt) and `commit-msg` (Conventional Commits enforcement).
 
 ### 1.6 Project History
-- **[`CHANGELOG.md`](CHANGELOG.md)**: Release history and version milestones from v0.1.0 through v1.1.4.
+- **[`CHANGELOG.md`](CHANGELOG.md)**: Release history and version milestones from v0.1.0 through v1.2.0.
 
 ### 1.7 Modular Domain Skills (`docs/skills/`)
 Specialized context rulebooks routed from the root [`AGENTS.md`](../AGENTS.md) across three priority tiers:
@@ -80,7 +80,7 @@ Specialized context rulebooks routed from the root [`AGENTS.md`](../AGENTS.md) a
 - **Priority 2 (Active on Modification)**:
   - **[`desktop-rust.md`](skills/desktop-rust.md)**: Rust 2024 desktop server, threading model, and Tokio bans outside Linux BT.
   - **[`windows-backend.md`](skills/windows-backend.md)**: WASAPI audio bridge, Media Foundation virtual camera, and Direct2D tray on Windows.
-  - **[`linux-backend.md`](skills/linux-backend.md)**: PipeWire virtual audio source, v4l2loopback virtual camera, and KSNI tray.
+  - **[`linux-backend.md`](skills/linux-backend.md)**: PipeWire virtual audio source, `v4l2loopback` virtual camera, and CLI/dialog runtime.
   - **[`android-kotlin.md`](skills/android-kotlin.md)**: Jetpack Compose, foreground service lifecycle, and zero-alloc Oboe JNI rules.
   - **[`media-and-dsp.md`](skills/media-and-dsp.md)**: 48 kHz audio DSP, jitter buffers, cubic drift resampling, H.264 slice reassembly.
   - **[`protocol-design-sync.md`](skills/protocol-design-sync.md)**: Wire Protocol v3 framing, vector test lockstep, tokens and copy sync.
@@ -128,7 +128,7 @@ Specialized context rulebooks routed from the root [`AGENTS.md`](../AGENTS.md) a
                                    ▼
        ┌────────────────────────────────────────────────────────┐
        │               PC SERVER (WINDOWS & LINUX)              │
-       │  Win32 Native Tray / Linux KSNI Tray ──► AppHub        │
+       │  Win32 Native Tray / Linux CLI & Dialogs ──► AppHub   │
        │  Supervised Thread Hubs (Rust):                        │
        │   ├─ LinkHub (Listeners, Discovery responder, Probes)  │
        │   ├─ SessionHub (TOFU trust, P-256 ECDH, Sessions)     │

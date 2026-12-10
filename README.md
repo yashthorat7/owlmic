@@ -22,11 +22,13 @@
   </p>
 
   <p>
-    <a href="#quick-start"><strong>Download v1.1.4</strong></a>
+    <a href="#quick-start"><strong>Download v1.2.0</strong></a>
     &nbsp;&middot;&nbsp;
     <a href="https://owlmic.com">Website</a>
     &nbsp;&middot;&nbsp;
     <a href="docs/README.md">Documentation</a>
+    &nbsp;&middot;&nbsp;
+    <a href="docs/CHANGELOG.md">Changelog</a>
     &nbsp;&middot;&nbsp;
     <a href="docs/technical/protocol.md">Protocol v3</a>
     &nbsp;&middot;&nbsp;
@@ -146,7 +148,7 @@
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="shared/assets/readme/os-linux-dark.svg" />
     <source media="(prefers-color-scheme: light)" srcset="shared/assets/readme/os-linux-light.svg" />
-    <img src="shared/assets/readme/os-linux-dark.svg" alt="Linux x86_64: PipeWire audio source, v4l2loopback video device, KSNI tray, systemd service" width="268" />
+    <img src="shared/assets/readme/os-linux-dark.svg" alt="Linux x86_64: PipeWire audio source, v4l2loopback video device, CLI and native dialogs, systemd service" width="268" />
   </picture>
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="shared/assets/readme/os-android-dark.svg" />
@@ -234,17 +236,23 @@
 
 | Platform | Download | How to Set Up |
 | :--- | :--- | :--- |
-| **Windows 10 &amp; 11** | [`Owlmic-Setup-1.1.4.exe`](https://github.com/diveshpatil9104/owlmic/releases) | Run the tiny installer (under 4 MB) to set up virtual mic, cam, and tray app |
-| **Linux (All Distros, x86_64)** | [`AppImage` / `.deb` / `.rpm` / `.tar.gz`](https://github.com/diveshpatil9104/owlmic/releases/latest) | Run one-line CLI below or install `.AppImage` / `.deb` / `.rpm` ([Guide](docs/user/install-linux.md)) |
-| **Android (8.0+)** | [`Owlmic-v1.1.4.apk`](https://github.com/diveshpatil9104/owlmic/releases) | Install the APK on your phone, connect via USB or WiFi, and approve on PC |
+| **Windows 10 &amp; 11** | [`Owlmic-Setup-1.2.0.exe`](https://github.com/diveshpatil9104/owlmic/releases/download/v1.2.0/Owlmic-Setup-1.2.0.exe) | Run the tiny installer (under 4 MB) to set up virtual mic, cam, and tray app |
+| **Linux (All Distros, x86_64)** | [`AppImage`](https://github.com/diveshpatil9104/owlmic/releases/download/v1.2.0/Owlmic-v1.2.0-linux-x86_64.AppImage) &middot; [`.deb`](https://github.com/diveshpatil9104/owlmic/releases/download/v1.2.0/Owlmic-v1.2.0-linux-amd64.deb) &middot; [`.rpm`](https://github.com/diveshpatil9104/owlmic/releases/download/v1.2.0/Owlmic-v1.2.0-linux-x86_64.rpm) &middot; [`.tar.gz`](https://github.com/diveshpatil9104/owlmic/releases/download/v1.2.0/Owlmic-v1.2.0-linux-x86_64.tar.gz) | Run the one-line installer below or install a package ([Guide](docs/user/install-linux.md)) |
+| **Android (8.0+)** | [`Owlmic-v1.2.0.apk`](https://github.com/diveshpatil9104/owlmic/releases/download/v1.2.0/Owlmic-v1.2.0.apk) | Install the APK on your phone, connect via USB or WiFi, and approve on PC |
 
-**Linux One-Line Install (Ubuntu, Debian, Fedora, Arch, Alpine, Puppy Linux, etc.):**
+**Linux One-Line Install (Ubuntu, Debian, Fedora, Arch, openSUSE, Alpine, Void, Puppy Linux):**
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/diveshpatil9104/owlmic/main/scripts/packaging/linux/install.sh | sh
-# Or with wget (minimal / Puppy Linux):
+```
+
+Or with `wget` (minimal / Puppy Linux):
+
+```bash
 wget -qO- https://raw.githubusercontent.com/diveshpatil9104/owlmic/main/scripts/packaging/linux/install.sh | sh
 ```
+
+Start and control Owlmic on Linux with `owlmic` (interactive), `owlmic --daemon`, `owlmic status`, or `owlmic approve`. Pass `--no-deps` (`| sh -s -- --no-deps`) to skip system dependency installation.
 
 1. **Connect your devices**: Plug in a USB cable (USB Tethering or USB Debugging gives you the fastest wired link) or join the same WiFi network.
 2. **Approve once**: Open Owlmic on your phone, match the 4 digit code, and click **Pair (✓)** on Windows (or approve via dialog / `owlmic approve` on Linux).
@@ -264,9 +272,9 @@ cd owlmic
 python scripts/menu.py
 
 # Direct CLI targets
-python scripts/menu.py build windows   # creates releases/Owlmic-Setup-1.1.4.exe
-python scripts/menu.py build linux     # creates releases/Owlmic-v*-linux-x86_64.tar.gz (+ .deb/.rpm/.AppImage on Linux)
-python scripts/menu.py build android   # creates releases/Owlmic-v1.1.4.apk
+python scripts/menu.py build windows   # creates releases/Owlmic-Setup-1.2.0.exe
+python scripts/menu.py build linux     # creates releases/Owlmic-v1.2.0-linux-x86_64.tar.gz (+ .deb/.rpm/.AppImage on Linux)
+python scripts/menu.py build android   # creates releases/Owlmic-v1.2.0.apk
 python scripts/menu.py check           # runs invariants, rustfmt, clippy, tests, and Android lint
 ```
 

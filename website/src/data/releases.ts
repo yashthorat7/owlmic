@@ -1,4 +1,4 @@
-export const VERSION = '1.1.4'
+export const VERSION = '1.2.0'
 export const REPO_URL = 'https://github.com/diveshpatil9104/owlmic'
 export const RELEASES_URL = `${REPO_URL}/releases`
 export const LINUX_INSTALL_SH =
@@ -16,17 +16,17 @@ export const LINUX_FORMATS: ReadonlyArray<LinuxFormatLink> = [
   {
     label: 'AppImage',
     hint: 'Any distro',
-    href: `${RELEASES_URL}/latest`,
+    href: `${RELEASES_URL}/download/v${VERSION}/Owlmic-v${VERSION}-linux-x86_64.AppImage`,
   },
   {
     label: '.deb',
     hint: 'Debian / Ubuntu',
-    href: `${RELEASES_URL}/latest`,
+    href: `${RELEASES_URL}/download/v${VERSION}/Owlmic-v${VERSION}-linux-amd64.deb`,
   },
   {
     label: '.rpm',
     hint: 'Fedora / openSUSE',
-    href: `${RELEASES_URL}/latest`,
+    href: `${RELEASES_URL}/download/v${VERSION}/Owlmic-v${VERSION}-linux-x86_64.rpm`,
   },
   {
     label: '.tar.gz',
@@ -82,9 +82,21 @@ export interface VersionRelease {
 
 export const VERSION_HISTORY: ReadonlyArray<VersionRelease> = [
   {
+    version: '1.2.0',
+    date: '2026-12-10',
+    latest: true,
+    title: 'Universal Linux runtime, static packages & Wi-Fi speaker stability',
+    notes: [
+      'Implemented PipeWire/PulseAudio virtual mic and speaker loopback, YUYV v4l2loopback camera, interactive CLI/daemon mode, and native Linux pairing dialogs.',
+      'Added static x86_64 musl Linux packages (.tar.gz, .deb, .rpm, AppImage) and universal one-line install.sh script.',
+      'Raised Wi-Fi speaker Opus minimum bitrate floor to 48 kbps and widened jitter buffering stability.',
+      'Polished Help & Privacy views across Android and Windows, updated notification icon, and launched the redesigned docs site.',
+    ],
+    href: `${RELEASES_URL}/tag/v1.2.0`,
+  },
+  {
     version: '1.1.4',
     date: '2026-12-03',
-    latest: true,
     title: 'Windows 10 VCam compatibility & mirror fix',
     notes: [
       'Loads Windows 11 Media Foundation APIs dynamically so Windows 10 starts cleanly.',

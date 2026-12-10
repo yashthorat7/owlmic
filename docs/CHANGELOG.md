@@ -10,6 +10,33 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.2.0] - 2026-12-10
+
+### Added
+- **Full Linux Companion Runtime & CLI (`owlmic-linux`, `owlmic-app`, `owlmic-link`)**:
+  - Implemented native PipeWire / PulseAudio virtual microphone (`Owlmic_Mic`) and speaker loopback monitor (`PipeWireMic`, `PipeWireLoopback` with `pw-loopback`, `pw-cat`, `pactl`, and `pacat`), plus `v4l2loopback` virtual camera (`V4l2Cam`) preferring 1080p `YUYV` for OBS Studio, Discord, Zoom, Chrome/Google Meet, Teams, and Firefox.
+  - Added interactive terminal controls and headless daemon/CLI subcommands (`owlmic`, `owlmic --daemon`, `owlmic status`, `owlmic approve`, `owlmic reject`, `owlmic mic/cam/speaker`, `owlmic quit`) over a local Unix socket, along with native Linux notifications and pairing dialogs (`notify-send`, `zenity`, `kdialog`, `yad`, `Xdialog`).
+  - Added Unix ADB forwarding (`adb_unix.rs`) and Unix Bluetooth transport stubs (`bt_unix.rs`) in `owlmic-link`.
+- **Universal Static Linux Packaging & One-Line Installer (`scripts/core/build.py`, `scripts/packaging/linux/`)**:
+  - Built static `x86_64` musl binaries (`x86_64-unknown-linux-musl`) outputting `.tar.gz`, `.deb`, `.rpm`, and `.AppImage` packages with desktop entry (`owlmic.desktop`), systemd user unit (`owlmic.service`), and CI verification (`.github/workflows/linux-package.yml`).
+  - Added universal POSIX installer (`scripts/packaging/linux/install.sh`) supporting `curl` / `wget` one-line setup, SHA-256 verification, `--no-deps`, `--uninstall`, and automatic prerequisite installation across Debian/Ubuntu, Fedora/RHEL, Arch, openSUSE, Alpine, and Void.
+- **Redesigned OLED Website & Markdown Docs (`website/`)**:
+  - Built multi-page OLED black site with launch video, capability marquee, interactive playground frame, Markdown documentation guides, contributor credits (including `@a-little-flower`), version timeline, and a Download Modal with Linux package pills and `curl` / `wget` copy switcher.
+
+### Changed
+- **Help UI, Privacy Details & Android Notification Icon (`owlmic-ui`, `android/app`, `shared/design/copy.json`)**:
+  - Updated `Help` -> `Privacy` views across Android and Windows with structured local-only, encrypted, and default-off cards; scaled Android `InfoGrid` tiles cleanly to fit without scrolling; added Little Flower (`@a-little-flower`) to credits; refreshed `ic_notification.xml` and Android `Notifier`.
+- **Release Manifests (`desktop/Cargo.toml`, `android/app/build.gradle.kts`, `owlmic.iss`, `prototype`)**:
+  - Bumped desktop, Android (`versionCode = 5`, `versionName = "1.2.0"`), Windows installer, and prototype version labels to `1.2.0`.
+
+### Fixed
+- **Wi-Fi Speaker Buffering & Bitrate Floor (`owlmic-media`, `android/media`)**:
+  - Raised the Wi-Fi speaker Opus minimum bitrate floor from `32 kbps` to `48 kbps`, widened jitter stress thresholds (`25 ms` -> `40 ms`, clean recovery `15 ms` -> `20 ms`), and stabilized `Smoother` / `SpeakerPipeline` buffering with expanded `SmootherTest` coverage.
+- **Linux Virtual Camera & Lint Compliance (`owlmic-linux`)**:
+  - Prioritized `YUYV` camera output for universal browser/app support and simplified `has_tool` PATH resolution to satisfy `clippy`.
+
+---
+
 ## [1.1.4] - 2026-12-02
 
 ### Changed

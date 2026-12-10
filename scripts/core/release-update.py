@@ -109,14 +109,16 @@ Complete all remaining release stages below:
    - `docs/technical/releasing.md` (tag example `v{new_version}` and artifact list)
    - `docs/user/install-android.md` (`Owlmic-v{new_version}.apk`)
    - `docs/user/install-windows.md` (`Owlmic-Setup-{new_version}.exe`)
-   - `website/src/App.tsx` (version badge, release banner, Windows `.exe` and Android `.apk` download URLs)
-   - `website/src/docsData.ts` (installer/APK filenames and tag instructions)
+   - `docs/user/troubleshooting.md` (`Owlmic-Setup-{new_version}.exe`)
+   - `shared/design/prototype/index.html` (`v{new_version}`)
+   - `website/src/data/releases.ts` (`VERSION` and `VERSION_HISTORY` entry)
+   - `website/src/docs/01-quickstart.md`, `07-windows.md`, `09-android.md`, `11-troubleshooting-build.md`
    Do NOT modify test/snapshot fixtures in `desktop/crates/owlmic-ui/src/view.rs` or `panel.rs`, and do NOT alter third-party dependency versions in `Cargo.lock` or `package-lock.json`.
 
 4. **Run Full Verification**
    - Run `python scripts/core/verify-repo-invariants.py`
    - Run `python scripts/core/check.py`
-   - Run `npm run lint && npm run build` inside `website/`
+   - Run `npm run lint && npm run format:check && npm run build` inside `website/`
    - Fix any issues and re-verify before reporting completion.
 
 5. **Provide Release Git Commands (Do Not Execute Mutating Git Commands)**

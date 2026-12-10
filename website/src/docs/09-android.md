@@ -2,7 +2,7 @@
 
 ## Installing & granting permissions
 
-1. **Install `Owlmic-v1.1.4.apk`** — Download the APK and grant _Install unknown apps_ when prompted (Android 8.0+ / API 26+).
+1. **Install `Owlmic-v1.2.0.apk`** — Download the APK and grant _Install unknown apps_ when prompted (Android 8.0+ / API 26+).
 2. **Allow Media & Connection Prompts** — Accept microphone, camera, nearby Bluetooth (Android 12+), and persistent notification permissions so foreground services remain responsive.
 3. **Set Battery Usage to Unrestricted** — Disable aggressive Android background sleep (`Settings -> Apps -> Owlmic -> Battery -> Unrestricted`) so calls never cut out when the screen turns off.
 

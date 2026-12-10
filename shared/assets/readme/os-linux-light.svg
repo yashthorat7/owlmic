@@ -10,10 +10,10 @@
   <rect x="0.5" y="0.5" width="267" height="147" rx="12" fill="#F6F8FA" stroke="#D0D7DE" />
   <g transform="translate(17, 15.5)"><g fill="none" stroke="#0A0A0A" stroke-width="1.8" stroke-linejoin="round"><rect x="1" y="2" width="18" height="16" rx="3.2"/><path d="M5.5 7 L9.2 10 L5.5 13" stroke-linecap="round"/><line x1="10.8" y1="13" x2="14.8" y2="13" stroke-linecap="round"/></g></g>
   <text x="45" y="30.5" class="os-ttl">Linux</text>
-  <text x="252" y="30.5" text-anchor="end" class="os-ver">x86_64 · .tar.gz</text>
+  <text x="252" y="30.5" text-anchor="end" class="os-ver">x86_64 · static musl</text>
   <line x1="1" y1="50" x2="267" y2="50" stroke="#E5E7EB" />
   <text x="17" y="74" class="drv">PipeWire &amp; v4l2loopback</text>
   <text x="17" y="94" class="sub">Native PipeWire virtual audio source</text>
-  <text x="17" y="112" class="sub">V4L2 video device · KSNI status tray</text>
+  <text x="17" y="112" class="sub">V4L2 camera · CLI &amp; native dialogs</text>
   <text x="17" y="134" class="os-ver">systemd user service · Wayland / X11</text>
 </svg>

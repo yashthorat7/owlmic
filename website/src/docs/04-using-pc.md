@@ -2,7 +2,7 @@
 
 ## Opening & pairing from the tray
 
-1. **Click the Owl Tray Icon** — Located in the Windows taskbar overflow or Linux KSNI system tray (`< 15 ms` native Win32 Direct2D launch, no Chromium runtime).
+1. **Click the Owl Tray Icon (Windows) or Run `owlmic` (Linux)** — Open the Windows taskbar flyout (`< 15 ms` native Win32 Direct2D launch, no Chromium runtime) or use interactive CLI / native pairing dialogs on Linux.
 2. **Verify Paired Phones** — Pending phones show a **4-digit safety code**. Confirm both devices display the exact same digits and click approve (or block).
 3. **Control Any Stream Live** — Toggle Camera, Mic, Speaker, or audio sliders from your desktop; Hive Mind pushes every state change directly to your phone.
 
