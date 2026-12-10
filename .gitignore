@@ -92,6 +92,7 @@ __pycache__/
 *.swo
 *.raw
 *.bmp
+!scripts/packaging/windows/*.bmp
 /ui/
 trash/
 Thumbs.db
