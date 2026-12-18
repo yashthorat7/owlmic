@@ -7,8 +7,15 @@ FALLBACK_TARBALL="https://github.com/${REPO}/releases/latest/download/Owlmic-lin
 
 UNINSTALL=0
 INSTALL_DEPS=1
+MODE=""
+WITH_CAM=0
+WITH_USB=0
 for arg in "$@"; do
     case "$arg" in
+        --cli) MODE="cli" ;;
+        --desktop) MODE="desktop" ;;
+        --with-cam) WITH_CAM=1 ;;
+        --with-usb) WITH_USB=1 ;;
         --uninstall) UNINSTALL=1 ;;
         --deps|--install-deps) INSTALL_DEPS=1 ;;
         --no-deps) INSTALL_DEPS=0 ;;
@@ -17,8 +24,11 @@ for arg in "$@"; do
 Owlmic Linux Installer (universal static x86_64 build)
 
 Usage:
-  ./install.sh                Install prerequisites + Owlmic (from local bundle or latest release)
-  ./install.sh --no-deps      Install only the Owlmic binary, desktop entry, and service
+  ./install.sh --cli          Install minimal CLI binary only (default)
+  ./install.sh --desktop      Install binary, desktop entry, icon, and systemd service
+  ./install.sh --with-cam     Also install optional camera prerequisites (ffmpeg, v4l2loopback)
+  ./install.sh --with-usb     Also install optional USB debugging tool (adb)
+  ./install.sh --no-deps      Skip all system package installation
   ./install.sh --uninstall    Remove installed Owlmic binary, desktop entry, and service
 EOF
             exit 0
@@ -136,55 +146,85 @@ else
     [ -n "$BUNDLE_DIR" ] || fail "Archive did not contain owlmic binary."
 fi
 
-mkdir -p "$BIN_DIR" "$APP_DIR" "$ICON_DIR"
-cp "${BUNDLE_DIR}/owlmic" "${BIN_DIR}/owlmic"
-chmod 755 "${BIN_DIR}/owlmic"
-
-if [ -f "${BUNDLE_DIR}/owlmic.desktop" ]; then
-    sed "s|^Exec=.*|Exec=${BIN_DIR}/owlmic|" "${BUNDLE_DIR}/owlmic.desktop" > "${APP_DIR}/owlmic.desktop"
-    chmod 644 "${APP_DIR}/owlmic.desktop"
-    command -v update-desktop-database >/dev/null 2>&1 && update-desktop-database "$APP_DIR" >/dev/null 2>&1 || true
-fi
-if [ -f "${BUNDLE_DIR}/owlmic.svg" ]; then
-    cp "${BUNDLE_DIR}/owlmic.svg" "${ICON_DIR}/owlmic.svg"
-    chmod 644 "${ICON_DIR}/owlmic.svg"
-fi
-
-if [ -d /run/systemd/system ] && command -v systemctl >/dev/null 2>&1 && [ "$(id -u)" -ne 0 ]; then
-    if [ -f "${BUNDLE_DIR}/owlmic.service" ]; then
-        mkdir -p "$SYSTEMD_USER_DIR"
-        sed "s|^ExecStart=.*|ExecStart=${BIN_DIR}/owlmic --daemon|" "${BUNDLE_DIR}/owlmic.service" > "${SYSTEMD_USER_DIR}/owlmic.service"
-        systemctl --user daemon-reload >/dev/null 2>&1 || true
-        systemctl --user enable --now owlmic.service >/dev/null 2>&1 || true
+if [ -z "$MODE" ]; then
+    if [ -t 0 ] && [ -t 1 ]; then
+        say "Choose Owlmic install mode:"
+        say "  1) CLI only (minimal binary, no desktop entry or extra deps)"
+        say "  2) Desktop (app launcher, icon, systemd user service)"
+        printf 'Choice [1]: '
+        IFS= read -r choice || choice="1"
+        case "${choice:-1}" in
+            2|desktop) MODE="desktop" ;;
+            *) MODE="cli" ;;
+        esac
+    else
+        MODE="cli"
     fi
 fi
 
-print_distro_hint() {
+mkdir -p "$BIN_DIR"
+cp "${BUNDLE_DIR}/owlmic" "${BIN_DIR}/owlmic"
+chmod 755 "${BIN_DIR}/owlmic"
+
+if [ "$MODE" = "desktop" ]; then
+    mkdir -p "$APP_DIR" "$ICON_DIR"
+    if [ -f "${BUNDLE_DIR}/owlmic.desktop" ]; then
+        sed "s|^Exec=.*|Exec=${BIN_DIR}/owlmic|" "${BUNDLE_DIR}/owlmic.desktop" > "${APP_DIR}/owlmic.desktop"
+        chmod 644 "${APP_DIR}/owlmic.desktop"
+        command -v update-desktop-database >/dev/null 2>&1 && update-desktop-database "$APP_DIR" >/dev/null 2>&1 || true
+    fi
+    if [ -f "${BUNDLE_DIR}/owlmic.svg" ]; then
+        cp "${BUNDLE_DIR}/owlmic.svg" "${ICON_DIR}/owlmic.svg"
+        chmod 644 "${ICON_DIR}/owlmic.svg"
+    fi
+
+    if [ -d /run/systemd/system ] && command -v systemctl >/dev/null 2>&1 && [ "$(id -u)" -ne 0 ]; then
+        if [ -f "${BUNDLE_DIR}/owlmic.service" ]; then
+            mkdir -p "$SYSTEMD_USER_DIR"
+            sed "s|^ExecStart=.*|ExecStart=${BIN_DIR}/owlmic --daemon|" "${BUNDLE_DIR}/owlmic.service" > "${SYSTEMD_USER_DIR}/owlmic.service"
+            systemctl --user daemon-reload >/dev/null 2>&1 || true
+            systemctl --user enable --now owlmic.service >/dev/null 2>&1 || true
+        fi
+    fi
+fi
+
+has_audio_tools() {
+    (command -v pactl >/dev/null 2>&1 && (command -v pacat >/dev/null 2>&1 || command -v pw-cat >/dev/null 2>&1)) \
+        || (command -v pw-loopback >/dev/null 2>&1 && command -v pw-cat >/dev/null 2>&1)
+}
+
+print_audio_hint() {
     if command -v apt-get >/dev/null 2>&1; then
-        say "  Debian/Ubuntu/Mint: sudo apt-get install -y pulseaudio-utils ffmpeg v4l2loopback-dkms android-tools-adb"
+        say "  Debian/Ubuntu/Mint: sudo apt-get install -y pulseaudio-utils"
     elif command -v dnf >/dev/null 2>&1; then
-        say "  Fedora/RHEL:        sudo dnf install -y pulseaudio-utils ffmpeg v4l2loopback android-tools"
+        say "  Fedora/RHEL:        sudo dnf install -y pulseaudio-utils"
     elif command -v pacman >/dev/null 2>&1; then
-        say "  Arch/Manjaro:       sudo pacman -S --needed libpulse ffmpeg v4l2loopback-dkms android-tools"
+        say "  Pacman:             sudo pacman -S --needed libpulse"
     elif command -v zypper >/dev/null 2>&1; then
-        say "  openSUSE:           sudo zypper install -y pulseaudio-utils ffmpeg v4l2loopback-kmp-default android-tools"
+        say "  openSUSE:           sudo zypper install -y pulseaudio-utils"
     elif command -v apk >/dev/null 2>&1; then
-        say "  Alpine:             apk add pulseaudio-utils ffmpeg android-tools"
+        say "  Alpine:             apk add pulseaudio-utils"
     elif command -v xbps-install >/dev/null 2>&1; then
-        say "  Void Linux:         sudo xbps-install -y pulseaudio-utils ffmpeg v4l2loopback android-tools"
+        say "  Void Linux:         sudo xbps-install -y pulseaudio-utils"
     else
-        say "  Ensure pactl/pacat (PulseAudio/PipeWire), ffmpeg (optional for camera), and v4l2loopback are installed."
+        say "  Ensure pactl+pacat (PulseAudio/pipewire-pulse) or pw-loopback+pw-cat (PipeWire) are installed."
     fi
 }
 
 if [ "$INSTALL_DEPS" -eq 1 ]; then
-    NEED_DEPS=0
-    command -v pactl >/dev/null 2>&1 || command -v pw-cat >/dev/null 2>&1 || NEED_DEPS=1
-    command -v ffmpeg >/dev/null 2>&1 || NEED_DEPS=1
-    command -v adb >/dev/null 2>&1 || NEED_DEPS=1
-    [ -d /sys/module/v4l2loopback ] || NEED_DEPS=1
+    NEED_AUDIO=0
+    has_audio_tools || NEED_AUDIO=1
+    NEED_CAM=0
+    if [ "$WITH_CAM" -eq 1 ]; then
+        command -v ffmpeg >/dev/null 2>&1 || NEED_CAM=1
+        [ -d /sys/module/v4l2loopback ] || NEED_CAM=1
+    fi
+    NEED_USB=0
+    if [ "$WITH_USB" -eq 1 ]; then
+        command -v adb >/dev/null 2>&1 || NEED_USB=1
+    fi
 
-    if [ "$NEED_DEPS" -eq 1 ]; then
+    if [ "$NEED_AUDIO" -eq 1 ] || [ "$NEED_CAM" -eq 1 ] || [ "$NEED_USB" -eq 1 ]; then
         ELEVATE=""
         if [ "$(id -u)" -ne 0 ]; then
             if command -v sudo >/dev/null 2>&1; then
@@ -194,28 +234,71 @@ if [ "$INSTALL_DEPS" -eq 1 ]; then
             fi
         fi
         if [ "$(id -u)" -eq 0 ] || [ -n "$ELEVATE" ]; then
-            say "Installing Linux audio, camera, and USB prerequisites..."
+            PKGS=""
             if command -v apt-get >/dev/null 2>&1; then
-                $ELEVATE apt-get update -qq || true
-                $ELEVATE apt-get install -y pulseaudio-utils ffmpeg v4l2loopback-dkms android-tools-adb || true
+                [ "$NEED_AUDIO" -eq 1 ] && PKGS="${PKGS} pulseaudio-utils"
+                [ "$NEED_CAM" -eq 1 ] && PKGS="${PKGS} ffmpeg v4l2loopback-dkms"
+                [ "$NEED_USB" -eq 1 ] && PKGS="${PKGS} android-tools-adb"
+                if [ -n "$PKGS" ]; then
+                    say "Installing Linux prerequisites:${PKGS}"
+                    $ELEVATE apt-get update -qq || true
+                    # shellcheck disable=SC2086
+                    $ELEVATE apt-get install -y $PKGS || true
+                fi
             elif command -v dnf >/dev/null 2>&1; then
-                $ELEVATE dnf install -y pulseaudio-utils ffmpeg android-tools || true
-                $ELEVATE dnf install -y v4l2loopback >/dev/null 2>&1 || true
+                [ "$NEED_AUDIO" -eq 1 ] && PKGS="${PKGS} pulseaudio-utils"
+                [ "$NEED_CAM" -eq 1 ] && PKGS="${PKGS} ffmpeg v4l2loopback"
+                [ "$NEED_USB" -eq 1 ] && PKGS="${PKGS} android-tools"
+                if [ -n "$PKGS" ]; then
+                    say "Installing Linux prerequisites:${PKGS}"
+                    # shellcheck disable=SC2086
+                    $ELEVATE dnf install -y $PKGS || true
+                fi
             elif command -v pacman >/dev/null 2>&1; then
-                $ELEVATE pacman -S --noconfirm --needed libpulse ffmpeg v4l2loopback-dkms android-tools || true
+                [ "$NEED_AUDIO" -eq 1 ] && PKGS="${PKGS} libpulse"
+                [ "$NEED_CAM" -eq 1 ] && PKGS="${PKGS} ffmpeg v4l2loopback-dkms"
+                [ "$NEED_USB" -eq 1 ] && PKGS="${PKGS} android-tools"
+                if [ -n "$PKGS" ]; then
+                    say "Installing Linux prerequisites:${PKGS}"
+                    # shellcheck disable=SC2086
+                    $ELEVATE pacman -S --noconfirm --needed $PKGS || true
+                fi
             elif command -v zypper >/dev/null 2>&1; then
-                $ELEVATE zypper install -y pulseaudio-utils ffmpeg android-tools || true
-                $ELEVATE zypper install -y v4l2loopback-kmp-default >/dev/null 2>&1 || true
+                [ "$NEED_AUDIO" -eq 1 ] && PKGS="${PKGS} pulseaudio-utils"
+                [ "$NEED_CAM" -eq 1 ] && PKGS="${PKGS} ffmpeg v4l2loopback-kmp-default"
+                [ "$NEED_USB" -eq 1 ] && PKGS="${PKGS} android-tools"
+                if [ -n "$PKGS" ]; then
+                    say "Installing Linux prerequisites:${PKGS}"
+                    # shellcheck disable=SC2086
+                    $ELEVATE zypper install -y $PKGS || true
+                fi
             elif command -v apk >/dev/null 2>&1; then
-                $ELEVATE apk add pulseaudio-utils ffmpeg android-tools || true
+                [ "$NEED_AUDIO" -eq 1 ] && PKGS="${PKGS} pulseaudio-utils"
+                [ "$NEED_CAM" -eq 1 ] && PKGS="${PKGS} ffmpeg"
+                [ "$NEED_USB" -eq 1 ] && PKGS="${PKGS} android-tools"
+                if [ -n "$PKGS" ]; then
+                    say "Installing Linux prerequisites:${PKGS}"
+                    # shellcheck disable=SC2086
+                    $ELEVATE apk add $PKGS || true
+                fi
             elif command -v xbps-install >/dev/null 2>&1; then
-                $ELEVATE xbps-install -y pulseaudio-utils ffmpeg v4l2loopback android-tools || true
+                [ "$NEED_AUDIO" -eq 1 ] && PKGS="${PKGS} pulseaudio-utils"
+                [ "$NEED_CAM" -eq 1 ] && PKGS="${PKGS} ffmpeg v4l2loopback"
+                [ "$NEED_USB" -eq 1 ] && PKGS="${PKGS} android-tools"
+                if [ -n "$PKGS" ]; then
+                    say "Installing Linux prerequisites:${PKGS}"
+                    # shellcheck disable=SC2086
+                    $ELEVATE xbps-install -y $PKGS || true
+                fi
             fi
-            if [ ! -d /sys/module/v4l2loopback ] && command -v modprobe >/dev/null 2>&1; then
-                $ELEVATE modprobe v4l2loopback devices=1 video_nr=10 card_label="Owlmic Cam" exclusive_caps=1 >/dev/null 2>&1 || true
-            fi
-            if [ "$(id -u)" -ne 0 ] && command -v usermod >/dev/null 2>&1 && [ -n "${USER:-}" ]; then
-                $ELEVATE usermod -aG video "$USER" >/dev/null 2>&1 || true
+
+            if [ "$WITH_CAM" -eq 1 ]; then
+                if [ ! -d /sys/module/v4l2loopback ] && command -v modprobe >/dev/null 2>&1; then
+                    $ELEVATE modprobe v4l2loopback devices=1 video_nr=10 card_label="Owlmic Cam" exclusive_caps=1 >/dev/null 2>&1 || true
+                fi
+                if [ "$(id -u)" -ne 0 ] && command -v usermod >/dev/null 2>&1 && [ -n "${USER:-}" ]; then
+                    $ELEVATE usermod -aG video "$USER" >/dev/null 2>&1 || true
+                fi
             fi
         else
             warn "Skipping prerequisite installation (no root/sudo/doas)."
@@ -224,20 +307,21 @@ if [ "$INSTALL_DEPS" -eq 1 ]; then
 fi
 
 say ""
-say "Owlmic installed to ${BIN_DIR}/owlmic"
+say "Owlmic (${MODE}) installed to ${BIN_DIR}/owlmic"
 case ":${PATH}:" in
     *":${BIN_DIR}:"*) ;;
     *) warn "${BIN_DIR} is not in your PATH. Add: export PATH=\"${BIN_DIR}:\$PATH\"" ;;
 esac
 
-MISSING=""
-command -v pactl >/dev/null 2>&1 || command -v pw-cli >/dev/null 2>&1 || MISSING="${MISSING} pactl/pw-cli"
-command -v ffmpeg >/dev/null 2>&1 || MISSING="${MISSING} ffmpeg(optional-cam)"
-if [ -n "$MISSING" ]; then
-    say "Optional/recommended runtime tools not found:${MISSING}"
-    print_distro_hint
+if ! has_audio_tools; then
+    say "Audio runtime tools not found (pactl/pacat or pw-loopback/pw-cat):"
+    print_audio_hint
 fi
 
 say ""
-say "Run now: ${BIN_DIR}/owlmic"
-say "Or background daemon: ${BIN_DIR}/owlmic --daemon"
+if [ "$MODE" = "cli" ]; then
+    say "Run now: ${BIN_DIR}/owlmic --cli"
+else
+    say "Run now: ${BIN_DIR}/owlmic"
+    say "Or background daemon: ${BIN_DIR}/owlmic --daemon"
+fi
