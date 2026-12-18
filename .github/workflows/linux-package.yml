@@ -61,6 +61,11 @@ jobs:
           tar -tzf "$tarball" | grep -Eq '/owlmic$'
           tar -tzf "$tarball" | grep -Eq '/install\.sh$'
 
+          cli_tarball=$(ls releases/Owlmic-v*-linux-x86_64-cli.tar.gz)
+          tar -tzf "$cli_tarball"
+          tar -tzf "$cli_tarball" | grep -Eq '/owlmic$'
+          tar -tzf "$cli_tarball" | grep -Eq '/install\.sh$'
+
           deb=$(ls releases/Owlmic-v*-linux-amd64.deb)
           dpkg-deb -I "$deb"
           dpkg-deb -c "$deb" | grep -q '/usr/bin/owlmic'
@@ -74,12 +79,19 @@ jobs:
 
           tmp_home=$(mktemp -d)
           tmp_extract=$(mktemp -d)
-          tar -xzf "$tarball" -C "$tmp_extract"
-          bundle_dir=$(dirname "$(find "$tmp_extract" -maxdepth 2 -type f -name owlmic | head -n 1)")
-          file "${bundle_dir}/owlmic"
-          HOME="$tmp_home" sh "${bundle_dir}/install.sh" --no-deps
+          tar -xzf "$cli_tarball" -C "$tmp_extract"
+          cli_dir=$(dirname "$(find "$tmp_extract" -maxdepth 2 -type f -name owlmic | head -n 1)")
+          file "${cli_dir}/owlmic"
+          HOME="$tmp_home" sh "${cli_dir}/install.sh" --cli --no-deps
+          test ! -e "${tmp_home}/.local/share/applications/owlmic.desktop"
           HOME="$tmp_home" "${tmp_home}/.local/bin/owlmic" --version
           HOME="$tmp_home" "${tmp_home}/.local/bin/owlmic" --help >/dev/null
+          HOME="$tmp_home" sh "${cli_dir}/install.sh" --uninstall
+          test ! -e "${tmp_home}/.local/bin/owlmic"
+
+          tar -xzf "$tarball" -C "$tmp_extract"
+          bundle_dir=$(dirname "$(find "$tmp_extract" -maxdepth 2 -type f -name owlmic | head -n 1)")
+          HOME="$tmp_home" sh "${bundle_dir}/install.sh" --desktop --no-deps
           HOME="$tmp_home" sh "${bundle_dir}/install.sh" --uninstall
           test ! -e "${tmp_home}/.local/bin/owlmic"
           rm -rf "$tmp_home" "$tmp_extract"

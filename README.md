@@ -240,19 +240,23 @@
 | **Linux (All Distros, x86_64)** | [`AppImage`](https://github.com/diveshpatil9104/owlmic/releases/download/v1.2.0/Owlmic-v1.2.0-linux-x86_64.AppImage) &middot; [`.deb`](https://github.com/diveshpatil9104/owlmic/releases/download/v1.2.0/Owlmic-v1.2.0-linux-amd64.deb) &middot; [`.rpm`](https://github.com/diveshpatil9104/owlmic/releases/download/v1.2.0/Owlmic-v1.2.0-linux-x86_64.rpm) &middot; [`.tar.gz`](https://github.com/diveshpatil9104/owlmic/releases/download/v1.2.0/Owlmic-v1.2.0-linux-x86_64.tar.gz) | Run the one-line installer below or install a package ([Guide](docs/user/install-linux.md)) |
 | **Android (8.0+)** | [`Owlmic-v1.2.0.apk`](https://github.com/diveshpatil9104/owlmic/releases/download/v1.2.0/Owlmic-v1.2.0.apk) | Install the APK on your phone, connect via USB or WiFi, and approve on PC |
 
-**Linux One-Line Install (Ubuntu, Debian, Fedora, Arch, openSUSE, Alpine, Void, Puppy Linux):**
+**Linux One-Line Install (CLI-only minimal vs Full Desktop):**
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/diveshpatil9104/owlmic/main/scripts/packaging/linux/install.sh | sh
+# CLI-only (single binary, uses existing PipeWire/PulseAudio, zero extra bloat)
+curl -fsSL https://raw.githubusercontent.com/diveshpatil9104/owlmic/main/scripts/packaging/linux/install.sh | sh -s -- --cli
+
+# Full desktop integration (launcher, icon, systemd user service)
+curl -fsSL https://raw.githubusercontent.com/diveshpatil9104/owlmic/main/scripts/packaging/linux/install.sh | sh -s -- --desktop
 ```
 
-Or with `wget` (minimal / Puppy Linux):
+Or with `wget`:
 
 ```bash
-wget -qO- https://raw.githubusercontent.com/diveshpatil9104/owlmic/main/scripts/packaging/linux/install.sh | sh
+wget -qO- https://raw.githubusercontent.com/diveshpatil9104/owlmic/main/scripts/packaging/linux/install.sh | sh -s -- --cli
 ```
 
-Start and control Owlmic on Linux with `owlmic` (interactive), `owlmic --daemon`, `owlmic status`, or `owlmic approve`. Pass `--no-deps` (`| sh -s -- --no-deps`) to skip system dependency installation.
+Start and control Owlmic on Linux with `owlmic` (arrow-key menu), `owlmic --cli`, `owlmic --daemon`, `owlmic status`, or `owlmic approve`. Pass `--with-cam` / `--with-usb` for optional camera/ADB deps, or `--no-deps` to skip package installs.
 
 1. **Connect your devices**: Plug in a USB cable (USB Tethering or USB Debugging gives you the fastest wired link) or join the same WiFi network.
 2. **Approve once**: Open Owlmic on your phone, match the 4 digit code, and click **Pair (✓)** on Windows (or approve via dialog / `owlmic approve` on Linux).
