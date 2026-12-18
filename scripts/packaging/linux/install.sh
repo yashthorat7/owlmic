@@ -56,6 +56,9 @@ fi
 SYSTEMD_USER_DIR="${XDG_CONFIG_HOME:-${HOME}/.config}/systemd/user"
 
 if [ "$UNINSTALL" -eq 1 ]; then
+    if [ -x "${BIN_DIR}/owlmic" ]; then
+        "${BIN_DIR}/owlmic" quit >/dev/null 2>&1 || true
+    fi
     if [ -d /run/systemd/system ] && command -v systemctl >/dev/null 2>&1 && [ "$(id -u)" -ne 0 ]; then
         systemctl --user disable --now owlmic.service >/dev/null 2>&1 || true
     fi
@@ -106,6 +109,22 @@ cleanup() {
 }
 trap cleanup EXIT INT TERM
 
+if [ -z "$MODE" ]; then
+    if [ -t 0 ] && [ -t 1 ]; then
+        say "Choose Owlmic install mode:"
+        say "  1) CLI only (minimal binary, no desktop entry or extra deps)"
+        say "  2) Desktop (app launcher, icon, systemd user service)"
+        printf 'Choice [1]: '
+        IFS= read -r choice || choice="1"
+        case "${choice:-1}" in
+            2|desktop) MODE="desktop" ;;
+            *) MODE="cli" ;;
+        esac
+    else
+        MODE="cli"
+    fi
+fi
+
 BUNDLE_DIR=""
 if [ -n "$SCRIPT_DIR" ] && [ -f "${SCRIPT_DIR}/owlmic" ]; then
     BUNDLE_DIR="$SCRIPT_DIR"
@@ -113,12 +132,16 @@ else
     say "Downloading latest Owlmic Linux release..."
     TMP_DIR="$(mktemp -d 2>/dev/null || mktemp -d -t owlmic)"
     TAR_URL=""
+    CLI_TAR_URL=""
     SHA_URL=""
     if JSON="$(fetch_text "$API_LATEST" 2>/dev/null || true)"; then
+        CLI_TAR_URL="$(printf '%s\n' "$JSON" | sed -n 's/.*"browser_download_url"[[:space:]]*:[[:space:]]*"\([^"]*Owlmic-v[^"]*-linux-x86_64-cli\.tar\.gz\)".*/\1/p' | head -n 1)"
         TAR_URL="$(printf '%s\n' "$JSON" | sed -n 's/.*"browser_download_url"[[:space:]]*:[[:space:]]*"\([^"]*Owlmic-v[^"]*-linux-x86_64\.tar\.gz\)".*/\1/p' | head -n 1)"
         SHA_URL="$(printf '%s\n' "$JSON" | sed -n 's/.*"browser_download_url"[[:space:]]*:[[:space:]]*"\([^"]*SHA256SUMS\.txt\)".*/\1/p' | head -n 1)"
     fi
-    if [ -z "$TAR_URL" ]; then
+    if [ "$MODE" = "cli" ] && [ -n "$CLI_TAR_URL" ]; then
+        TAR_URL="$CLI_TAR_URL"
+    elif [ -z "$TAR_URL" ]; then
         TAR_URL="$FALLBACK_TARBALL"
     fi
     ARCHIVE_NAME="$(basename -- "$TAR_URL")"
@@ -144,22 +167,6 @@ else
         fi
     done
     [ -n "$BUNDLE_DIR" ] || fail "Archive did not contain owlmic binary."
-fi
-
-if [ -z "$MODE" ]; then
-    if [ -t 0 ] && [ -t 1 ]; then
-        say "Choose Owlmic install mode:"
-        say "  1) CLI only (minimal binary, no desktop entry or extra deps)"
-        say "  2) Desktop (app launcher, icon, systemd user service)"
-        printf 'Choice [1]: '
-        IFS= read -r choice || choice="1"
-        case "${choice:-1}" in
-            2|desktop) MODE="desktop" ;;
-            *) MODE="cli" ;;
-        esac
-    else
-        MODE="cli"
-    fi
 fi
 
 mkdir -p "$BIN_DIR"
@@ -213,7 +220,9 @@ print_audio_hint() {
 
 if [ "$INSTALL_DEPS" -eq 1 ]; then
     NEED_AUDIO=0
-    has_audio_tools || NEED_AUDIO=1
+    if [ "$MODE" = "desktop" ]; then
+        has_audio_tools || NEED_AUDIO=1
+    fi
     NEED_CAM=0
     if [ "$WITH_CAM" -eq 1 ]; then
         command -v ffmpeg >/dev/null 2>&1 || NEED_CAM=1

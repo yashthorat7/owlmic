@@ -3,7 +3,10 @@
 use crate::app::AppMsg;
 use crate::linux::WakeFlag;
 use owlmic_hub::{Outbox, Publisher};
-use owlmic_ui::view::{Action, Connection, Feature, PanelState, Which};
+use owlmic_ui::view::{
+    Action, Connection, Feature, LINK_BLUETOOTH, LINK_USB_DEBUGGING, LINK_USB_TETHERING, LINK_WIFI,
+    PanelState, Which,
+};
 use std::io::{BufRead, BufReader, Read, Write};
 use std::os::unix::net::{UnixListener, UnixStream};
 use std::path::PathBuf;
@@ -126,6 +129,16 @@ fn sanitize(s: &str) -> String {
     s.replace(['\r', '\n'], " ")
 }
 
+pub(super) fn link_name(link: u8) -> &'static str {
+    match link {
+        LINK_USB_DEBUGGING => "USB",
+        LINK_USB_TETHERING => "Tethering",
+        LINK_WIFI => "Wi-Fi",
+        LINK_BLUETOOTH => "Bluetooth",
+        _ => "Link",
+    }
+}
+
 pub(super) fn feature_str(f: Feature) -> &'static str {
     match f {
         Feature::On => "on",
@@ -147,11 +160,13 @@ fn parse_feature(s: &str) -> Feature {
 pub(super) fn format_status(st: &PanelState) -> String {
     let conn = match &st.connection {
         Connection::NotConnected => "Not connected".to_owned(),
-        Connection::Connecting { link } => format!("Connecting (link {link})"),
+        Connection::Connecting { link } => format!("Connecting ({})", link_name(*link)),
         Connection::Approval { phone, code, .. } => {
             format!("Waiting approval: \"{phone}\" (code {code})")
         }
-        Connection::Connected { phone, link, .. } => format!("Connected: {phone} (link {link})"),
+        Connection::Connected { phone, link, .. } => {
+            format!("Connected: {phone} ({})", link_name(*link))
+        }
         Connection::Reconnecting { phone, .. } => format!("Reconnecting: {phone}"),
     };
     let ips = if st.addresses.is_empty() {
@@ -197,6 +212,9 @@ pub(super) fn send_ipc(cmd: &str) -> Result<(), Box<dyn std::error::Error>> {
             path.display()
         )
     })?;
+    if reply.starts_with("Unknown command") || reply.starts_with("Invalid value") {
+        return Err(reply.trim().into());
+    }
     print!("{reply}");
     Ok(())
 }

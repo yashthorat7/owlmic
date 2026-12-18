@@ -38,11 +38,12 @@ All formats are attached to [GitHub Releases](https://github.com/diveshpatil9104
 
 | Format | Best For | Install / Run |
 | :--- | :--- | :--- |
-| **CLI `install.sh`** | Every Linux distro | `curl -fsSL https://raw.githubusercontent.com/diveshpatil9104/owlmic/main/scripts/packaging/linux/install.sh \| sh` |
+| **CLI `install.sh`** | Every Linux distro | `curl -fsSL https://raw.githubusercontent.com/diveshpatil9104/owlmic/main/scripts/packaging/linux/install.sh \| sh -s -- --cli` |
+| **CLI `.tar.gz`** | Minimal CLI bundle | `tar -xzf Owlmic-*-linux-x86_64-cli.tar.gz && cd Owlmic-* && ./install.sh --cli` |
 | **AppImage** | Any desktop distro (no install) | `chmod +x Owlmic-*.AppImage && ./Owlmic-*.AppImage` |
 | **`.deb`** | Debian, Ubuntu, Mint, Pop!_OS | `sudo apt install ./Owlmic-*-linux-amd64.deb` |
 | **`.rpm`** | Fedora, RHEL, Rocky, openSUSE | `sudo dnf install ./Owlmic-*-linux-x86_64.rpm` |
-| **`.tar.gz`** | Portable / custom setups | `tar -xzf Owlmic-*.tar.gz && cd Owlmic-* && ./install.sh` |
+| **`.tar.gz`** | Full bundle / custom setups | `tar -xzf Owlmic-*-linux-x86_64.tar.gz && cd Owlmic-* && ./install.sh --desktop` |
 
 ---
 

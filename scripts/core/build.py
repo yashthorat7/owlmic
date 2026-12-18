@@ -841,7 +841,8 @@ def build_linux(version: str, out_dir: Path = RELEASES) -> Path | None:
     (bundle_dir / "README.txt").write_text(
         f"Owlmic v{version} (Linux x86_64 static build)\n\n"
         "Quick Install:\n"
-        "  ./install.sh\n\n"
+        "  ./install.sh --cli       (minimal CLI binary only)\n"
+        "  ./install.sh --desktop   (launcher, icon, systemd service)\n\n"
         "Or run directly without installing:\n"
         "  ./owlmic\n",
         encoding="utf-8",
@@ -861,6 +862,26 @@ def build_linux(version: str, out_dir: Path = RELEASES) -> Path | None:
 
     with tarfile.open(dest_archive, "w:gz") as tar:
         tar.add(bundle_dir, arcname=folder_name, filter=_set_perms)
+
+    cli_folder_name = f"{folder_name}-cli"
+    cli_archive = out_dir / f"{cli_folder_name}.tar.gz"
+    cli_bundle_dir = staging_dir / cli_folder_name
+    cli_bundle_dir.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(bin_path, cli_bundle_dir / "owlmic")
+    install_sh = ROOT / "scripts" / "packaging" / "linux" / "install.sh"
+    if install_sh.exists():
+        shutil.copy2(install_sh, cli_bundle_dir / "install.sh")
+    (cli_bundle_dir / "README.txt").write_text(
+        f"Owlmic CLI v{version} (Linux x86_64)\n\n"
+        "Install CLI binary only:\n"
+        "  ./install.sh --cli\n\n"
+        "Or run directly:\n"
+        "  ./owlmic\n",
+        encoding="utf-8",
+    )
+    with tarfile.open(cli_archive, "w:gz") as tar:
+        tar.add(cli_bundle_dir, arcname=cli_folder_name, filter=_set_perms)
+
     shutil.rmtree(staging_dir, ignore_errors=True)
 
     size_mb = dest_archive.stat().st_size / (1024 * 1024)
@@ -868,6 +889,8 @@ def build_linux(version: str, out_dir: Path = RELEASES) -> Path | None:
     print(f"\n  [SUCCESS] Linux tarball created: {dest_archive}")
     print(f"  Size:    {size_mb:.2f} MB")
     print(f"  SHA-256: {sha}")
+    cli_mb = cli_archive.stat().st_size / (1024 * 1024)
+    print(f"  [SUCCESS] Linux CLI tarball created: {cli_archive} ({cli_mb:.2f} MB)")
 
     for label, builder in (
         (".deb", _build_linux_deb),

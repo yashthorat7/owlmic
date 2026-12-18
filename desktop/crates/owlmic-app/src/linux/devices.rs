@@ -3,7 +3,9 @@
 use crate::app::{AppMsg, DeviceCommand};
 use owlmic_devices::DeviceHealth;
 use owlmic_hub::Outbox;
-use owlmic_linux::{PipeWireLoopback, PipeWireMic, SpeakerLoopback, V4l2Cam, VirtualCam, VirtualMic};
+use owlmic_linux::{
+    PipeWireLoopback, PipeWireMic, SpeakerLoopback, V4l2Cam, VirtualCam, VirtualMic,
+};
 use owlmic_media::audio::pipeline::JitterBuffer;
 use owlmic_media::audio::speaker::SpeakerSender;
 use owlmic_media::video::Framing;
@@ -165,7 +167,7 @@ fn run_cam_loop(
     framing: Framing,
     mirror: bool,
     stop: &AtomicBool,
-    quiet: &AtomicBool,
+    quiet: &Arc<AtomicBool>,
 ) {
     let mut warned_ffmpeg = false;
     while !stop.load(Ordering::Acquire) {

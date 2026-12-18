@@ -146,8 +146,8 @@ fn report(app: &Outbox<AppMsg>, name: &'static str) -> impl Fn(Health) + Send + 
 pub fn run(daemon: bool, cli_only: bool) -> Result<(), Box<dyn std::error::Error>> {
     install_signal_handlers();
     if let Some(running_status) = ipc::try_query_running() {
-        if !daemon && tui::is_interactive() {
-            return tui::run_remote(&SIGNAL_STOP);
+        if !daemon && tui::is_interactive() && tui::run_remote(&SIGNAL_STOP) {
+            return Ok(());
         }
         println!(
             "Owlmic is already running.\n{running_status}Control with: owlmic status | owlmic approve | owlmic quit"
@@ -291,7 +291,13 @@ pub fn run(daemon: bool, cli_only: bool) -> Result<(), Box<dyn std::error::Error
 
     let sock_path = ipc::start_ipc_server(panel.clone(), app.clone(), wake.clone(), &SIGNAL_STOP);
     let allow_gui_prompts = !cli_only && !use_tui;
-    start_state_watcher(panel.clone(), app.clone(), wake.clone(), !use_tui, allow_gui_prompts);
+    start_state_watcher(
+        panel.clone(),
+        app.clone(),
+        wake.clone(),
+        !use_tui,
+        allow_gui_prompts,
+    );
 
     if use_tui {
         tui::run_local(panel, app, wake.clone(), &SIGNAL_STOP);
@@ -371,7 +377,7 @@ fn start_state_watcher(
                         Connection::Connected { phone, link, .. } => {
                             prompted_code = None;
                             if log_stdout {
-                                println!("Connected to {phone} (link {link})");
+                                println!("Connected to {phone} ({})", ipc::link_name(*link));
                             }
                             if allow_gui_prompts {
                                 owlmic_linux::notify(

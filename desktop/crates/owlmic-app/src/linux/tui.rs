@@ -2,7 +2,7 @@
 
 use crate::app::AppMsg;
 use crate::linux::WakeFlag;
-use crate::linux::ipc::{self, ConnKind, UiSnapshot, feature_str};
+use crate::linux::ipc::{self, ConnKind, UiSnapshot, feature_str, link_name};
 use owlmic_hub::{Outbox, Publisher};
 use owlmic_ui::view::{Action, Feature, PanelState, Which};
 use std::io::Write;
@@ -41,17 +41,23 @@ pub(super) fn run_local(
     wake: Arc<WakeFlag>,
     signal_stop: &'static AtomicBool,
 ) {
+    let initial = UiSnapshot::from_panel(&panel.read());
     run_loop(
         Backend::Local { panel, app, wake },
+        initial,
         signal_stop,
         "Owlmic stopped.\n",
     );
 }
 
 /// Attaches the 3-item menu to an already-running daemon over the Unix socket.
-pub(super) fn run_remote(signal_stop: &'static AtomicBool) -> Result<(), Box<dyn std::error::Error>> {
-    run_loop(Backend::Remote, signal_stop, "");
-    Ok(())
+/// Returns `false` if the running instance does not support live snapshot queries.
+pub(super) fn run_remote(signal_stop: &'static AtomicBool) -> bool {
+    let Some(initial) = ipc::query_snapshot() else {
+        return false;
+    };
+    run_loop(Backend::Remote, initial, signal_stop, "");
+    true
 }
 
 struct RawTerminal {
@@ -130,7 +136,7 @@ fn parse_key(bytes: &[u8]) -> Option<Key> {
         [0x1b, b'[', b'A', ..] | [0x1b, b'O', b'A', ..] | [b'k' | b'K'] => Some(Key::Up),
         [0x1b, b'[', b'B', ..] | [0x1b, b'O', b'B', ..] | [b'j' | b'J'] => Some(Key::Down),
         [b'\r'] | [b'\n'] | [b' '] => Some(Key::Select),
-        [b'r' | b'R'] => Some(Key::Reject),
+        [b'r' | b'R' | b'x' | b'X'] => Some(Key::Reject),
         [b'c' | b'C'] => Some(Key::Camera),
         [b's' | b'S'] => Some(Key::Speaker),
         [b'q' | b'Q'] | [0x03] | [0x1b] => Some(Key::Quit),
@@ -138,21 +144,19 @@ fn parse_key(bytes: &[u8]) -> Option<Key> {
     }
 }
 
-fn run_loop(backend: Backend, signal_stop: &'static AtomicBool, exit_msg: &str) {
+fn run_loop(
+    backend: Backend,
+    mut cached_snap: UiSnapshot,
+    signal_stop: &'static AtomicBool,
+    exit_msg: &str,
+) {
     let Ok(raw) = RawTerminal::enter() else {
         return;
     };
     let is_remote = matches!(backend, Backend::Remote);
     let mut selected: usize = 0;
     let mut last_render = String::new();
-    let mut last_poll = Instant::now() - Duration::from_secs(1);
-    let mut cached_snap = match &backend {
-        Backend::Local { panel, .. } => UiSnapshot::from_panel(&panel.read()),
-        Backend::Remote => match ipc::query_snapshot() {
-            Some(s) => s,
-            None => return,
-        },
-    };
+    let mut last_poll = Instant::now();
 
     loop {
         if signal_stop.load(Ordering::Acquire) {
@@ -187,6 +191,10 @@ fn run_loop(backend: Backend, signal_stop: &'static AtomicBool, exit_msg: &str) 
         let Some(key) = read_key(120) else {
             continue;
         };
+        let mut send = |cmd: &str, action: Action| {
+            dispatch(&backend, cmd, action);
+            last_poll = Instant::now() - Duration::from_secs(1);
+        };
         match key {
             Key::Up => selected = if selected == 0 { 2 } else { selected - 1 },
             Key::Down => selected = (selected + 1) % 3,
@@ -198,30 +206,19 @@ fn run_loop(backend: Backend, signal_stop: &'static AtomicBool, exit_msg: &str) 
             }
             Key::Reject => {
                 if cached_snap.conn == ConnKind::Approval {
-                    dispatch(&backend, "reject", Action::Deny);
-                    last_poll = Instant::now() - Duration::from_secs(1);
+                    send("reject", Action::Deny);
                 }
             }
-            Key::Camera => {
-                dispatch(&backend, "cam toggle", Action::Pause(Which::Camera));
-                last_poll = Instant::now() - Duration::from_secs(1);
-            }
-            Key::Speaker => {
-                dispatch(&backend, "speaker toggle", Action::Pause(Which::Speaker));
-                last_poll = Instant::now() - Duration::from_secs(1);
-            }
+            Key::Camera => send("cam toggle", Action::Pause(Which::Camera)),
+            Key::Speaker => send("speaker toggle", Action::Pause(Which::Speaker)),
             Key::Select => match selected {
-                0 => {
-                    dispatch(&backend, "mic toggle", Action::Pause(Which::Mic));
-                    last_poll = Instant::now() - Duration::from_secs(1);
-                }
+                0 => send("mic toggle", Action::Pause(Which::Mic)),
                 1 => {
                     if cached_snap.conn == ConnKind::Approval {
-                        dispatch(&backend, "approve", Action::Allow);
+                        send("approve", Action::Allow);
                     } else {
-                        dispatch(&backend, "refresh", Action::Refresh);
+                        send("refresh", Action::Refresh);
                     }
-                    last_poll = Instant::now() - Duration::from_secs(1);
                 }
                 _ => {
                     match &backend {
@@ -253,15 +250,16 @@ fn dispatch(backend: &Backend, ipc_cmd: &str, action: Action) {
 
 fn render_menu(snap: &UiSnapshot, selected: usize, is_remote: bool) -> String {
     let status = match snap.conn {
-        ConnKind::NotConnected => format!("Waiting for phone  ·  {}", snap.ips),
-        ConnKind::Connecting => format!("Connecting (link {})", snap.link),
+        ConnKind::NotConnected => format!("Waiting for phone · {}", snap.ips),
+        ConnKind::Connecting => format!("Connecting ({})", link_name(snap.link)),
         ConnKind::Approval => format!(
-            "\x1b[33mPairing request: {} (code {})\x1b[0m",
+            "\x1b[33mPairing request: {} · code {}\x1b[0m",
             snap.phone, snap.code
         ),
         ConnKind::Connected => format!(
-            "\x1b[32mConnected: {}\x1b[0m (link {})",
-            snap.phone, snap.link
+            "\x1b[32mConnected: {}\x1b[0m ({})",
+            snap.phone,
+            link_name(snap.link)
         ),
         ConnKind::Reconnecting => format!("Reconnecting: {}", snap.phone),
     };
@@ -273,51 +271,54 @@ fn render_menu(snap: &UiSnapshot, selected: usize, is_remote: bool) -> String {
         Feature::Restarting => "\x1b[33m[RETRY]\x1b[0m",
     };
 
-    let pair_label = match snap.conn {
+    let pair_badge = match snap.conn {
         ConnKind::Approval => format!(
-            "Approve {} — {}  \x1b[2m(r reject)\x1b[0m",
+            "\x1b[33m[Approve {}]\x1b[0m  {} \x1b[2m(r reject)\x1b[0m",
             snap.code, snap.phone
         ),
-        ConnKind::Connecting => "Connecting...".to_owned(),
-        ConnKind::Connected | ConnKind::Reconnecting | ConnKind::NotConnected => {
-            "Refresh discovery".to_owned()
-        }
+        ConnKind::Connected => format!("\x1b[32m[Connected]\x1b[0m  {}", snap.phone),
+        ConnKind::Connecting => "\x1b[2m[Connecting...]\x1b[0m".to_owned(),
+        ConnKind::Reconnecting | ConnKind::NotConnected => "\x1b[2m[Refresh]\x1b[0m".to_owned(),
     };
 
     let quit_label = if is_remote { "Stop daemon" } else { "Quit" };
 
     let row = |idx: usize, label: &str, detail: &str| -> String {
-        if selected == idx {
-            if detail.is_empty() {
-                format!("  \x1b[1;36m>\x1b[0m \x1b[1m{label}\x1b[0m\n")
-            } else {
-                format!("  \x1b[1;36m>\x1b[0m \x1b[1m{label:<6}\x1b[0m  {detail}\n")
-            }
-        } else if detail.is_empty() {
-            format!("    {label}\n")
+        let marker = if selected == idx {
+            "\x1b[1;36m▸\x1b[0m"
         } else {
-            format!("    {label:<6}  {detail}\n")
+            " "
+        };
+        let name = if selected == idx {
+            format!("\x1b[1m{label:<6}\x1b[0m")
+        } else {
+            format!("{label:<6}")
+        };
+        if detail.is_empty() {
+            format!("  {marker} {}\x1b[K\n", name.trim_end())
+        } else {
+            format!("  {marker} {name}  {detail}\x1b[K\n")
         }
     };
 
     let exit_hint = if is_remote { "q Detach" } else { "q Quit" };
     let extras = format!(
-        "\x1b[2mcam:{}  spk:{}\x1b[0m",
+        "\x1b[2mcam {} · spk {}\x1b[0m",
         feature_str(snap.cam),
         feature_str(snap.speaker)
     );
 
     format!(
-        "\x1b[H\x1b[2J\
-\x1b[1mOwlmic\x1b[0m v{}\n\
-{status}\n\
-────────────────────────────────────────\n\
+        "\x1b[H\
+\x1b[1mOwlmic\x1b[0m v{}\x1b[K\n\
+{status}\x1b[K\n\
+────────────────────────────────────────\x1b[K\n\
 {}{}{}\
-\n\
-\x1b[2m↑/↓ Move  Enter Select  {exit_hint}\x1b[0m  ·  {extras}\n",
+\x1b[K\n\
+\x1b[2m↑/↓ Move · Enter Select · {exit_hint}\x1b[0m · {extras}\x1b[K\n\x1b[J",
         env!("CARGO_PKG_VERSION"),
         row(0, "Mic", mic_badge),
-        row(1, "Pair", &pair_label),
+        row(1, "Pair", &pair_badge),
         row(2, quit_label, ""),
     )
 }
@@ -333,6 +334,7 @@ mod tests {
         assert_eq!(parse_key(b"\r"), Some(Key::Select));
         assert_eq!(parse_key(b" "), Some(Key::Select));
         assert_eq!(parse_key(b"r"), Some(Key::Reject));
+        assert_eq!(parse_key(b"x"), Some(Key::Reject));
         assert_eq!(parse_key(b"q"), Some(Key::Quit));
         assert_eq!(parse_key(b"\x1b"), Some(Key::Quit));
     }
@@ -351,7 +353,28 @@ mod tests {
         };
         let out = render_menu(&snap, 0, false);
         assert!(out.contains("Mic"));
-        assert!(out.contains("Approve 4821 — Pixel"));
+        assert!(out.contains("[Approve 4821]"));
+        assert!(out.contains("Pixel"));
         assert!(out.contains("Quit"));
+    }
+
+    #[test]
+    fn renders_connected_phone_on_pair_row() {
+        let snap = UiSnapshot {
+            conn: ConnKind::Connected,
+            phone: "Pixel 8".to_owned(),
+            code: String::new(),
+            link: 1,
+            mic: Feature::On,
+            cam: Feature::Off,
+            speaker: Feature::Off,
+            ips: "192.168.1.2".to_owned(),
+        };
+        let out = render_menu(&snap, 1, true);
+        assert!(out.contains("[Connected]"));
+        assert!(out.contains("Pixel 8"));
+        assert!(out.contains("USB"));
+        assert!(out.contains("Stop daemon"));
+        assert!(out.contains("q Detach"));
     }
 }
