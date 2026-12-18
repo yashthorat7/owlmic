@@ -868,13 +868,14 @@ def build_linux(version: str, out_dir: Path = RELEASES) -> Path | None:
     cli_bundle_dir = staging_dir / cli_folder_name
     cli_bundle_dir.mkdir(parents=True, exist_ok=True)
     shutil.copy2(bin_path, cli_bundle_dir / "owlmic")
-    install_sh = ROOT / "scripts" / "packaging" / "linux" / "install.sh"
-    if install_sh.exists():
-        shutil.copy2(install_sh, cli_bundle_dir / "install.sh")
+    for name in ("install.sh", "owlmic.service"):
+        src = ROOT / "scripts" / "packaging" / "linux" / name
+        if src.exists():
+            shutil.copy2(src, cli_bundle_dir / name)
     (cli_bundle_dir / "README.txt").write_text(
-        f"Owlmic CLI v{version} (Linux x86_64)\n\n"
-        "Install CLI binary only:\n"
-        "  ./install.sh --cli\n\n"
+        f"Owlmic Lite v{version} (Linux x86_64)\n\n"
+        "Install Owlmic Lite:\n"
+        "  ./install.sh --lite\n\n"
         "Or run directly:\n"
         "  ./owlmic\n",
         encoding="utf-8",

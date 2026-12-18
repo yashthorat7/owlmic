@@ -6,12 +6,12 @@ Owlmic for Linux ships as a **statically linked `x86_64` musl binary** with zero
 
 ## 1. Quick Install (Any Distro)
 
-Choose **CLI-only** (single minimal binary, zero desktop/service files, zero forced camera/USB dependencies) or **Full Desktop** (launcher, icon, and systemd user service):
+Choose **Owlmic Lite** (minimal terminal UI, zero forced camera/USB dependencies) or **Full Desktop** (launcher, icon, and systemd user service):
 
-**CLI-only (minimal audio receiver):**
+**Owlmic Lite (minimal audio receiver):**
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/diveshpatil9104/owlmic/main/scripts/packaging/linux/install.sh | sh -s -- --cli
+curl -fsSL https://raw.githubusercontent.com/diveshpatil9104/owlmic/main/scripts/packaging/linux/install.sh | sh -s -- --lite
 ```
 
 **Full desktop integration:**
@@ -23,10 +23,10 @@ curl -fsSL https://raw.githubusercontent.com/diveshpatil9104/owlmic/main/scripts
 Using `wget` (minimal installs without `curl`):
 
 ```bash
-wget -qO- https://raw.githubusercontent.com/diveshpatil9104/owlmic/main/scripts/packaging/linux/install.sh | sh -s -- --cli
+wget -qO- https://raw.githubusercontent.com/diveshpatil9104/owlmic/main/scripts/packaging/linux/install.sh | sh -s -- --lite
 ```
 
-- `--cli` installs only `~/.local/bin/owlmic` (or `/usr/local/bin/owlmic` for root) and uses your existing PipeWire/PulseAudio tools (`pw-loopback`/`pw-cat` or `pactl`/`pacat`) without pulling `ffmpeg`, `v4l2loopback`, or `adb`.
+- `--lite` (alias `--cli`) installs `~/.local/bin/owlmic` (or `/usr/local/bin/owlmic` for root), enables `owlmic.service` at login when `systemd` is active (pass `--no-autostart` to skip), and uses your existing PipeWire/PulseAudio tools (`pw-loopback`/`pw-cat` or `pactl`/`pacat`) without pulling `ffmpeg`, `v4l2loopback`, or `adb`.
 - Pass `--with-cam` and/or `--with-usb` if you want optional camera (`ffmpeg` + `v4l2loopback`) or USB debugging (`adb`) prerequisites installed, or `--no-deps` to skip all package installation.
 - Pass `--uninstall` to remove the binary, desktop entry, icon, and systemd user service.
 
@@ -38,8 +38,8 @@ All formats are attached to [GitHub Releases](https://github.com/diveshpatil9104
 
 | Format | Best For | Install / Run |
 | :--- | :--- | :--- |
-| **CLI `install.sh`** | Every Linux distro | `curl -fsSL https://raw.githubusercontent.com/diveshpatil9104/owlmic/main/scripts/packaging/linux/install.sh \| sh -s -- --cli` |
-| **CLI `.tar.gz`** | Minimal CLI bundle | `tar -xzf Owlmic-*-linux-x86_64-cli.tar.gz && cd Owlmic-* && ./install.sh --cli` |
+| **Lite `install.sh`** | Every Linux distro | `curl -fsSL https://raw.githubusercontent.com/diveshpatil9104/owlmic/main/scripts/packaging/linux/install.sh \| sh -s -- --lite` |
+| **Lite `.tar.gz`** | Minimal Lite bundle | `tar -xzf Owlmic-*-linux-x86_64-cli.tar.gz && cd Owlmic-* && ./install.sh --lite` |
 | **AppImage** | Any desktop distro (no install) | `chmod +x Owlmic-*.AppImage && ./Owlmic-*.AppImage` |
 | **`.deb`** | Debian, Ubuntu, Mint, Pop!_OS | `sudo apt install ./Owlmic-*-linux-amd64.deb` |
 | **`.rpm`** | Fedora, RHEL, Rocky, openSUSE | `sudo dnf install ./Owlmic-*-linux-x86_64.rpm` |
@@ -50,7 +50,7 @@ All formats are attached to [GitHub Releases](https://github.com/diveshpatil9104
 ## 3. Running & Pairing on Linux
 
 ```bash
-owlmic                  # Interactive 3-item arrow-key menu (or attaches if daemon is running)
+owlmic                  # Interactive menu (auto-starts background server if needed)
 owlmic --cli            # CLI-only mode (suppresses desktop notifications and GUI pairing popups)
 owlmic --daemon         # Headless / systemd daemon mode
 owlmic status           # Show connection state, IPs, and pending pairing code
@@ -60,7 +60,7 @@ owlmic mic [on|off]     # Turn mic / cam / speaker on or off
 owlmic quit             # Stop the running server cleanly
 ```
 
-In the interactive menu, use `↑`/`↓` (`j`/`k`) to move, `Enter`/`Space` to toggle **Mic**, approve/refresh **Pair**, or **Quit**, and `q` to exit (`r` rejects a pending pair, `s` toggles speaker, `c` toggles camera).
+In the interactive menu, use `↑`/`↓` (`j`/`k`) to move, `Enter`/`Space` to toggle **Mic** or approve/refresh **Pair**, `Esc` to minimize (keeps Owlmic running in the background), and `q` to quit the server (`r` rejects a pending pair, `s` toggles speaker, `c` toggles camera).
 
 ---
 

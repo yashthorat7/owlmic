@@ -237,26 +237,19 @@
 | Platform | Download | How to Set Up |
 | :--- | :--- | :--- |
 | **Windows 10 &amp; 11** | [`Owlmic-Setup-1.2.0.exe`](https://github.com/diveshpatil9104/owlmic/releases/download/v1.2.0/Owlmic-Setup-1.2.0.exe) | Run the tiny installer (under 4 MB) to set up virtual mic, cam, and tray app |
-| **Linux (All Distros, x86_64)** | [`AppImage`](https://github.com/diveshpatil9104/owlmic/releases/download/v1.2.0/Owlmic-v1.2.0-linux-x86_64.AppImage) &middot; [`.deb`](https://github.com/diveshpatil9104/owlmic/releases/download/v1.2.0/Owlmic-v1.2.0-linux-amd64.deb) &middot; [`.rpm`](https://github.com/diveshpatil9104/owlmic/releases/download/v1.2.0/Owlmic-v1.2.0-linux-x86_64.rpm) &middot; [`.tar.gz`](https://github.com/diveshpatil9104/owlmic/releases/download/v1.2.0/Owlmic-v1.2.0-linux-x86_64.tar.gz) | Run the one-line installer below or install a package ([Guide](docs/user/install-linux.md)) |
+| **Linux (All Distros, x86_64)** | [`Lite (.tar.gz)`](https://github.com/diveshpatil9104/owlmic/releases/download/v1.2.0/Owlmic-v1.2.0-linux-x86_64-cli.tar.gz) &middot; [`AppImage`](https://github.com/diveshpatil9104/owlmic/releases/download/v1.2.0/Owlmic-v1.2.0-linux-x86_64.AppImage) &middot; [`.deb`](https://github.com/diveshpatil9104/owlmic/releases/download/v1.2.0/Owlmic-v1.2.0-linux-amd64.deb) &middot; [`.rpm`](https://github.com/diveshpatil9104/owlmic/releases/download/v1.2.0/Owlmic-v1.2.0-linux-x86_64.rpm) &middot; [`.tar.gz`](https://github.com/diveshpatil9104/owlmic/releases/download/v1.2.0/Owlmic-v1.2.0-linux-x86_64.tar.gz) | Choose **Owlmic Lite** or **Desktop App** below ([Guide](docs/user/install-linux.md)) |
 | **Android (8.0+)** | [`Owlmic-v1.2.0.apk`](https://github.com/diveshpatil9104/owlmic/releases/download/v1.2.0/Owlmic-v1.2.0.apk) | Install the APK on your phone, connect via USB or WiFi, and approve on PC |
 
-**Linux One-Line Install (CLI-only minimal vs Full Desktop):**
+### Linux: Choose Owlmic Lite or Desktop App
 
-```bash
-# CLI-only (single binary, uses existing PipeWire/PulseAudio, zero extra bloat)
-curl -fsSL https://raw.githubusercontent.com/diveshpatil9104/owlmic/main/scripts/packaging/linux/install.sh | sh -s -- --cli
+| Option | What You Get | Install Command |
+| :--- | :--- | :--- |
+| **1. Owlmic Lite (`--lite`)** | Minimal terminal UI (~3 MB single binary) + login background service. Uses your existing PipeWire/PulseAudio with **zero extra heavy dependencies** and no desktop popups. | `curl -fsSL https://raw.githubusercontent.com/diveshpatil9104/owlmic/main/scripts/packaging/linux/install.sh \| sh -s -- --lite` |
+| **2. Full Desktop App (`--desktop`)** | Adds app launcher entry (`.desktop`), icon, login background service, and native desktop notifications/pairing dialogs (or install `.deb` / `.rpm` / `AppImage` above). | `curl -fsSL https://raw.githubusercontent.com/diveshpatil9104/owlmic/main/scripts/packaging/linux/install.sh \| sh -s -- --desktop` |
 
-# Full desktop integration (launcher, icon, systemd user service)
-curl -fsSL https://raw.githubusercontent.com/diveshpatil9104/owlmic/main/scripts/packaging/linux/install.sh | sh -s -- --desktop
-```
-
-Or with `wget`:
-
-```bash
-wget -qO- https://raw.githubusercontent.com/diveshpatil9104/owlmic/main/scripts/packaging/linux/install.sh | sh -s -- --cli
-```
-
-Start and control Owlmic on Linux with `owlmic` (arrow-key menu), `owlmic --cli`, `owlmic --daemon`, `owlmic status`, or `owlmic approve`. Pass `--with-cam` / `--with-usb` for optional camera/ADB deps, or `--no-deps` to skip package installs.
+- **With `wget`** (no `curl`): `wget -qO- https://raw.githubusercontent.com/diveshpatil9104/owlmic/main/scripts/packaging/linux/install.sh | sh -s -- --lite` (swap `--lite` for `--desktop` if preferred).
+- **Optional extras**: Add `--with-cam` (installs `ffmpeg` + `v4l2loopback` for virtual webcam), `--with-usb` (installs `adb` for USB debugging), `--no-autostart` (skip login service), `--no-deps`, or `--uninstall`.
+- **Using Owlmic Lite**: Run `owlmic` to open the minimal arrow-key menu (**Mic**, **Pair**). Press `Esc` to minimize while keeping Owlmic running in the background, or `q` (or `owlmic quit`) to stop the server. Direct commands (`owlmic status`, `owlmic approve`, `owlmic mic on`) also work anytime.
 
 1. **Connect your devices**: Plug in a USB cable (USB Tethering or USB Debugging gives you the fastest wired link) or join the same WiFi network.
 2. **Approve once**: Open Owlmic on your phone, match the 4 digit code, and click **Pair (✓)** on Windows (or approve via dialog / `owlmic approve` on Linux).
