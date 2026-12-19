@@ -23,9 +23,11 @@ use owlmic_settings::hub::SettingsHub;
 use owlmic_settings::store::{PlainProtector, Store};
 use owlmic_ui::view::{Action, Connection, PanelState};
 use std::net::TcpListener;
+use std::os::unix::process::CommandExt;
+use std::process::{Command, Stdio};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Condvar, Mutex, mpsc};
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 const TCP_PORT: u16 = 7653;
 const BEACON_PORT: u16 = 7654;
@@ -39,11 +41,14 @@ extern "C" fn on_signal(_: libc::c_int) {
     SIGNAL_STOP.store(true, Ordering::Release);
 }
 
-fn install_signal_handlers() {
+fn install_signal_handlers(ignore_hup: bool) {
     unsafe {
         libc::signal(libc::SIGINT, on_signal as *const () as libc::sighandler_t);
         libc::signal(libc::SIGTERM, on_signal as *const () as libc::sighandler_t);
         libc::signal(libc::SIGPIPE, libc::SIG_IGN);
+        if ignore_hup {
+            libc::signal(libc::SIGHUP, libc::SIG_IGN);
+        }
     }
 }
 
@@ -115,9 +120,9 @@ fn print_help() {
 Owlmic PC Server v{} (Linux)
 
 Usage:
-  owlmic                  Start server with interactive 3-item menu (or attach if running)
-  owlmic --cli            Start in CLI-only mode (suppresses desktop popups/notifications)
-  owlmic --daemon         Start in background / systemd daemon mode
+  owlmic                  Start background server (if needed) and open interactive menu
+  owlmic --cli            Same as above, suppressing desktop popups/notifications
+  owlmic --daemon         Run in foreground daemon mode (for systemd / scripts)
   owlmic status           Show current connection, IPs, and pairing code
   owlmic approve          Approve a pending phone pairing request
   owlmic reject           Reject a pending phone pairing request
@@ -142,13 +147,57 @@ fn report(app: &Outbox<AppMsg>, name: &'static str) -> impl Fn(Health) + Send + 
     move |health| app.send(AppMsg::Unit { name, health })
 }
 
-/// Runs the Owlmic host service on Linux until Quit or SIGINT/SIGTERM.
-pub fn run(daemon: bool, cli_only: bool) -> Result<(), Box<dyn std::error::Error>> {
-    install_signal_handlers();
-    if let Some(running_status) = ipc::try_query_running() {
-        if !daemon && tui::is_interactive() && tui::run_remote(&SIGNAL_STOP) {
+fn spawn_background_daemon(cli_only: bool) -> Result<(), Box<dyn std::error::Error>> {
+    let exe = std::env::current_exe()?;
+    let mut cmd = Command::new(exe);
+    cmd.arg("--daemon");
+    if cli_only {
+        cmd.arg("--cli");
+    }
+    cmd.stdin(Stdio::null())
+        .stdout(Stdio::null())
+        .stderr(Stdio::null());
+    // Detach into a new session so closing the terminal never terminates the background server.
+    unsafe {
+        cmd.pre_exec(|| {
+            if libc::setsid() == -1 {
+                return Err(std::io::Error::last_os_error());
+            }
+            Ok(())
+        });
+    }
+    let mut child = cmd.spawn()?;
+    let deadline = Instant::now() + Duration::from_secs(3);
+    while Instant::now() < deadline {
+        if ipc::query_snapshot().is_some() {
             return Ok(());
         }
+        if let Some(status) = child.try_wait()? {
+            return Err(format!("Owlmic daemon exited early ({status}).").into());
+        }
+        std::thread::sleep(Duration::from_millis(25));
+    }
+    Err("Timed out waiting for Owlmic background daemon to start.".into())
+}
+
+/// Runs the Owlmic host service on Linux until Quit or SIGINT/SIGTERM.
+pub fn run(daemon: bool, cli_only: bool) -> Result<(), Box<dyn std::error::Error>> {
+    install_signal_handlers(daemon);
+    if !daemon && tui::is_interactive() {
+        if ipc::try_query_running().is_none() {
+            spawn_background_daemon(cli_only)?;
+        }
+        if tui::run_remote(&SIGNAL_STOP) {
+            return Ok(());
+        }
+        if let Some(running_status) = ipc::try_query_running() {
+            println!(
+                "Owlmic is already running.\n{running_status}Control with: owlmic status | owlmic approve | owlmic quit"
+            );
+            return Ok(());
+        }
+    }
+    if let Some(running_status) = ipc::try_query_running() {
         println!(
             "Owlmic is already running.\n{running_status}Control with: owlmic status | owlmic approve | owlmic quit"
         );
@@ -189,8 +238,7 @@ pub fn run(daemon: bool, cli_only: bool) -> Result<(), Box<dyn std::error::Error
         r.send_speaker(ts, payload)
     })));
 
-    let use_tui = !daemon && tui::is_interactive();
-    let quiet_logs = Arc::new(AtomicBool::new(use_tui));
+    let quiet_logs = Arc::new(AtomicBool::new(false));
     let dev_tx = spawn_device_hub(
         jitter.clone(),
         speaker.clone(),
@@ -290,27 +338,23 @@ pub fn run(daemon: bool, cli_only: bool) -> Result<(), Box<dyn std::error::Error
         .spawn(move || network(identity, routes, s, (l, link_in), a, vm, slot))?;
 
     let sock_path = ipc::start_ipc_server(panel.clone(), app.clone(), wake.clone(), &SIGNAL_STOP);
-    let allow_gui_prompts = !cli_only && !use_tui;
+    let allow_gui_prompts = !cli_only;
     start_state_watcher(
         panel.clone(),
         app.clone(),
         wake.clone(),
-        !use_tui,
+        true,
         allow_gui_prompts,
     );
 
-    if use_tui {
-        tui::run_local(panel, app, wake.clone(), &SIGNAL_STOP);
-    } else {
-        println!(
-            "Owlmic v{} daemon started (TCP :{TCP_PORT}, UDP :{BEACON_PORT}/:{MEDIA_PORT})",
-            env!("CARGO_PKG_VERSION")
-        );
-        while !wake.is_done() && !SIGNAL_STOP.load(Ordering::Acquire) {
-            let guard = wake.done.lock().unwrap_or_else(|p| p.into_inner());
-            if !*guard {
-                let _ = wake.cv.wait_timeout(guard, Duration::from_millis(250));
-            }
+    println!(
+        "Owlmic v{} daemon started (TCP :{TCP_PORT}, UDP :{BEACON_PORT}/:{MEDIA_PORT})",
+        env!("CARGO_PKG_VERSION")
+    );
+    while !wake.is_done() && !SIGNAL_STOP.load(Ordering::Acquire) {
+        let guard = wake.done.lock().unwrap_or_else(|p| p.into_inner());
+        if !*guard {
+            let _ = wake.cv.wait_timeout(guard, Duration::from_millis(250));
         }
     }
 

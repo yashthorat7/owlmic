@@ -7,15 +7,17 @@ FALLBACK_TARBALL="https://github.com/${REPO}/releases/latest/download/Owlmic-lin
 
 UNINSTALL=0
 INSTALL_DEPS=1
+AUTOSTART=1
 MODE=""
 WITH_CAM=0
 WITH_USB=0
 for arg in "$@"; do
     case "$arg" in
-        --cli) MODE="cli" ;;
+        --lite|--cli) MODE="cli" ;;
         --desktop) MODE="desktop" ;;
         --with-cam) WITH_CAM=1 ;;
         --with-usb) WITH_USB=1 ;;
+        --no-autostart) AUTOSTART=0 ;;
         --uninstall) UNINSTALL=1 ;;
         --deps|--install-deps) INSTALL_DEPS=1 ;;
         --no-deps) INSTALL_DEPS=0 ;;
@@ -24,10 +26,12 @@ for arg in "$@"; do
 Owlmic Linux Installer (universal static x86_64 build)
 
 Usage:
-  ./install.sh --cli          Install minimal CLI binary only (default)
-  ./install.sh --desktop      Install binary, desktop entry, icon, and systemd service
+  ./install.sh --lite         Install Owlmic Lite (minimal binary + login service, default)
+  ./install.sh --cli          Alias for --lite
+  ./install.sh --desktop      Install binary, desktop entry, icon, and login service
   ./install.sh --with-cam     Also install optional camera prerequisites (ffmpeg, v4l2loopback)
   ./install.sh --with-usb     Also install optional USB debugging tool (adb)
+  ./install.sh --no-autostart Skip enabling the systemd user service at login
   ./install.sh --no-deps      Skip all system package installation
   ./install.sh --uninstall    Remove installed Owlmic binary, desktop entry, and service
 EOF
@@ -112,7 +116,7 @@ trap cleanup EXIT INT TERM
 if [ -z "$MODE" ]; then
     if [ -t 0 ] && [ -t 1 ]; then
         say "Choose Owlmic install mode:"
-        say "  1) CLI only (minimal binary, no desktop entry or extra deps)"
+        say "  1) Lite (minimal terminal UI + login service, no desktop entry or extra deps)"
         say "  2) Desktop (app launcher, icon, systemd user service)"
         printf 'Choice [1]: '
         IFS= read -r choice || choice="1"
@@ -184,15 +188,34 @@ if [ "$MODE" = "desktop" ]; then
         cp "${BUNDLE_DIR}/owlmic.svg" "${ICON_DIR}/owlmic.svg"
         chmod 644 "${ICON_DIR}/owlmic.svg"
     fi
+fi
 
-    if [ -d /run/systemd/system ] && command -v systemctl >/dev/null 2>&1 && [ "$(id -u)" -ne 0 ]; then
-        if [ -f "${BUNDLE_DIR}/owlmic.service" ]; then
-            mkdir -p "$SYSTEMD_USER_DIR"
-            sed "s|^ExecStart=.*|ExecStart=${BIN_DIR}/owlmic --daemon|" "${BUNDLE_DIR}/owlmic.service" > "${SYSTEMD_USER_DIR}/owlmic.service"
-            systemctl --user daemon-reload >/dev/null 2>&1 || true
-            systemctl --user enable --now owlmic.service >/dev/null 2>&1 || true
-        fi
+if [ "$AUTOSTART" -eq 1 ] && [ -d /run/systemd/system ] && command -v systemctl >/dev/null 2>&1 && [ "$(id -u)" -ne 0 ]; then
+    mkdir -p "$SYSTEMD_USER_DIR"
+    EXEC_ARGS="--daemon"
+    [ "$MODE" = "cli" ] && EXEC_ARGS="--daemon --cli"
+    if [ -f "${BUNDLE_DIR}/owlmic.service" ]; then
+        sed "s|^ExecStart=.*|ExecStart=${BIN_DIR}/owlmic ${EXEC_ARGS}|" "${BUNDLE_DIR}/owlmic.service" > "${SYSTEMD_USER_DIR}/owlmic.service"
+    else
+        cat > "${SYSTEMD_USER_DIR}/owlmic.service" <<EOF
+[Unit]
+Description=Owlmic PC Server
+Documentation=https://github.com/diveshpatil9104/owlmic
+After=network.target sound.target pipewire.service
+
+[Service]
+Type=simple
+ExecStart=${BIN_DIR}/owlmic ${EXEC_ARGS}
+Restart=on-failure
+RestartSec=3s
+Environment=XDG_CURRENT_DESKTOP=generic
+
+[Install]
+WantedBy=default.target
+EOF
     fi
+    systemctl --user daemon-reload >/dev/null 2>&1 || true
+    systemctl --user enable --now owlmic.service >/dev/null 2>&1 || true
 fi
 
 has_audio_tools() {
