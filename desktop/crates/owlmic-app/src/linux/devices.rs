@@ -284,7 +284,14 @@ impl LinuxDeviceHub {
     fn handle(&mut self, msg: LinuxDeviceMsg) {
         match msg {
             LinuxDeviceMsg::Cmd(DeviceCommand::Mic(on)) => {
-                self.mic = on.then(|| MicPump::start(self.jitter.clone(), self.quiet_logs.clone()));
+                if on {
+                    if self.mic.is_none() {
+                        self.mic =
+                            Some(MicPump::start(self.jitter.clone(), self.quiet_logs.clone()));
+                    }
+                } else {
+                    self.mic = None;
+                }
             }
             LinuxDeviceMsg::Cmd(DeviceCommand::Speaker(on)) => {
                 if !on {
@@ -297,14 +304,19 @@ impl LinuxDeviceHub {
                 } else if self.loopback.is_none() {
                     let mut lb = PipeWireLoopback::new();
                     let sender = self.speaker_sender.clone();
-                    if let Err(e) = lb.start(Box::new(move |samples| sender.push(samples))) {
-                        if !self.quiet_logs.load(Ordering::Acquire) {
-                            eprintln!("Owlmic speaker loopback warning: {e}");
+                    match lb.start(Box::new(move |samples| sender.push(samples))) {
+                        Ok(()) => {
+                            if self.quiet_on {
+                                let _ = lb.set_local_mute(true);
+                            }
+                            self.loopback = Some(lb);
                         }
-                    } else if self.quiet_on {
-                        let _ = lb.set_local_mute(true);
+                        Err(e) => {
+                            if !self.quiet_logs.load(Ordering::Acquire) {
+                                eprintln!("Owlmic speaker loopback warning: {e}");
+                            }
+                        }
                     }
-                    self.loopback = Some(lb);
                 }
             }
             LinuxDeviceMsg::Cmd(DeviceCommand::Camera(on)) => {
