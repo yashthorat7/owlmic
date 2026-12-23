@@ -1,4 +1,4 @@
-export const VERSION = '1.2.0'
+export const VERSION = '1.2.1'
 export const REPO_URL = 'https://github.com/diveshpatil9104/owlmic'
 export const RELEASES_URL = `${REPO_URL}/releases`
 export const LINUX_INSTALL_SH =
@@ -13,6 +13,11 @@ export interface LinuxFormatLink {
 }
 
 export const LINUX_FORMATS: ReadonlyArray<LinuxFormatLink> = [
+  {
+    label: 'Lite',
+    hint: 'Terminal only',
+    href: `${RELEASES_URL}/download/v${VERSION}/Owlmic-v${VERSION}-linux-x86_64-cli.tar.gz`,
+  },
   {
     label: 'AppImage',
     hint: 'Any distro',
@@ -82,9 +87,21 @@ export interface VersionRelease {
 
 export const VERSION_HISTORY: ReadonlyArray<VersionRelease> = [
   {
+    version: '1.2.1',
+    date: '2026-12-23',
+    latest: true,
+    title: 'Android 8 and 9 fix, Windows panel fixes & Owlmic Lite',
+    notes: [
+      'Fixed the crash on launch on Android 8 and 9.',
+      'The Windows panel stays open after launch until you click outside it, press Esc or click the tray icon.',
+      'Added a Quiet PC speakers switch to the Windows tray menu, and unmuting Windows by hand is now respected.',
+      'Added Owlmic Lite for Linux, a small terminal app that runs in the background, and kept the mic off the PC speakers.',
+    ],
+    href: `${RELEASES_URL}/tag/v1.2.1`,
+  },
+  {
     version: '1.2.0',
     date: '2026-12-10',
-    latest: true,
     title: 'Universal Linux runtime, static packages & Wi-Fi speaker stability',
     notes: [
       'Implemented PipeWire/PulseAudio virtual mic and speaker loopback, YUYV v4l2loopback camera, interactive CLI/daemon mode, and native Linux pairing dialogs.',
