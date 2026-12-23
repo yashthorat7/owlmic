@@ -1,15 +1,34 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 export function LaunchVideo() {
   const videoRef = useRef<HTMLVideoElement>(null)
-  const [playing, setPlaying] = useState(true)
+  const [playing, setPlaying] = useState(false)
   const [progress, setProgress] = useState(0)
+
+  const stoppedByHand = useRef(false)
+
+  // Plays only while it can be seen, and never against the visitor's wishes.
+  useEffect(() => {
+    const video = videoRef.current
+    if (!video) return
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const watcher = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) video.pause()
+        else if (!stoppedByHand.current) void video.play().catch(() => {})
+      },
+      { threshold: 0.45 },
+    )
+    watcher.observe(video)
+    return () => watcher.disconnect()
+  }, [])
 
   const togglePlay = () => {
     const video = videoRef.current
     if (!video) return
+    stoppedByHand.current = !video.paused
     if (video.paused) {
-      void video.play()
+      void video.play().catch(() => {})
     } else {
       video.pause()
     }
@@ -38,7 +57,6 @@ export function LaunchVideo() {
         ref={videoRef}
         className="video-media"
         src="/owlmic-video.mp4"
-        autoPlay
         muted
         loop
         playsInline

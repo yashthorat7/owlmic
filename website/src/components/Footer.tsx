@@ -1,9 +1,9 @@
 import copy from '@shared/design/copy.json'
 import { RELEASES_URL, REPO_URL, VERSION } from '../data/releases'
 
-export function Footer() {
+export function Footer({ day = false }: { day?: boolean }) {
   return (
-    <footer className="footer">
+    <footer className={`footer ${day ? 'footer--day' : ''}`}>
       <div className="container footer-inner">
         <span className="footer-copy">
           {copy.names.product} v{VERSION} · {copy.names.tagline}

@@ -1,50 +1,47 @@
-import { CapabilityMarquee } from '../components/CapabilityMarquee'
+import { useRef } from 'react'
 import { LaunchVideo } from '../components/LaunchVideo'
-import { PlatformIcon } from '../components/PlatformIcon'
-import { PLATFORM_ASSETS, type PlatformAsset } from '../data/releases'
+import type { PlatformAsset } from '../data/releases'
+import { CableScene } from '../landing/CableScene'
+import { DawnScene } from '../landing/DawnScene'
+import { Farewell, PeopleSection, StartSection } from '../landing/DaySections'
+import { EyeScene } from '../landing/EyeScene'
+import { MicScene } from '../landing/MicScene'
+import { SpeakerScene } from '../landing/SpeakerScene'
+import type { RouteId } from '../routes'
+import '../styles/landing.css'
 
 interface HomePageProps {
   onOpenDownload: (platform?: PlatformAsset['id']) => void
+  onNavigate: (route: RouteId) => void
 }
 
-export function HomePage({ onOpenDownload }: HomePageProps) {
+export function HomePage({ onOpenDownload, onNavigate }: HomePageProps) {
+  const video = useRef<HTMLElement>(null)
+
   return (
-    <div className="home-stack">
-      <div className="container">
-        <section className="hero" aria-labelledby="hero-title">
-          <h1 id="hero-title" className="hero-title">
-            Your phone is your PC’s
-            <br />
-            mic, camera and speaker.
-          </h1>
-
-          <div
-            className="hero-downloads"
-            aria-label="Download for your platform"
-          >
-            {PLATFORM_ASSETS.map((asset) => (
-              <button
-                key={asset.id}
-                type="button"
-                className="hero-dl-card"
-                onClick={() => onOpenDownload(asset.id)}
-              >
-                <span className="icon-box">
-                  <PlatformIcon platform={asset.id} size={18} />
-                </span>
-                <span className="hero-dl-text">
-                  <span className="row-title">{asset.shortLabel}</span>
-                  <span className="row-sub">{asset.meta}</span>
-                </span>
-              </button>
-            ))}
-          </div>
-
-          <LaunchVideo />
-        </section>
+    <div className="lp">
+      <EyeScene
+        onOpenDownload={onOpenDownload}
+        onWatch={() =>
+          video.current?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+        }
+      />
+      <MicScene />
+      <SpeakerScene />
+      <CableScene />
+      <section
+        ref={video}
+        className="lp-video"
+        aria-label="Owlmic in 32 seconds"
+      >
+        <LaunchVideo />
+      </section>
+      <DawnScene />
+      <div className="lp-day">
+        <StartSection onOpenDownload={onOpenDownload} />
+        <PeopleSection onNavigate={onNavigate} />
+        <Farewell />
       </div>
-
-      <CapabilityMarquee />
     </div>
   )
 }

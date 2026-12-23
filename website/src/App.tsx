@@ -35,7 +35,10 @@ export default function App() {
   }
 
   useEffect(() => {
-    const onHashChange = () => setRoute(readHashRoute())
+    const onHashChange = () => {
+      setRoute(readHashRoute())
+      window.scrollTo({ top: 0 })
+    }
     window.addEventListener('hashchange', onHashChange)
     return () => window.removeEventListener('hashchange', onHashChange)
   }, [])
@@ -58,14 +61,17 @@ export default function App() {
     <div className="site-shell">
       <Navbar
         activeRoute={route}
+        floating={route === 'home'}
         onNavigate={navigate}
         onOpenDownload={() => openDownload()}
       />
 
       <main
-        className={`page-main ${route === 'playground' ? 'page-main--flush' : ''}`}
+        className={`page-main ${route === 'playground' ? 'page-main--flush' : ''} ${route === 'home' ? 'page-main--bleed' : ''}`}
       >
-        {route === 'home' && <HomePage onOpenDownload={openDownload} />}
+        {route === 'home' && (
+          <HomePage onOpenDownload={openDownload} onNavigate={navigate} />
+        )}
         {route === 'playground' && <PlaygroundPage />}
         {route === 'docs' && (
           <div className="container">
@@ -84,7 +90,7 @@ export default function App() {
         )}
       </main>
 
-      <Footer />
+      <Footer day={route === 'home'} />
 
       {downloadOpen && (
         <DownloadModal
