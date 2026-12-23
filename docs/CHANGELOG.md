@@ -10,6 +10,32 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.2.1] - 2026-12-23
+
+### Added
+- **Owlmic Lite for Linux (`owlmic-app`, `scripts/packaging/linux/install.sh`)**:
+  - Added a small terminal menu (**Mic**, **Pair**) that keeps Owlmic running in the background: `Esc` minimizes, `q` quits.
+  - Added `--lite` and `--desktop` install modes, start at login through `owlmic.service` (`--no-autostart` skips it), and opt-in `--with-cam` and `--with-usb` extras.
+  - Added the `Owlmic-v1.2.1-linux-x86_64-cli.tar.gz` download.
+- **Quiet PC Speakers Switch on Windows (`owlmic-ui`)**:
+  - Added a **Quiet PC speakers** checkbox to the tray icon's right-click menu (#152).
+
+### Changed
+- **Linux One-Line Install (`install.sh`)**:
+  - Without options it now installs Owlmic Lite and leaves out the camera and USB debugging tools.
+
+### Fixed
+- **Launch Crash on Android 8 and 9 (`OwlmicService`)**:
+  - Moved the thermal listener, which only exists on Android 10 and newer, into a class older versions never load (#153).
+- **Windows Panel Closing Right After Launch (`owlmic-ui`)**:
+  - The panel now closes on a click outside, a switch away, `Esc` or the tray icon, and stays open when another window takes focus on its own. Opening Owlmic again brings the running panel to the front (#151).
+- **Windows Mute After Speaker Stops (`owlmic-devices`)**:
+  - Unmuting Windows by hand while Speaker runs is now left alone instead of being changed again when Speaker stops (#152).
+- **Linux Mic Playing Through the PC Speakers (`owlmic-linux`)**:
+  - Kept the virtual mic's audio off the real speakers when the mic restarts, and kept Speaker from capturing it (#156).
+
+---
+
 ## [1.2.0] - 2026-12-10
 
 ### Added

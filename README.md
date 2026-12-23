@@ -22,7 +22,7 @@
   </p>
 
   <p>
-    <a href="#quick-start"><strong>Download v1.2.0</strong></a>
+    <a href="#quick-start"><strong>Download v1.2.1</strong></a>
     &nbsp;&middot;&nbsp;
     <a href="https://owlmic.com">Website</a>
     &nbsp;&middot;&nbsp;
@@ -236,9 +236,9 @@
 
 | Platform | Download | How to Set Up |
 | :--- | :--- | :--- |
-| **Windows 10 &amp; 11** | [`Owlmic-Setup-1.2.0.exe`](https://github.com/diveshpatil9104/owlmic/releases/download/v1.2.0/Owlmic-Setup-1.2.0.exe) | Run the tiny installer (under 4 MB) to set up virtual mic, cam, and tray app |
-| **Linux (All Distros, x86_64)** | [`Lite (.tar.gz)`](https://github.com/diveshpatil9104/owlmic/releases/download/v1.2.0/Owlmic-v1.2.0-linux-x86_64-cli.tar.gz) &middot; [`AppImage`](https://github.com/diveshpatil9104/owlmic/releases/download/v1.2.0/Owlmic-v1.2.0-linux-x86_64.AppImage) &middot; [`.deb`](https://github.com/diveshpatil9104/owlmic/releases/download/v1.2.0/Owlmic-v1.2.0-linux-amd64.deb) &middot; [`.rpm`](https://github.com/diveshpatil9104/owlmic/releases/download/v1.2.0/Owlmic-v1.2.0-linux-x86_64.rpm) &middot; [`.tar.gz`](https://github.com/diveshpatil9104/owlmic/releases/download/v1.2.0/Owlmic-v1.2.0-linux-x86_64.tar.gz) | Choose **Owlmic Lite** or **Desktop App** below ([Guide](docs/user/install-linux.md)) |
-| **Android (8.0+)** | [`Owlmic-v1.2.0.apk`](https://github.com/diveshpatil9104/owlmic/releases/download/v1.2.0/Owlmic-v1.2.0.apk) | Install the APK on your phone, connect via USB or WiFi, and approve on PC |
+| **Windows 10 &amp; 11** | [`Owlmic-Setup-1.2.1.exe`](https://github.com/diveshpatil9104/owlmic/releases/download/v1.2.1/Owlmic-Setup-1.2.1.exe) | Run the tiny installer (under 4 MB) to set up virtual mic, cam, and tray app |
+| **Linux (All Distros, x86_64)** | [`Lite (.tar.gz)`](https://github.com/diveshpatil9104/owlmic/releases/download/v1.2.1/Owlmic-v1.2.1-linux-x86_64-cli.tar.gz) &middot; [`AppImage`](https://github.com/diveshpatil9104/owlmic/releases/download/v1.2.1/Owlmic-v1.2.1-linux-x86_64.AppImage) &middot; [`.deb`](https://github.com/diveshpatil9104/owlmic/releases/download/v1.2.1/Owlmic-v1.2.1-linux-amd64.deb) &middot; [`.rpm`](https://github.com/diveshpatil9104/owlmic/releases/download/v1.2.1/Owlmic-v1.2.1-linux-x86_64.rpm) &middot; [`.tar.gz`](https://github.com/diveshpatil9104/owlmic/releases/download/v1.2.1/Owlmic-v1.2.1-linux-x86_64.tar.gz) | Choose **Owlmic Lite** or **Desktop App** below ([Guide](docs/user/install-linux.md)) |
+| **Android (8.0+)** | [`Owlmic-v1.2.1.apk`](https://github.com/diveshpatil9104/owlmic/releases/download/v1.2.1/Owlmic-v1.2.1.apk) | Install the APK on your phone, connect via USB or WiFi, and approve on PC |
 
 ### Linux: Choose Owlmic Lite or Desktop App
 
@@ -269,9 +269,9 @@ cd owlmic
 python scripts/menu.py
 
 # Direct CLI targets
-python scripts/menu.py build windows   # creates releases/Owlmic-Setup-1.2.0.exe
-python scripts/menu.py build linux     # creates releases/Owlmic-v1.2.0-linux-x86_64.tar.gz (+ .deb/.rpm/.AppImage on Linux)
-python scripts/menu.py build android   # creates releases/Owlmic-v1.2.0.apk
+python scripts/menu.py build windows   # creates releases/Owlmic-Setup-1.2.1.exe
+python scripts/menu.py build linux     # creates releases/Owlmic-v1.2.1-linux-x86_64.tar.gz (+ .deb/.rpm/.AppImage on Linux)
+python scripts/menu.py build android   # creates releases/Owlmic-v1.2.1.apk
 python scripts/menu.py check           # runs invariants, rustfmt, clippy, tests, and Android lint
 ```
 

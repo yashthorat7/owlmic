@@ -407,7 +407,7 @@ checksum = "c08d65885ee38876c4f86fa503fb49d7b507c2b62552df7c70b2fce627e06381"
 
 [[package]]
 name = "owlmic-app"
-version = "1.2.0"
+version = "1.2.1"
 dependencies = [
  "libc",
  "owlmic-devices",
@@ -427,7 +427,7 @@ dependencies = [
 
 [[package]]
 name = "owlmic-devices"
-version = "1.2.0"
+version = "1.2.1"
 dependencies = [
  "base64",
  "owlmic-hub",
@@ -441,11 +441,11 @@ dependencies = [
 
 [[package]]
 name = "owlmic-hub"
-version = "1.2.0"
+version = "1.2.1"
 
 [[package]]
 name = "owlmic-link"
-version = "1.2.0"
+version = "1.2.1"
 dependencies = [
  "base64",
  "owlmic-hub",
@@ -458,7 +458,7 @@ dependencies = [
 
 [[package]]
 name = "owlmic-linux"
-version = "1.2.0"
+version = "1.2.1"
 dependencies = [
  "libc",
  "owlmic-hub",
@@ -468,7 +468,7 @@ dependencies = [
 
 [[package]]
 name = "owlmic-media"
-version = "1.2.0"
+version = "1.2.1"
 dependencies = [
  "cc",
  "nnnoiseless",
@@ -479,14 +479,14 @@ dependencies = [
 
 [[package]]
 name = "owlmic-platform"
-version = "1.2.0"
+version = "1.2.1"
 dependencies = [
  "owlmic-hub",
 ]
 
 [[package]]
 name = "owlmic-proto"
-version = "1.2.0"
+version = "1.2.1"
 dependencies = [
  "aes-gcm",
  "base64",
@@ -501,7 +501,7 @@ dependencies = [
 
 [[package]]
 name = "owlmic-session"
-version = "1.2.0"
+version = "1.2.1"
 dependencies = [
  "base64",
  "owlmic-hub",
@@ -511,7 +511,7 @@ dependencies = [
 
 [[package]]
 name = "owlmic-settings"
-version = "1.2.0"
+version = "1.2.1"
 dependencies = [
  "owlmic-hub",
  "owlmic-proto",
@@ -521,7 +521,7 @@ dependencies = [
 
 [[package]]
 name = "owlmic-ui"
-version = "1.2.0"
+version = "1.2.1"
 dependencies = [
  "owlmic-hub",
  "serde_json",
@@ -532,7 +532,7 @@ dependencies = [
 
 [[package]]
 name = "owlmic-vcam"
-version = "1.2.0"
+version = "1.2.1"
 dependencies = [
  "owlmic-media",
  "owlmic-ui",
@@ -542,7 +542,7 @@ dependencies = [
 
 [[package]]
 name = "owlmic-windows"
-version = "1.2.0"
+version = "1.2.1"
 dependencies = [
  "owlmic-devices",
  "owlmic-hub",

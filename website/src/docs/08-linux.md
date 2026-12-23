@@ -4,17 +4,31 @@ Owlmic ships a static `x86_64` musl binary with zero glibc version lock-in—it 
 
 ## Option 1: One-Line Terminal Install (All Distros)
 
+**Owlmic Lite** is a small terminal app that runs in the background and starts at login:
+
 ```bash
-curl -fsSL https://raw.githubusercontent.com/diveshpatil9104/owlmic/main/scripts/packaging/linux/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/diveshpatil9104/owlmic/main/scripts/packaging/linux/install.sh | sh -s -- --lite
+```
+
+The **desktop app** adds a launcher entry, an icon and pairing pop-ups:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/diveshpatil9104/owlmic/main/scripts/packaging/linux/install.sh | sh -s -- --desktop
 ```
 
 Or with `wget` (for Puppy Linux / minimal distros without `curl`):
 
 ```bash
-wget -qO- https://raw.githubusercontent.com/diveshpatil9104/owlmic/main/scripts/packaging/linux/install.sh | sh
+wget -qO- https://raw.githubusercontent.com/diveshpatil9104/owlmic/main/scripts/packaging/linux/install.sh | sh -s -- --lite
 ```
 
-This single command installs both the runtime prerequisites (`pulseaudio-utils`/PipeWire tools, `ffmpeg`, `v4l2loopback`, `adb` when available) and the Owlmic binary. Pass `--no-deps` (`| sh -s -- --no-deps`) to install only the binary.
+Without an option you get Owlmic Lite. Add any of these after `--lite` or `--desktop`:
+
+- `--with-cam`: installs `ffmpeg` and `v4l2loopback` for the virtual camera
+- `--with-usb`: installs `adb` for USB debugging
+- `--no-autostart`: doesn't start Owlmic at login
+- `--no-deps`: installs no system packages
+- `--uninstall`: removes Owlmic
 
 ## Option 2: Native Packages & Portable Formats
 
@@ -44,13 +58,13 @@ sudo dnf install ./Owlmic-v*-linux-x86_64.rpm
 ```bash
 tar -xzf Owlmic-v*-linux-x86_64.tar.gz
 cd Owlmic-v*-linux-x86_64
-./install.sh
+./install.sh --desktop
 ```
 
 ## Running & Controlling Owlmic
 
 ```bash
-owlmic                  # Interactive terminal mode (prints pairing code & toggles)
+owlmic                  # Menu for Mic and Pair (Esc keeps it running, q quits)
 owlmic --daemon         # Headless background / systemd mode
 owlmic status           # Check connection, local IPs, and pending pairing code
 owlmic approve          # Approve a pending phone pairing request
