@@ -1,15 +1,19 @@
 //! Quiet PC speakers (SYSTEM_DESIGN section 17.3): while Speaker runs, the default output is
 //! muted so the sound comes only from the phone. The device is recorded before muting, so a
 //! crash is undone at the next start. On devices whose mute also silences the loopback, Owlmic
-//! unmutes and remembers not to mute that device again.
+//! unmutes and remembers not to mute that device again. Unmuting it by hand while Speaker runs
+//! hands the mute back: Owlmic leaves it alone until Speaker next starts.
 
 use owlmic_settings::store::Store;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
-use windows::Win32::Media::Audio::Endpoints::{IAudioEndpointVolume, IAudioMeterInformation};
-use windows::Win32::Media::Audio::{IMMDevice, eConsole, eRender};
+use windows::Win32::Media::Audio::Endpoints::{
+    IAudioEndpointVolume, IAudioEndpointVolumeCallback, IAudioEndpointVolumeCallback_Impl,
+    IAudioMeterInformation,
+};
+use windows::Win32::Media::Audio::{AUDIO_VOLUME_NOTIFICATION_DATA, IMMDevice, eConsole, eRender};
 use windows::Win32::System::Com::{CLSCTX_ALL, CoTaskMemFree};
-use windows::core::{GUID, HSTRING};
+use windows::core::{GUID, HSTRING, Result, implement};
 
 /// Sound playing that the loopback doesn't hear for this long means muting broke the loopback.
 const SILENT_FOR: Duration = Duration::from_secs(1);
@@ -17,10 +21,13 @@ const SILENT_FOR: Duration = Duration::from_secs(1);
 const CHECK_WINDOW: Duration = Duration::from_secs(10);
 const PLAYING: f32 = 0.01;
 const HEARD: f32 = 0.0005;
+/// Marks Owlmic's own mute changes, so the watch below can tell them from the user's.
+const OWLMIC: GUID = GUID::from_u128(0x6f776c6d_6963_5175_6965_7470632d6d75);
 
 struct Muted {
     id: String,
     volume: IAudioEndpointVolume,
+    watch: IAudioEndpointVolumeCallback,
     meter: Option<IAudioMeterInformation>,
     since: Instant,
     unheard_since: Option<Instant>,
@@ -29,6 +36,26 @@ struct Muted {
 pub struct Quiet {
     store: Arc<Store>,
     muted: Option<Muted>,
+    /// Called, on an audio thread, when someone other than Owlmic unmutes the muted device.
+    on_unmuted: Arc<dyn Fn() + Send + Sync>,
+}
+
+#[implement(IAudioEndpointVolumeCallback)]
+struct MuteWatch {
+    on_unmuted: Arc<dyn Fn() + Send + Sync>,
+}
+
+impl IAudioEndpointVolumeCallback_Impl for MuteWatch_Impl {
+    fn OnNotify(&self, data: *mut AUDIO_VOLUME_NOTIFICATION_DATA) -> Result<()> {
+        // SAFETY: Windows passes valid notification data for the length of the call.
+        if let Some(d) = unsafe { data.as_ref() }
+            && d.guidEventContext != OWLMIC
+            && !d.bMuted.as_bool()
+        {
+            (self.on_unmuted)();
+        }
+        Ok(())
+    }
 }
 
 fn device_id(device: &IMMDevice) -> Option<String> {
@@ -41,12 +68,13 @@ fn device_id(device: &IMMDevice) -> Option<String> {
 }
 
 fn set_mute(volume: &IAudioEndpointVolume, mute: bool) -> bool {
-    unsafe { volume.SetMute(mute, &GUID::zeroed()).is_ok() }
+    unsafe { volume.SetMute(mute, &OWLMIC).is_ok() }
 }
 
 impl Quiet {
-    /// Undoes a mute a crashed Owlmic left behind.
-    pub fn new(store: Arc<Store>) -> Self {
+    /// Undoes a mute a crashed Owlmic left behind. `on_unmuted` should end in
+    /// [`Quiet::unmuted_by_user`] on the owner's thread.
+    pub fn new(store: Arc<Store>, on_unmuted: impl Fn() + Send + Sync + 'static) -> Self {
         if let Some(id) = store.read(|d| d.speaker.muted_by_owlmic.clone()) {
             let restored = unsafe {
                 crate::audio::enumerator()
@@ -58,7 +86,11 @@ impl Quiet {
             let _ = restored;
             store.update(|d| d.speaker.muted_by_owlmic = None);
         }
-        Self { store, muted: None }
+        Self {
+            store,
+            muted: None,
+            on_unmuted: Arc::new(on_unmuted),
+        }
     }
 
     /// Mutes the default output unless it is already muted or known to break the loopback.
@@ -97,9 +129,17 @@ impl Quiet {
                 .Activate::<IAudioMeterInformation>(CLSCTX_ALL, None)
                 .ok()
         };
+        let watch: IAudioEndpointVolumeCallback = MuteWatch {
+            on_unmuted: self.on_unmuted.clone(),
+        }
+        .into();
+        unsafe {
+            let _ = volume.RegisterControlChangeNotify(&watch);
+        }
         self.muted = Some(Muted {
             id,
             volume,
+            watch,
             meter,
             since: Instant::now(),
             unheard_since: None,
@@ -124,8 +164,29 @@ impl Quiet {
     pub fn release(&mut self) {
         if let Some(m) = self.muted.take() {
             set_mute(&m.volume, false);
-            self.store.update(|d| d.speaker.muted_by_owlmic = None);
+            self.forget(m);
         }
+    }
+
+    /// The user unmuted the device while Speaker runs: it is theirs again, so Owlmic won't mute
+    /// or unmute it until Speaker next starts. A late notice, after Owlmic itself unmuted or
+    /// moved on to another device, finds the device still muted and changes nothing.
+    pub fn unmuted_by_user(&mut self) {
+        let unmuted = self
+            .muted
+            .as_ref()
+            .is_some_and(|m| unsafe { m.volume.GetMute() }.is_ok_and(|b| !b.as_bool()));
+        if unmuted && let Some(m) = self.muted.take() {
+            self.forget(m);
+        }
+    }
+
+    /// Stops watching the device and clears the crash record, leaving its mute as it is.
+    fn forget(&self, m: Muted) {
+        unsafe {
+            let _ = m.volume.UnregisterControlChangeNotify(&m.watch);
+        }
+        self.store.update(|d| d.speaker.muted_by_owlmic = None);
     }
 
     /// The self-check, called a few times a second while muted with the loopback's last peak.

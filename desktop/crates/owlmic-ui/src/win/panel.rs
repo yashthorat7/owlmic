@@ -1272,15 +1272,34 @@ impl Panel {
                 crate::names::PRODUCT
             ));
             let quit_label = HSTRING::from(crate::messages::PC_QUIT);
+            let quiet_label = HSTRING::from(crate::messages::SETTING_SPEAKER_QUIET_PC);
+            // On unless set off: the default is on. It is saved per phone, so it changes only
+            // with one connected.
+            let quiet_on = self.state.value("speaker.quietPc") != "off";
+            let quiet_flags = MF_STRING
+                | if quiet_on { MF_CHECKED } else { MF_UNCHECKED }
+                | if self.state.connected() {
+                    MF_ENABLED
+                } else {
+                    MF_GRAYED
+                };
 
             const ID_OPEN: usize = 1;
             const ID_QUIT: usize = 2;
+            const ID_QUIET: usize = 3;
 
             let _ = AppendMenuW(
                 menu,
                 MF_STRING,
                 ID_OPEN,
                 PCWSTR::from_raw(open_label.as_ptr()),
+            );
+            let _ = AppendMenuW(menu, MF_SEPARATOR, 0, PCWSTR::null());
+            let _ = AppendMenuW(
+                menu,
+                quiet_flags,
+                ID_QUIET,
+                PCWSTR::from_raw(quiet_label.as_ptr()),
             );
             let _ = AppendMenuW(menu, MF_SEPARATOR, 0, PCWSTR::null());
             let _ = AppendMenuW(
@@ -1309,6 +1328,9 @@ impl Panel {
                 if !self.visible {
                     self.show(true);
                 }
+            } else if cmd.0 == ID_QUIET as i32 {
+                let next = if quiet_on { "off" } else { "on" };
+                (self.ui.on_action)(Action::Set("speaker.quietPc", next.to_owned()));
             } else if cmd.0 == ID_QUIT as i32 {
                 (self.ui.on_action)(Action::Quit);
             }

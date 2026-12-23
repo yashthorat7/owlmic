@@ -49,7 +49,7 @@ Click the **Owl icon** in your Windows taskbar system tray:
 - **Camera Live Preview**: Displays a smooth 60 FPS low-latency preview of your video feed with aspect ratio, preview visibility, mirror, and lens flip controls.
 - **Connection Drawer**: Tap the connection button in the bottom dock to review your PC's IP, active phone link, toggle supported transports (USB debugging, tethering, Wi-Fi, Bluetooth) online or offline, and refresh nearby devices. Tap any bottom feature button to close the drawer.
 - **Speaker Tile**: Toggle PC audio redirection. When enabled, Owlmic captures Windows system audio and streams it to your phone.
-  - *Quiet PC Speakers*: Enabled by default (`speaker.quietPc`), Owlmic automatically mutes your PC's desktop speakers while streaming audio to your phone.
+  - *Quiet PC Speakers*: Enabled by default (`speaker.quietPc`), Owlmic automatically mutes your PC's desktop speakers while streaming audio to your phone, and unmutes them when Speaker stops. To turn it off, right-click the Owlmic icon in the tray and uncheck **Quiet PC speakers** (with a phone connected). Unmuting Windows yourself while Speaker runs also works: Owlmic leaves the mute alone until Speaker next starts.
 
 ---
 
