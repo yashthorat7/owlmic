@@ -47,7 +47,7 @@ Settings and pairing tokens are stored securely in:
 
 ## 4. Verifying Installation
 
-1. Look for the **Owl icon** in your Windows notification area (system tray, next to the clock).
+1. Look for the **Owl icon** in your Windows notification area (system tray, next to the clock). Windows 11 may hide it under the **^** arrow; drag it onto the taskbar to keep it in view, or open Owlmic again from the Start menu to bring up its panel.
 2. Click the Owl icon:
    - The Owlmic tray panel will slide open above the taskbar.
    - You should see the 5-button bottom dock (**Connection**, **Camera**, **Mic**, **Speaker**, **Help**) and the main playground area.

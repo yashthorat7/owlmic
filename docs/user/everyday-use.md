@@ -43,7 +43,7 @@ Once paired, Owlmic operates transparently. This guide covers daily controls, sw
 
 ## 3. PC Tray Flyout & Controls
 
-Click the **Owl icon** in your Windows taskbar system tray:
+Click the **Owl icon** in your Windows taskbar system tray, or open Owlmic again from the Start menu or its file. Windows 11 may tuck a new tray icon under the **^** arrow; drag it onto the taskbar to keep it in view. The panel stays open until you click outside it, press **Esc**, or click the icon again:
 - **Bidirectional Controls (Hive Mind)**: Toggling the **Camera**, **Mic**, or **Speaker** button on your PC companion immediately toggles the hardware capture, streaming, and UI tiles on your Android phone, and vice versa. Neither device gets out of sync.
 - **Microphone Waveform Dock**: Displays a live, dynamic audio waveform that responds in real time to your voice level. Clicking the waveform opens the quick audio controls (voice isolation, auto level, noise reduction slider, and volume).
 - **Camera Live Preview**: Displays a smooth 60 FPS low-latency preview of your video feed with aspect ratio, preview visibility, mirror, and lens flip controls.
