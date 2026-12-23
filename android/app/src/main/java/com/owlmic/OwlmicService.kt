@@ -15,6 +15,7 @@ import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
 import android.os.PowerManager
+import androidx.annotation.RequiresApi
 import com.owlmic.core.hub.AppState
 import com.owlmic.core.hub.Connection
 import com.owlmic.core.hub.Feature
@@ -38,7 +39,7 @@ class OwlmicService : Service() {
     private var foreground: Set<Feature>? = null
     private var state = AppState()
 
-    private val thermalListener = PowerManager.OnThermalStatusChangedListener { hub.post(AppMsg.Thermal(it)) }
+    private var thermal: ThermalWatch? = null
 
     private var lastUsbKey: String? = null
 
@@ -67,7 +68,7 @@ class OwlmicService : Service() {
             ?.apply { setReferenceCounted(false) }
         hub = AppHub(application) { s -> main.post { changed(s) } }
         Owlmic.hub = hub
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) getSystemService(PowerManager::class.java).addThermalStatusListener(mainExecutor, thermalListener)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) thermal = ThermalWatch(this) { hub.post(AppMsg.Thermal(it)) }
         getSystemService(AudioManager::class.java).registerAudioDeviceCallback(devices, main)
         val usbFilter = IntentFilter().apply {
             addAction("android.hardware.usb.action.USB_STATE")
@@ -194,7 +195,7 @@ class OwlmicService : Service() {
     override fun onDestroy() {
         runCatching { unregisterReceiver(usbReceiver) }
         getSystemService(AudioManager::class.java).unregisterAudioDeviceCallback(devices)
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) getSystemService(PowerManager::class.java).removeThermalStatusListener(thermalListener)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) thermal?.stop()
         hub.close()
         Owlmic.hub = null
         Owlmic.mutableState.value = AppState()
@@ -233,4 +234,21 @@ class OwlmicService : Service() {
 
         internal fun intent(context: Context, action: String) = Intent(context, OwlmicService::class.java).setAction(action)
     }
+}
+
+/**
+ * Android 10's thermal status. Its listener type doesn't exist on Android 8 and 9, so it lives in a class only Android 10
+ * and newer ever load: created anywhere in the service, it stopped the service class loading there, and the app crashed
+ * at launch (#153).
+ */
+@RequiresApi(Build.VERSION_CODES.Q)
+private class ThermalWatch(context: Context, onStatus: (Int) -> Unit) {
+    private val power = context.getSystemService(PowerManager::class.java)
+    private val listener = PowerManager.OnThermalStatusChangedListener(onStatus)
+
+    init {
+        power.addThermalStatusListener(context.mainExecutor, listener)
+    }
+
+    fun stop() = power.removeThermalStatusListener(listener)
 }
