@@ -36,6 +36,8 @@ pub enum DeviceMsg {
     DevicesChanged,
     /// The default output moved: Quiet PC speakers follows it.
     DefaultOutputChanged,
+    /// Someone other than Owlmic unmuted the output Quiet PC speakers muted.
+    OutputUnmuted,
     Repair,
     RepairDone,
     /// Owlmic is quitting: stop everything and unmute, then answer.
@@ -116,7 +118,10 @@ impl DeviceHub {
             return;
         }
         self.com = Some(Com::init());
-        self.quiet = Some(Quiet::new(self.shared.store.clone()));
+        let me = self.me.clone();
+        self.quiet = Some(Quiet::new(self.shared.store.clone(), move || {
+            me.send(DeviceMsg::OutputUnmuted)
+        }));
         let (me, me2) = (self.me.clone(), self.me.clone());
         self.watch = crate::health::watch(
             move || me.send(DeviceMsg::DevicesChanged),
@@ -246,6 +251,11 @@ impl Hub for DeviceHub {
                 {
                     q.follow_default();
                     self.quiet_check_at = Some(Instant::now() + QUIET_CHECK_EVERY);
+                }
+            }
+            DeviceMsg::OutputUnmuted => {
+                if let Some(q) = self.quiet.as_mut() {
+                    q.unmuted_by_user();
                 }
             }
             DeviceMsg::Repair => self.repair(),

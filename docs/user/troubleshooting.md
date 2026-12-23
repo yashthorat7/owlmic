@@ -54,6 +54,11 @@ If the Owlmic tray tooltip reports **"Owlmic · Needs a repair"**, or if Owlmic 
 - Keep **Voice isolation** on in the mic settings (tap the live microphone waveform to open): it cancels the phone's own sound out of the mic, and turns the mic down when only that sound reaches it.
 - Headphones on the phone remove the echo completely.
 
+### Windows Goes Mute When Speaker Turns On
+- This is **Quiet PC speakers**: while Speaker plays on your phone, Owlmic mutes the PC so the sound doesn't come out of both, and unmutes it when Speaker stops.
+- To keep the PC playing, right-click the Owlmic icon in the tray (with a phone connected) and uncheck **Quiet PC speakers**.
+- Unmuting Windows yourself while Speaker runs also works: Owlmic leaves the mute alone until Speaker next starts.
+
 ### Your Voice Is Too Quiet or Too Loud
 - Keep **Auto level** on (tap the live microphone waveform to open): it brings your voice to the same loudness whether you sit close to the phone or a few metres away.
 - If it is still not right for your meeting app, use the **Volume** slider in the mic settings (it applies on top of Auto level).
