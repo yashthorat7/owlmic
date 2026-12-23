@@ -24,7 +24,8 @@ use windows::Win32::Graphics::Gdi::{
 use windows::Win32::System::LibraryLoader::GetModuleHandleW;
 use windows::Win32::UI::HiDpi::{GetDpiForMonitor, GetDpiForWindow, MDT_EFFECTIVE_DPI};
 use windows::Win32::UI::Input::KeyboardAndMouse::{
-    ReleaseCapture, SetCapture, TME_LEAVE, TRACKMOUSEEVENT, TrackMouseEvent, VK_ESCAPE,
+    GetAsyncKeyState, ReleaseCapture, SetCapture, TME_LEAVE, TRACKMOUSEEVENT, TrackMouseEvent,
+    VK_ESCAPE,
 };
 use windows::Win32::UI::Shell::{NIN_SELECT, ShellExecuteW};
 use windows::Win32::UI::WindowsAndMessaging::*;
@@ -33,6 +34,8 @@ use windows::core::{HSTRING, PCWSTR, Result, w};
 const CLASS: PCWSTR = w!("OwlmicPanel");
 const WM_APP_STATE: u32 = WM_APP + 1;
 const WM_APP_OPEN: u32 = WM_APP + 3;
+/// From the mouse hook: a button went down outside the panel.
+const WM_APP_CLICK_OUTSIDE: u32 = WM_APP + 4;
 const WM_MOUSELEAVE: u32 = 0x02A3;
 const TIMER_PREVIEW: usize = 1;
 const TIMER_STATE: usize = 2;
@@ -121,10 +124,18 @@ impl Waker {
     }
 }
 
-/// For a second launch: opens the running Owlmic's panel. False if none runs.
+/// For a second launch: opens the running Owlmic's panel. False if none runs. Windows lets only
+/// the process just launched take the foreground, so it passes that on first.
 pub fn open_running() -> bool {
-    unsafe { FindWindowW(CLASS, None) }
-        .is_ok_and(|h| unsafe { PostMessageW(Some(h), WM_APP_OPEN, WPARAM(0), LPARAM(0)) }.is_ok())
+    let Ok(h) = (unsafe { FindWindowW(CLASS, None) }) else {
+        return false;
+    };
+    let mut pid = 0;
+    unsafe {
+        GetWindowThreadProcessId(h, Some(&mut pid));
+        let _ = AllowSetForegroundWindow(pid);
+        PostMessageW(Some(h), WM_APP_OPEN, WPARAM(0), LPARAM(0)).is_ok()
+    }
 }
 
 /// For `owlmic.exe --quit`: asks the running Owlmic to quit as Quit does, then waits up to
@@ -199,6 +210,8 @@ struct Panel {
     base_pos: (i32, i32),
     is_mouse_over: bool,
     unhover_since: Option<Instant>,
+    /// Watches for clicks outside while the panel is open and has had focus.
+    outside: Option<HHOOK>,
     anim: UiAnim,
 }
 
@@ -250,6 +263,7 @@ pub fn run(waker: &Waker, ui: Ui, open: bool) -> Result<()> {
             base_pos: (0, 0),
             is_mouse_over: false,
             unhover_since: None,
+            outside: None,
             anim,
         });
         let raw = Box::into_raw(panel);
@@ -970,7 +984,11 @@ impl Panel {
             WM_ACTIVATE if (wparam.0 & 0xFFFF) as u32 == WA_INACTIVE && self.visible => {
                 self.hover = None;
                 self.dragging = None;
-                if std::env::var("OWLMIC_NO_AUTO_HIDE").is_err()
+                // Closes when the user clicks or switches away, which holds a key or button down
+                // as focus moves. A window taking focus on its own, like the app Owlmic was
+                // launched from, leaves it open until the next click outside (#151).
+                if auto_hide()
+                    && input_down()
                     && self
                         .shown_at
                         .is_none_or(|t| t.elapsed() > Duration::from_millis(250))
@@ -978,6 +996,24 @@ impl Panel {
                     self.hide();
                 }
             }
+            // `show` activates before it marks the panel visible, so the animation tells it is
+            // open. The tray menu activates it hidden, which needs no watch.
+            WM_ACTIVATE
+                if (wparam.0 & 0xFFFF) as u32 != WA_INACTIVE
+                    && self.anim_state != AnimState::Closed =>
+            {
+                if self.outside.is_none() {
+                    self.outside = unsafe {
+                        GetModuleHandleW(None).and_then(|m| {
+                            SetWindowsHookExW(WH_MOUSE_LL, Some(outside_click), Some(m.into()), 0)
+                        })
+                    }
+                    .ok();
+                }
+                // Windows' own handling gives the panel keyboard focus, for Esc.
+                return None;
+            }
+            WM_APP_CLICK_OUTSIDE if self.visible && auto_hide() => self.hide(),
             WM_KEYDOWN if wparam.0 as u16 == VK_ESCAPE.0 => self.hide(),
             WM_LBUTTONDOWN => {
                 let x = lo(lparam.0) as f32 / self.scale;
@@ -1236,6 +1272,9 @@ impl Panel {
         unsafe {
             let _ = ShowWindow(self.hwnd, SW_HIDE);
             let _ = KillTimer(Some(self.hwnd), TIMER_PREVIEW);
+            if let Some(hook) = self.outside.take() {
+                let _ = UnhookWindowsHookEx(hook);
+            }
         }
         self.visible = false;
         self.drawer = Drawer::None;
@@ -1476,10 +1515,12 @@ impl Panel {
             }
             Target::HelpReleases => {
                 open_url("https://github.com/diveshpatil9104/owlmic/releases");
+                self.hide();
             }
             Target::HelpCredit(idx) => {
                 if let Some(&(_, user)) = CREDITS.get(idx) {
                     open_url(&format!("https://github.com/{user}"));
+                    self.hide();
                 }
             }
             Target::CamCanvas => {
@@ -1588,6 +1629,7 @@ impl Panel {
             _ => {
                 if let Some(link) = self.state.link_at(target) {
                     open(link);
+                    self.hide();
                 } else if let Some(action) = self.state.click(target) {
                     (self.ui.on_action)(action);
                 }
@@ -3102,6 +3144,40 @@ fn copy_to_clipboard(hwnd: HWND, text: &str) {
     }
 }
 
+/// `OWLMIC_NO_AUTO_HIDE` keeps the panel open, for working on it.
+fn auto_hide() -> bool {
+    std::env::var_os("OWLMIC_NO_AUTO_HIDE").is_none()
+}
+
+/// Any key or mouse button held down right now.
+fn input_down() -> bool {
+    (1..=0xFE).any(|vk| unsafe { GetAsyncKeyState(vk) } < 0)
+}
+
+/// The low-level mouse hook: a button pressed outside the panel closes it, whichever window has
+/// focus. It runs on the panel's thread, between that thread's messages.
+unsafe extern "system" fn outside_click(code: i32, wparam: WPARAM, lparam: LPARAM) -> LRESULT {
+    if code == HC_ACTION as i32
+        && matches!(
+            wparam.0 as u32,
+            WM_LBUTTONDOWN | WM_RBUTTONDOWN | WM_MBUTTONDOWN | WM_XBUTTONDOWN
+        )
+        && let Ok(panel) = unsafe { FindWindowW(CLASS, None) }
+    {
+        let pt = unsafe { (*(lparam.0 as *const MSLLHOOKSTRUCT)).pt };
+        let mut r = RECT::default();
+        let inside = unsafe { GetWindowRect(panel, &mut r) }.is_ok()
+            && (r.left..r.right).contains(&pt.x)
+            && (r.top..r.bottom).contains(&pt.y);
+        if !inside {
+            unsafe {
+                let _ = PostMessageW(Some(panel), WM_APP_CLICK_OUTSIDE, WPARAM(0), LPARAM(0));
+            }
+        }
+    }
+    unsafe { CallNextHookEx(None, code, wparam, lparam) }
+}
+
 fn open_url(target: &str) {
     unsafe {
         ShellExecuteW(
@@ -3609,6 +3685,7 @@ mod tests {
                     base_pos: (0, 0),
                     is_mouse_over: true,
                     unhover_since: None,
+                    outside: None,
                     anim,
                 };
 
