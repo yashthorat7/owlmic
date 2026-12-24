@@ -199,6 +199,8 @@
   display: grid;
   justify-items: start;
   gap: clamp(16px, 2.6vh, 26px);
+  /* The camera scene waits, unseen, in the same place. */
+  z-index: 1;
 }
 
 .lp-hero .lp-actions {
