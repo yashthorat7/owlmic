@@ -15,6 +15,6 @@
   --radius-control: 8px;
   --radius-bar: 6px;
 
-  --max-width: 1160px;
+  --page-pad: clamp(20px, 6vw, 104px);
   --font-size-base: 14px;
 }

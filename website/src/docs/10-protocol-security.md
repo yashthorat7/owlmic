@@ -1,12 +1,12 @@
-# Protocol & Security
+# Security and protocol
 
-## Privacy-first guarantees
+## Privacy
 
-- **Zero Telemetry & Zero Cloud**: No accounts, no crash analytics, no STUN/TURN relays. Discovery and media stay inside USB or your local subnet.
+- **No Tracking, No Cloud**: No accounts, no crash analytics, no STUN/TURN relays. Discovery and media stay inside USB or your local subnet.
 - **Hardware Sensors Off by Default**: Every session starts with Mic, Camera, and Speaker switched **OFF**. Neither side can remotely capture audio/video without your paired key and active session.
 - **Per-Device Blocking**: Rejecting or blocking a phone/PC immediately drops active links and ignores all future discovery probes until explicitly unblocked.
 
-## Cryptographic handshake & framing
+## How two devices agree on a key
 
 ```svg
 <svg viewBox="0 0 720 170" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="P-256 and AES-256-GCM handshake diagram">
@@ -38,7 +38,7 @@
 </svg>
 ```
 
-## Wire Protocol v3 frame types
+## Message types in protocol v3
 
 | Type   | Name                 | Carrier            | Payload Format                                                |
 | :----- | :------------------- | :----------------- | :------------------------------------------------------------ |

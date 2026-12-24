@@ -1,8 +1,8 @@
-# Linux Setup
+# Linux
 
-Owlmic ships a static `x86_64` musl binary with zero glibc version lock-in—it runs across Ubuntu, Debian, Fedora, Arch, openSUSE, Alpine, Void, and Puppy Linux.
+Owlmic ships a static `x86_64` musl binary with no glibc version to match, so it runs on Ubuntu, Debian, Fedora, Arch, openSUSE, Alpine, Void, and Puppy Linux.
 
-## Option 1: One-Line Terminal Install (All Distros)
+## Install with one command
 
 **Owlmic Lite** is a small terminal app that runs in the background and starts at login:
 
@@ -30,7 +30,7 @@ Without an option you get Owlmic Lite. Add any of these after `--lite` or `--des
 - `--no-deps`: installs no system packages
 - `--uninstall`: removes Owlmic
 
-## Option 2: Native Packages & Portable Formats
+## Install a package
 
 Download from [GitHub Releases](https://github.com/diveshpatil9104/owlmic/releases/latest):
 
@@ -61,7 +61,7 @@ cd Owlmic-v*-linux-x86_64
 ./install.sh --desktop
 ```
 
-## Running & Controlling Owlmic
+## Run and control it
 
 ```bash
 owlmic                  # Menu for Mic and Pair (Esc keeps it running, q quits)
@@ -71,7 +71,7 @@ owlmic approve          # Approve a pending phone pairing request
 owlmic mic on           # Toggle mic / cam / speaker
 ```
 
-## Optional Audio, Camera & Firewall Setup
+## Sound, camera and firewall
 
 - **Audio (`Owlmic Mic` & Speaker Loopback)**: Requires PipeWire (`pipewire-pulse`) or PulseAudio (`pactl` / `pacat` / `parec`).
 - **Virtual Camera (`Owlmic Cam`)**: Requires `ffmpeg` and `v4l2loopback`:

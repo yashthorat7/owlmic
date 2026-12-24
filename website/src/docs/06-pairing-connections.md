@@ -1,13 +1,13 @@
-# Pairing & Carriers
+# Pairing and connections
 
-## First-time TOFU pairing workflow
+## Pairing for the first time
 
-1. **Discover & Initiate** — Open Owlmic on both PC and phone. Tap your PC name on Android (or tap `+` and enter the IP shown in the PC tray).
-2. **Generate Session Code** — Both endpoints perform a NIST `P-256` Diffie-Hellman key exchange and derive a matching **4-digit safety code** (HKDF-SHA256).
-3. **Verify & Approve** — Confirm both screens show identical digits, then click **Approve** on your PC tray (`120,000 ms` approval timeout).
-4. **Auto-Reconnect Forever** — Both public keys are stored locally in the Trust-On-First-Use (TOFU) list. Future sessions verify cryptographically with zero manual prompts.
+1. **Discover & Initiate**: Open Owlmic on both PC and phone. Tap your PC name on Android (or tap `+` and enter the IP shown in the PC tray).
+2. **Generate Session Code**: Both endpoints perform a NIST `P-256` Diffie-Hellman key exchange and derive a matching **4-digit safety code** (HKDF-SHA256).
+3. **Verify & Approve**: Confirm both screens show identical digits, then click **Approve** on your PC tray (`120,000 ms` approval timeout).
+4. **Reconnect Automatically**: Both public keys are stored locally in the Trust-On-First-Use (TOFU) list. From then on they recognize each other without asking you.
 
-## Four-tier connection ladder
+## The four connections, best first
 
 | Priority | Level             | Transport                                      | Typical Latency                     | Encryption          |
 | :------: | :---------------- | :--------------------------------------------- | :---------------------------------- | :------------------ |
@@ -16,7 +16,7 @@
 |  **3**   | **Wi-Fi (LAN)**   | Local Router / Hotspot (`UDP :7654/:7655`)     | `< 25 ms` (Opus + `1080p60`)        | **AES-256-GCM**     |
 |  **4**   | **Bluetooth**     | RFCOMM Serial Profile                          | `~45 ms` (Audio only, Opus 24 kbps) | **AES-256-GCM**     |
 
-## Make-before-break switching
+## Moving between them
 
 ```svg
 <svg viewBox="0 0 720 150" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Make before break carrier switch diagram">
@@ -34,7 +34,7 @@
 
   <rect x="526" y="50" width="174" height="48" rx="8" fill="#121216" stroke="#4b4b54" stroke-width="1.5"/>
   <text x="613" y="71" fill="#ffffff" font-size="12" font-weight="600" text-anchor="middle" font-family="Inter, sans-serif">USB Active (&lt; 10 ms)</text>
-  <text x="613" y="89" fill="#9a9aa0" font-size="11" text-anchor="middle" font-family="Inter, sans-serif">Zero dropped audio/video frames</text>
+  <text x="613" y="89" fill="#9a9aa0" font-size="11" text-anchor="middle" font-family="Inter, sans-serif">Streams move across</text>
 </svg>
 ```
 

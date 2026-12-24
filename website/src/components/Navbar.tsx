@@ -1,4 +1,5 @@
 import copy from '@shared/design/copy.json'
+import { useEffect, useState } from 'react'
 import { NAV_ITEMS, type RouteId } from '../routes'
 
 interface NavbarProps {
@@ -7,13 +8,35 @@ interface NavbarProps {
   onOpenDownload: () => void
 }
 
+/** Floats over the page, and steps aside while the visitor scrolls down. */
 export function Navbar({
   activeRoute,
   onNavigate,
   onOpenDownload,
 }: NavbarProps) {
+  const [away, setAway] = useState(false)
+  const [atTop, setAtTop] = useState(true)
+  const [menuOpen, setMenuOpen] = useState(false)
+
+  useEffect(() => {
+    let from = window.scrollY
+    const onScroll = () => {
+      const y = window.scrollY
+      setAtTop(y < 24)
+      if (Math.abs(y - from) < 12) return
+      setAway(y > from && y > 160)
+      setMenuOpen(false)
+      from = y
+    }
+    onScroll()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [])
+
+  const state = `${away ? 'is-away' : ''} ${atTop && !menuOpen ? 'is-at-top' : ''} ${menuOpen ? 'is-open' : ''}`
+
   return (
-    <header className="topbar-wrap">
+    <header className={`topbar-wrap ${state}`}>
       <div className="container">
         <div className="topbar-shell">
           <a
@@ -40,13 +63,20 @@ export function Navbar({
             />
           </a>
 
-          <nav className="nav-links" aria-label="Primary navigation">
+          <nav
+            id="site-nav"
+            className="nav-links"
+            aria-label="Primary navigation"
+          >
             {NAV_ITEMS.map((item) => (
               <button
                 key={item.id}
                 type="button"
                 className={`nav-link ${activeRoute === item.id ? 'is-active' : ''}`}
-                onClick={() => onNavigate(item.id)}
+                onClick={() => {
+                  setMenuOpen(false)
+                  onNavigate(item.id)
+                }}
               >
                 {item.label}
               </button>
@@ -54,6 +84,15 @@ export function Navbar({
           </nav>
 
           <div className="nav-actions">
+            <button
+              type="button"
+              className="nav-menu"
+              aria-expanded={menuOpen}
+              aria-controls="site-nav"
+              onClick={() => setMenuOpen(!menuOpen)}
+            >
+              {menuOpen ? 'Close' : 'Menu'}
+            </button>
             <button
               type="button"
               className="cta-button"

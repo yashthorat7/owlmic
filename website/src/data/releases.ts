@@ -79,7 +79,6 @@ export const PLATFORM_ASSETS: ReadonlyArray<PlatformAsset> = [
 export interface VersionRelease {
   version: string
   date: string
-  latest?: boolean
   title: string
   notes: ReadonlyArray<string>
   href: string
@@ -89,69 +88,69 @@ export const VERSION_HISTORY: ReadonlyArray<VersionRelease> = [
   {
     version: '1.2.1',
     date: '2026-12-23',
-    latest: true,
-    title: 'Android 8 and 9 fix, Windows panel fixes & Owlmic Lite',
+    title: 'Fixes for Android 8 and 9, and a calmer Windows panel',
     notes: [
-      'Fixed the crash on launch on Android 8 and 9.',
-      'The Windows panel stays open after launch until you click outside it, press Esc or click the tray icon.',
-      'Added a Quiet PC speakers switch to the Windows tray menu, and unmuting Windows by hand is now respected.',
-      'Added Owlmic Lite for Linux, a small terminal app that runs in the background, and kept the mic off the PC speakers.',
+      'Owlmic no longer crashes when you open it on Android 8 or 9.',
+      'The Windows panel stays open until you click outside it, press Esc or click the tray icon.',
+      'You can turn off Quiet PC speakers in the Windows tray menu. If you unmute Windows yourself, Owlmic leaves it that way.',
+      'Owlmic Lite is new for Linux: a small terminal app that runs in the background.',
+      'On Linux, your mic no longer plays through the PC’s own speakers.',
     ],
     href: `${RELEASES_URL}/tag/v1.2.1`,
   },
   {
     version: '1.2.0',
-    date: '2026-12-10',
-    title: 'Universal Linux runtime, static packages & Wi-Fi speaker stability',
+    date: '2026-12-11',
+    title: 'Linux, for real',
     notes: [
-      'Implemented PipeWire/PulseAudio virtual mic and speaker loopback, YUYV v4l2loopback camera, interactive CLI/daemon mode, and native Linux pairing dialogs.',
-      'Added static x86_64 musl Linux packages (.tar.gz, .deb, .rpm, AppImage) and universal one-line install.sh script.',
-      'Raised Wi-Fi speaker Opus minimum bitrate floor to 48 kbps and widened jitter buffering stability.',
-      'Polished Help & Privacy views across Android and Windows, updated notification icon, and launched the redesigned docs site.',
+      'Mic, camera and speaker all work on Linux, from the desktop or the terminal.',
+      'One command installs it on most distros. There’s also an AppImage, .deb, .rpm and .tar.gz.',
+      'Speaker sounds better over Wi-Fi and copes better with a shaky connection.',
+      'Help and Privacy are easier to read in both apps.',
     ],
     href: `${RELEASES_URL}/tag/v1.2.0`,
   },
   {
     version: '1.1.4',
-    date: '2026-12-03',
-    title: 'Windows 10 VCam compatibility & mirror fix',
+    date: '2026-12-05',
+    title: 'Camera fixes',
     notes: [
-      'Loads Windows 11 Media Foundation APIs dynamically so Windows 10 starts cleanly.',
-      'Aligns horizontal camera mirroring across phone and PC virtual camera previews.',
-      'Sets camera.mirror default to on in shared settings.',
+      'Owlmic Cam is no longer flipped the wrong way round.',
+      'The PC app starts on Windows 10 PCs that don’t have the newer camera parts.',
+      'Little Flower reported both of these.',
     ],
     href: `${RELEASES_URL}/tag/v1.1.4`,
   },
   {
     version: '1.1.0',
     date: '2026-11-28',
-    title: 'USB ADB cleanup & mid-stream carrier recovery',
+    title: 'Steadier connections',
     notes: [
-      'Hardened Windows ADB process-tree cleanup with Job Objects and bounded timeouts.',
-      'Improved Oboe speaker burst sync and WASAPI loopback queue headroom.',
-      'Keeps the virtual camera active across Wi-Fi to USB carrier switches.',
+      'The camera keeps going when you move between Wi-Fi and USB.',
+      'Speaker sound is smoother.',
+      'USB closes down properly when you quit Owlmic on Windows.',
     ],
     href: `${RELEASES_URL}/tag/v1.1.0`,
   },
   {
     version: '1.0.0',
     date: '2026-11-28',
-    title: 'Linux companion, OLED Bento UI & Hive Mind sync',
+    title: 'The first full release',
     notes: [
-      'Added Linux PipeWire virtual mic, v4l2loopback camera, and systemd service.',
-      'Unified the OLED Bento UI across Android Compose and Win32 Direct2D.',
-      'Added bidirectional settings sync, RNNoise voice isolation, and Opus speaker loopback.',
+      'A new name. Until now it was called Mikey.',
+      'Your phone became a speaker for the PC too.',
+      'The first build for Linux.',
+      'One black and white look on the phone and the PC. Change a setting on one and the other follows.',
     ],
     href: `${RELEASES_URL}/tag/v1.0.0`,
   },
   {
     version: '0.1.0',
     date: '2026-09-30',
-    title: 'Initial release: Rust core & Wire Protocol v3',
+    title: 'The first preview',
     notes: [
-      'Built the supervised Rust server and Android Oboe + CameraX client.',
-      'Added 4-tier carrier switching across USB Debugging, Tethering, Wi-Fi, and Bluetooth.',
-      'Implemented NIST P-256 TOFU pairing and AES-256-GCM wireless media encryption.',
+      'An Android phone as a mic and webcam for a Windows PC, over USB, Wi-Fi or Bluetooth.',
+      'No account and no cloud, from the first day.',
     ],
     href: `${RELEASES_URL}/tag/v0.1.0`,
   },
