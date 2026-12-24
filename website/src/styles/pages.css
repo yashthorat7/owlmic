@@ -1005,10 +1005,9 @@
   }
 
   .docs-jump {
-    position: fixed;
-    left: 14px;
-    right: 14px;
+    position: sticky;
     bottom: 14px;
+    margin: 0 14px 14px;
     z-index: 30;
     display: block;
     border-radius: 16px;
