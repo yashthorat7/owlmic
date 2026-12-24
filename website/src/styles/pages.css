@@ -128,10 +128,17 @@
   justify-items: center;
 }
 
+/* The owl waits for the phone and the PC, so it never floats alone. */
 .pg-table {
   position: absolute;
   top: 0;
   transform-origin: top center;
+  opacity: 0;
+}
+
+.pg-table.is-ready {
+  opacity: 1;
+  transition: opacity 260ms ease-out;
 }
 
 .pg-table iframe {

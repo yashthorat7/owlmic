@@ -115,6 +115,7 @@ export function PlaygroundPage({
   const [app, setApp] = useState(ASLEEP)
   const [done, setDone] = useState(ASLEEP)
   const [controls, setControls] = useState(false)
+  const [ready, setReady] = useState(false)
 
   useEffect(() => {
     const el = stage.current
@@ -192,6 +193,7 @@ export function PlaygroundPage({
       subtree: true,
     })
     update()
+    setReady(true)
   }
 
   const press = (selector: string) =>
@@ -290,7 +292,7 @@ export function PlaygroundPage({
         style={{ height: size.h * size.scale }}
       >
         <div
-          className="pg-table"
+          className={`pg-table ${ready ? 'is-ready' : ''}`}
           style={{
             width: size.w,
             height: size.h,
