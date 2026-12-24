@@ -127,6 +127,12 @@ export function useScene(
       if (Math.abs(p - goal) < 0.0002) p = goal
       latest.current({ p, now, dt, w: stage.clientWidth, h, still: false })
     }
+    // The first frame comes before the page shows, or the owl would flash in
+    // the corner until the loop starts.
+    const { top, bottom } = el.getBoundingClientRect()
+    if (top < window.innerHeight && bottom > 0)
+      frame(performance.now() / 1000, 0)
+
     const watcher = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting && !stop) stop = onFrame(frame)

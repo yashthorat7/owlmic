@@ -197,7 +197,7 @@ export function ParliamentScene({
       const fall = still || free ? 1 : clamp((now - bird.lands + FALL) / FALL)
       const hop = still ? 1 : clamp((now - bird.hopped) / HOP)
       const lift =
-        (1 - fall * fall) * (height + 80) +
+        (1 - fall * fall) * Math.max(40, feet - seat.size - top) +
         4 * hop * (1 - hop) * seat.size * 0.33
       const squash = still
         ? 0
@@ -223,6 +223,8 @@ export function ParliamentScene({
         lift > 4 && !still ? 0.1 + Math.abs(Math.sin(now * 24)) * 0.13 : 0
       bird.rig({ ...pose, wings: flap })
       const breath = 1 + Math.sin(now * 1.3 + i * 1.9) * 0.008
+      // They drop in from below the headline, never across it.
+      if (!free) owls.current[i]!.style.opacity = String(clamp(fall * 3))
       owls.current[i]!.setAttribute(
         'transform',
         `translate(${x.toFixed(1)} ${(feet - lift).toFixed(1)}) scale(${(s * (1 + squash * 0.7)).toFixed(4)} ${(s * breath * (1 - squash)).toFixed(4)}) translate(-237.5 -449)`,
