@@ -8,7 +8,6 @@ import { EyeScene } from '../landing/EyeScene'
 import { MicScene } from '../landing/MicScene'
 import { SpeakerScene } from '../landing/SpeakerScene'
 import type { RouteId } from '../routes'
-import '../styles/landing.css'
 
 interface HomePageProps {
   onOpenDownload: (platform?: PlatformAsset['id']) => void

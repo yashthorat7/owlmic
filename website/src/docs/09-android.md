@@ -1,12 +1,12 @@
-# Android Setup
+# Android
 
-## Installing & granting permissions
+## Install it
 
-1. **Install `Owlmic-v1.2.1.apk`** — Download the APK and grant _Install unknown apps_ when prompted (Android 8.0+ / API 26+).
-2. **Allow Media & Connection Prompts** — Accept microphone, camera, nearby Bluetooth (Android 12+), and persistent notification permissions so foreground services remain responsive.
-3. **Set Battery Usage to Unrestricted** — Disable aggressive Android background sleep (`Settings -> Apps -> Owlmic -> Battery -> Unrestricted`) so calls never cut out when the screen turns off.
+1. **Install `Owlmic-v1.2.1.apk`**: Download the APK and grant _Install unknown apps_ when prompted (Android 8.0+ / API 26+).
+2. **Allow Media & Connection Prompts**: Accept microphone, camera, nearby Bluetooth (Android 12+), and persistent notification permissions so foreground services remain responsive.
+3. **Set Battery Usage to Unrestricted**: Disable aggressive Android background sleep (`Settings -> Apps -> Owlmic -> Battery -> Unrestricted`) so calls never cut out when the screen turns off.
 
-## Required Android permissions
+## Why it asks for each permission
 
 | Permission           | Purpose                                               | Scope                                |
 | :------------------- | :---------------------------------------------------- | :----------------------------------- |

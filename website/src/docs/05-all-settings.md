@@ -1,8 +1,8 @@
-# All Settings
+# Every setting
 
-Every configurable key is defined once in `shared/design/settings.json` (`owlmic.json` on Desktop, Preferences DataStore on Android). Changes sync live in both directions over `CONTROL_SETTINGS` (`0x01`).
+Every setting is defined once in `shared/design/settings.json` (`owlmic.json` on Desktop, Preferences DataStore on Android). Changes sync live in both directions over `CONTROL_SETTINGS` (`0x01`).
 
-## Microphone & speaker (`settings.json`)
+## Microphone and speaker
 
 | Setting ID           | Values                               | Default | Shown On   | Effect                                                                |
 | :------------------- | :----------------------------------- | :------ | :--------- | :-------------------------------------------------------------------- |
@@ -12,7 +12,7 @@ Every configurable key is defined once in `shared/design/settings.json` (`owlmic
 | `mic.autoLevel`      | `on` / `off`                         | `on`    | Phone & PC | Automatic Gain Control keeping voice consistent across distance       |
 | `speaker.quietPc`    | `on` / `off`                         | `on`    | PC         | Mutes desktop speakers automatically when Speaker loopback is enabled |
 
-## Camera (`settings.json`)
+## Camera
 
 | Setting ID           | Values                                                    | Default | Shown On   | Effect                                                                |
 | :------------------- | :-------------------------------------------------------- | :------ | :--------- | :-------------------------------------------------------------------- |
@@ -25,7 +25,7 @@ Every configurable key is defined once in `shared/design/settings.json` (`owlmic
 | `camera.mirror`      | `on` / `off`                                              | `on`    | Phone & PC | Mirrors local preview horizontally (`Owlmic Cam` remains upright)     |
 | `camera.hidePreview` | `on` / `off`                                              | `off`   | Phone & PC | Hides on-device preview surfaces to save OLED battery while streaming |
 
-## Transport & general (`settings.json`)
+## Connection and general
 
 | Setting ID                | Values           | Default | Shown On   | Effect                                                            |
 | :------------------------ | :--------------- | :------ | :--------- | :---------------------------------------------------------------- |

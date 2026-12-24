@@ -1,66 +1,67 @@
-import { REPO_URL } from './releases'
-
 export interface Contributor {
   name: string
+  /** The name under their owl on the wire. */
+  short: string
   handle: string
-  meta: string
+  /** One true sentence about what they did, from the git history and issues. */
+  did: string
   href: string
-  avatar?: string
-  isIdenticon?: boolean
-  isInvite?: boolean
+  avatar: string
 }
 
+const person = (
+  name: string,
+  short: string,
+  handle: string,
+  did: string,
+): Contributor => ({
+  name,
+  short,
+  handle,
+  did,
+  href: `https://github.com/${handle}`,
+  avatar: `/contributors/${handle}.png`,
+})
+
 export const CONTRIBUTORS: ReadonlyArray<Contributor> = [
-  {
-    name: 'Divesh Patil',
-    handle: '@diveshpatil9104',
-    meta: '200 commits · Sep–Dec 2026',
-    href: 'https://github.com/diveshpatil9104',
-    avatar: '/contributors/diveshpatil9104.png',
-  },
-  {
-    name: 'Yash Thorat',
-    handle: '@yashthorat7',
-    meta: '110 commits · Sep–Dec 2026',
-    href: 'https://github.com/yashthorat7',
-    avatar: '/contributors/yashthorat7.png',
-  },
-  {
-    name: 'aipd506',
-    handle: '@aipd506',
-    meta: '8 commits · Sep 2026',
-    href: 'https://github.com/aipd506',
-    avatar: '/contributors/aipd506.png',
-    isIdenticon: true,
-  },
-  {
-    name: 'Vedant Newadkar',
-    handle: '@vedantnewadkar',
-    meta: '3 commits · Oct 2026',
-    href: 'https://github.com/vedantnewadkar',
-    avatar: '/contributors/vedantnewadkar.png',
-    isIdenticon: true,
-  },
-  {
-    name: 'Vaibhav Sonawane',
-    handle: '@Vaibhav-Sonawane105',
-    meta: '1 commit · Sep 2026',
-    href: 'https://github.com/Vaibhav-Sonawane105',
-    avatar: '/contributors/Vaibhav-Sonawane105.png',
-  },
-  {
-    name: 'Little Flower',
-    handle: '@a-little-flower',
-    meta: 'Bug report & testing · Dec 2026',
-    href: 'https://github.com/a-little-flower',
-    avatar: '/contributors/a-little-flower.png',
-    isIdenticon: true,
-  },
-  {
-    name: 'Join on GitHub',
-    handle: 'CONTRIBUTING.md',
-    meta: 'PRs, issues & device testing',
-    href: `${REPO_URL}/blob/main/.github/CONTRIBUTING.md`,
-    isInvite: true,
-  },
+  person(
+    'Divesh Patil',
+    'Divesh',
+    'diveshpatil9104',
+    'Started Owlmic, and works on the phone app, the PC app and every release.',
+  ),
+  person(
+    'Yash Thorat',
+    'Yash',
+    'yashthorat7',
+    'Designed how both apps look, and brought Owlmic to Linux.',
+  ),
+  person(
+    'aipd506',
+    'aipd506',
+    'aipd506',
+    'Went through the sound docs and corrected what no longer matched the app.',
+  ),
+  person(
+    'Vedant Newadkar',
+    'Vedant',
+    'vedantnewadkar',
+    'Set up the first version of this website.',
+  ),
+  person(
+    'Vaibhav Sonawane',
+    'Vaibhav',
+    'Vaibhav-Sonawane105',
+    'Cleared unused code out of the PC’s sound decoder.',
+  ),
+  person(
+    'Little Flower',
+    'Little Flower',
+    'a-little-flower',
+    'Found two camera bugs on Windows. Both were fixed in 1.1.4.',
+  ),
 ]
+
+/** The people shown large. A longer list keeps six and tucks in the rest. */
+export const LEADING = CONTRIBUTORS.slice(0, CONTRIBUTORS.length > 8 ? 6 : 8)
+export const OTHERS = CONTRIBUTORS.slice(LEADING.length)

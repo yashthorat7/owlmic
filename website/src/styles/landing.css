@@ -8,7 +8,6 @@
    logo is alive. Everything else stays quiet. */
 
 .lp {
-  --lp-pad: clamp(20px, 6vw, 104px);
   --lp-quiet: #a3a3ab;
   --owl: #fff;
   --owl-ink: #000;
@@ -195,8 +194,8 @@
 .lp-hero {
   position: absolute;
   top: clamp(112px, 15.5vh, 172px);
-  left: var(--lp-pad);
-  right: var(--lp-pad);
+  left: var(--page-pad);
+  right: var(--page-pad);
   display: grid;
   justify-items: start;
   gap: clamp(16px, 2.6vh, 26px);
@@ -208,7 +207,7 @@
 
 .lp-camera-copy {
   position: absolute;
-  left: var(--lp-pad);
+  left: var(--page-pad);
   top: 50%;
   translate: 0 -46%;
   width: min(28vw, 480px);
@@ -223,7 +222,7 @@
 
 .lp-call {
   position: absolute;
-  right: var(--lp-pad);
+  right: var(--page-pad);
   top: calc(50% + 28px);
   translate: 0 -50%;
   width: min(56vw, 122vh, 1120px);
@@ -332,8 +331,8 @@
 .lp-speaker-copy {
   position: absolute;
   top: clamp(108px, 16vh, 180px);
-  left: var(--lp-pad);
-  right: var(--lp-pad);
+  left: var(--page-pad);
+  right: var(--page-pad);
   display: grid;
   grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
   gap: 28px clamp(32px, 6vw, 110px);
@@ -478,7 +477,7 @@
 .lp-cable-copy {
   position: absolute;
   top: clamp(84px, 12vh, 140px);
-  left: var(--lp-pad);
+  left: var(--page-pad);
   display: grid;
   gap: 20px;
 }
@@ -491,7 +490,7 @@
 }
 
 .lp-phone {
-  left: calc(var(--lp-pad) + 1vw);
+  left: calc(var(--page-pad) + 1vw);
   bottom: 13vh;
   width: clamp(116px, 10.5vw, 158px);
   aspect-ratio: 9 / 18.5;
@@ -535,7 +534,7 @@
 }
 
 .lp-monitor {
-  right: var(--lp-pad);
+  right: var(--page-pad);
   bottom: calc(13vh + 40px);
   width: min(43vw, 640px, max(66vh, 440px));
   aspect-ratio: 16 / 9.4;
@@ -645,7 +644,7 @@
 
 .lp-cable-status {
   position: absolute;
-  right: var(--lp-pad);
+  right: var(--page-pad);
   top: clamp(84px, 12vh, 140px);
   display: flex;
   align-items: center;
@@ -657,7 +656,7 @@
 /* The video */
 
 .lp-video {
-  padding: 12vh var(--lp-pad) 16vh;
+  padding: 12vh var(--page-pad) 16vh;
   background: #000;
 }
 
@@ -713,7 +712,7 @@
 .lp-dawn-copy {
   position: absolute;
   top: 50%;
-  right: var(--lp-pad);
+  right: var(--page-pad);
   translate: 0 -50%;
   width: min(46vw, 720px);
   display: grid;
@@ -734,7 +733,7 @@
 }
 
 .lp-start {
-  padding: 9vh var(--lp-pad) 0;
+  padding: 9vh var(--page-pad) 0;
 }
 
 .lp-start-grid {
@@ -863,7 +862,7 @@
 }
 
 .lp-people {
-  padding: clamp(110px, 20vh, 220px) var(--lp-pad) clamp(90px, 16vh, 170px);
+  padding: clamp(110px, 20vh, 220px) var(--page-pad) clamp(90px, 16vh, 170px);
   display: grid;
   gap: 44px;
 }
@@ -906,7 +905,7 @@
 }
 
 .lp-farewell {
-  padding-inline: var(--lp-pad);
+  padding-inline: var(--page-pad);
   overflow: clip;
 }
 
@@ -953,7 +952,7 @@
 
   .lp-camera-copy {
     top: 92px;
-    right: var(--lp-pad);
+    right: var(--page-pad);
     width: auto;
     translate: none;
     gap: 14px;
@@ -1016,14 +1015,14 @@
   }
 
   .lp-cable-copy {
-    right: var(--lp-pad);
+    right: var(--page-pad);
     gap: 14px;
   }
 
   .lp-cable-status {
     top: auto;
     bottom: 26px;
-    left: var(--lp-pad);
+    left: var(--page-pad);
     justify-content: space-between;
   }
 
@@ -1032,7 +1031,7 @@
   }
 
   .lp-phone {
-    left: var(--lp-pad);
+    left: var(--page-pad);
     bottom: 128px;
     width: 88px;
     border-radius: 18px;
@@ -1063,7 +1062,7 @@
 
   .lp-dawn-copy {
     top: 96px;
-    left: var(--lp-pad);
+    left: var(--page-pad);
     width: auto;
     translate: none;
     gap: 16px;

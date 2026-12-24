@@ -1,6 +1,6 @@
 import { useRef } from 'react'
 import { PlatformIcon } from '../components/PlatformIcon'
-import { CONTRIBUTORS } from '../data/credits'
+import { LEADING, OTHERS } from '../data/credits'
 import { REPO_URL, type PlatformAsset } from '../data/releases'
 import type { RouteId } from '../routes'
 import { Owl } from './Owl'
@@ -95,30 +95,28 @@ export function PeopleSection({
 }: {
   onNavigate: (route: RouteId) => void
 }) {
-  const people = CONTRIBUTORS.filter((person) => !person.isInvite)
   return (
     <section className="lp-people" aria-labelledby="lp-people">
       <h2 id="lp-people" className="lp-people-text">
         Owlmic is free and open source. It’s made by{' '}
-        {people.map((person, i) => (
+        {LEADING.map((person, i) => (
           <span key={person.handle}>
-            {i === people.length - 1 && 'and '}
+            {i === LEADING.length - 1 && OTHERS.length === 0 && 'and '}
             <a href={person.href} target="_blank" rel="noopener noreferrer">
-              {person.avatar && (
-                <img
-                  src={person.avatar}
-                  alt=""
-                  width={64}
-                  height={64}
-                  loading="lazy"
-                />
-              )}
+              <img
+                src={person.avatar}
+                alt=""
+                width={64}
+                height={64}
+                loading="lazy"
+              />
               {person.name}
             </a>
-            {i === people.length - 1 ? '.' : ', '}
+            {i === LEADING.length - 1 && OTHERS.length === 0 ? '.' : ', '}
           </span>
-        ))}{' '}
-        You can join them.
+        ))}
+        {OTHERS.length > 0 && `and ${OTHERS.length} more people.`} You can join
+        them.
       </h2>
       <div className="lp-actions">
         <a

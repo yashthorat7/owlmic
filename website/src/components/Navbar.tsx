@@ -4,15 +4,13 @@ import { NAV_ITEMS, type RouteId } from '../routes'
 
 interface NavbarProps {
   activeRoute: RouteId
-  /** Floats over the page, and steps aside while the visitor scrolls down. */
-  floating: boolean
   onNavigate: (route: RouteId) => void
   onOpenDownload: () => void
 }
 
+/** Floats over the page, and steps aside while the visitor scrolls down. */
 export function Navbar({
   activeRoute,
-  floating,
   onNavigate,
   onOpenDownload,
 }: NavbarProps) {
@@ -21,7 +19,6 @@ export function Navbar({
   const [menuOpen, setMenuOpen] = useState(false)
 
   useEffect(() => {
-    if (!floating) return
     let from = window.scrollY
     const onScroll = () => {
       const y = window.scrollY
@@ -34,11 +31,9 @@ export function Navbar({
     onScroll()
     window.addEventListener('scroll', onScroll, { passive: true })
     return () => window.removeEventListener('scroll', onScroll)
-  }, [floating])
+  }, [])
 
-  const state = floating
-    ? `topbar-wrap--floating ${away ? 'is-away' : ''} ${atTop && !menuOpen ? 'is-at-top' : ''} ${menuOpen ? 'is-open' : ''}`
-    : ''
+  const state = `${away ? 'is-away' : ''} ${atTop && !menuOpen ? 'is-at-top' : ''} ${menuOpen ? 'is-open' : ''}`
 
   return (
     <header className={`topbar-wrap ${state}`}>
@@ -78,7 +73,10 @@ export function Navbar({
                 key={item.id}
                 type="button"
                 className={`nav-link ${activeRoute === item.id ? 'is-active' : ''}`}
-                onClick={() => onNavigate(item.id)}
+                onClick={() => {
+                  setMenuOpen(false)
+                  onNavigate(item.id)
+                }}
               >
                 {item.label}
               </button>
@@ -86,17 +84,15 @@ export function Navbar({
           </nav>
 
           <div className="nav-actions">
-            {floating && (
-              <button
-                type="button"
-                className="nav-menu"
-                aria-expanded={menuOpen}
-                aria-controls="site-nav"
-                onClick={() => setMenuOpen(!menuOpen)}
-              >
-                {menuOpen ? 'Close' : 'Menu'}
-              </button>
-            )}
+            <button
+              type="button"
+              className="nav-menu"
+              aria-expanded={menuOpen}
+              aria-controls="site-nav"
+              onClick={() => setMenuOpen(!menuOpen)}
+            >
+              {menuOpen ? 'Close' : 'Menu'}
+            </button>
             <button
               type="button"
               className="cta-button"

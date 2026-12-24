@@ -9,15 +9,18 @@ import { PlaygroundPage } from './pages/PlaygroundPage'
 import { VersionsPage } from './pages/VersionsPage'
 import { NAV_ITEMS, type RouteId } from './routes'
 import type { PlatformAsset } from './data/releases'
+import './styles/landing.css'
+import './styles/pages.css'
 
-function readHashRoute(): RouteId {
-  const raw = window.location.hash.replace(/^#\/?/, '')
+/** Reads "#/docs/linux" as the docs page, opened at its Linux chapter. */
+function readHash(): { route: RouteId; chapter?: string } {
+  const [raw, chapter] = window.location.hash.replace(/^#\/?/, '').split('/')
   const match = NAV_ITEMS.find((item) => item.id === raw)
-  return match ? match.id : 'home'
+  return { route: match?.id ?? 'home', chapter }
 }
 
 export default function App() {
-  const [route, setRoute] = useState<RouteId>(readHashRoute)
+  const [{ route, chapter }, setPlace] = useState(readHash)
   const [downloadOpen, setDownloadOpen] = useState(false)
   const [downloadPlatform, setDownloadPlatform] = useState<
     PlatformAsset['id'] | undefined
@@ -29,19 +32,26 @@ export default function App() {
   }
 
   const navigate = (next: RouteId) => {
-    setRoute(next)
+    setPlace({ route: next })
     window.location.hash = next === 'home' ? '#/' : `#/${next}`
     window.scrollTo({ top: 0 })
   }
 
   useEffect(() => {
     const onHashChange = () => {
-      setRoute(readHashRoute())
-      window.scrollTo({ top: 0 })
+      const place = readHash()
+      setPlace(place)
+      if (!place.chapter) window.scrollTo({ top: 0 })
     }
     window.addEventListener('hashchange', onHashChange)
     return () => window.removeEventListener('hashchange', onHashChange)
   }, [])
+
+  useEffect(() => {
+    const page = NAV_ITEMS.find((item) => item.id === route)
+    document.title =
+      route === 'home' ? 'Owlmic' : `${page?.label ?? ''} | Owlmic`
+  }, [route])
 
   useEffect(() => {
     if (!downloadOpen) return
@@ -61,36 +71,30 @@ export default function App() {
     <div className="site-shell">
       <Navbar
         activeRoute={route}
-        floating={route === 'home'}
         onNavigate={navigate}
         onOpenDownload={() => openDownload()}
       />
 
-      <main
-        className={`page-main ${route === 'playground' ? 'page-main--flush' : ''} ${route === 'home' ? 'page-main--bleed' : ''}`}
-      >
+      <main className="page-main">
         {route === 'home' && (
           <HomePage onOpenDownload={openDownload} onNavigate={navigate} />
         )}
-        {route === 'playground' && <PlaygroundPage />}
+        {route === 'playground' && (
+          <PlaygroundPage onOpenDownload={() => openDownload()} />
+        )}
         {route === 'docs' && (
-          <div className="container">
-            <DocsPage />
-          </div>
+          <DocsPage
+            chapter={chapter}
+            onChapter={(id) =>
+              window.history.replaceState(null, '', `#/docs/${id}`)
+            }
+          />
         )}
-        {route === 'contribution' && (
-          <div className="container">
-            <ContributionPage />
-          </div>
-        )}
-        {route === 'versions' && (
-          <div className="container">
-            <VersionsPage />
-          </div>
-        )}
+        {route === 'contribution' && <ContributionPage />}
+        {route === 'versions' && <VersionsPage />}
       </main>
 
-      <Footer day={route === 'home'} />
+      <Footer day={route === 'home' || route === 'contribution'} />
 
       {downloadOpen && (
         <DownloadModal
