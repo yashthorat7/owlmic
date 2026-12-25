@@ -179,6 +179,7 @@ fn run(
             Ok(Some(picture)) => {
                 errors = 0;
                 receiver.record_delivered();
+                preview.record_video_frame();
                 preview.set_stream_size(picture.width, picture.height);
                 let mirror = shape_output(&mut shaper, picture, shape, &mut out);
                 feed.write(&out);

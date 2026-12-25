@@ -60,6 +60,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathFillType
+import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
@@ -67,6 +68,10 @@ import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.toggleableState
+import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.IntOffset
@@ -256,7 +261,10 @@ private fun Content(
             WaveformDock(state, mode.live, mode.micOpen, maxWidth, onMicOpen)
         }
 
-        // Camera HUD (Ratio menu + Preview toggle on left, Mirror & Flip on right)
+        // Camera HUD (Ratio/Quality/FPS menu + Preview toggle on left, Mirror & Flip on right)
+        val quality = state.settings["camera.quality"] ?: SettingsModel.find("camera.quality")?.default ?: "auto"
+        val frameRate = state.settings["camera.frameRate"] ?: SettingsModel.find("camera.frameRate")?.default ?: "auto"
+        val showStats = (state.settings["camera.showStats"] ?: SettingsModel.find("camera.showStats")?.default) == "on"
         if (mode.live) {
             if (mode.camMenuOpen) {
                 Box(
@@ -298,6 +306,9 @@ private fun Content(
                 ) {
                     CameraFormatMenu(
                         ratio = displayRatio,
+                        quality = quality,
+                        frameRate = frameRate,
+                        showStats = showStats,
                         isOpen = mode.camMenuOpen,
                         sideways = up.sideways,
                         maxMenuWidth = maxMenuWidth,
@@ -315,6 +326,17 @@ private fun Content(
                 }
             }
         }
+
+        // Bottom-right bare FPS numerals stay legible when top HUD dims; tuck gently if expanded mic drawer covers bottom.
+        val badgeEase = CubicBezierEasing(0.16f, 1f, 0.3f, 1f)
+        AnimatedVisibility(
+            visible = mode.live && showStats && !(mode.mic && mode.micOpen),
+            modifier = Modifier.align(Alignment.BottomEnd).padding(end = 14.dp, bottom = 12.dp),
+            enter = fadeIn(tween(200, easing = badgeEase)) + slideInVertically(tween(200, easing = badgeEase)) { it / 2 },
+            exit = fadeOut(tween(180, easing = badgeEase)) + slideOutVertically(tween(180, easing = badgeEase)) { it / 2 },
+        ) {
+            FpsBadge(displayCameraFps(state.cameraFps, frameRate))
+        }
     }
 }
 
@@ -329,10 +351,13 @@ private fun PreviewFrame(ratio: String, sideways: Boolean) {
     Preview()
 }
 
-/** Compact 2x3 expandable Ratio & Orientation HUD (1.5x mobile scale, 3x height when expanded). */
+/** Expandable 3-compartment black glass camera format menu (Ratio, Quality, FPS + inline Show switch). */
 @Composable
 private fun CameraFormatMenu(
     ratio: String,
+    quality: String,
+    frameRate: String,
+    showStats: Boolean,
     isOpen: Boolean,
     sideways: Boolean,
     maxMenuWidth: androidx.compose.ui.unit.Dp,
@@ -354,18 +379,36 @@ private fun CameraFormatMenu(
         else -> menuWide
     }
 
-    val rowH = Tokens.Phone.CAM_EXPAND_HEIGHT_DP.dp
     val openW = minOf(Tokens.Phone.CAM_EXPAND_OPEN_WIDTH_DP.dp, maxMenuWidth)
+    val openH = Tokens.Phone.CAM_EXPAND_OPEN_HEIGHT_DP.dp
+    val closedW = Tokens.Phone.CAM_EXPAND_WIDTH_DP.dp
+    val closedH = Tokens.Phone.CAM_EXPAND_HEIGHT_DP.dp
     val ease = CubicBezierEasing(0.16f, 1f, 0.3f, 1f)
-    val width by animateDpAsState(if (isOpen) openW else Tokens.Phone.CAM_EXPAND_WIDTH_DP.dp, tween(240, easing = ease), label = "camMenuW")
-    val height by animateDpAsState(if (isOpen) rowH * 3 else rowH, tween(240, easing = ease), label = "camMenuH")
+    val width by animateDpAsState(if (isOpen) openW else closedW, tween(240, easing = ease), label = "camMenuW")
+    val height by animateDpAsState(if (isOpen) openH else closedH, tween(240, easing = ease), label = "camMenuH")
     val iconRot by animateFloatAsState(if (isWide) 90f else 0f, tween(220, easing = ease), label = "camOrientRot")
     val shape = RoundedCornerShape(12.dp)
-    val border = if (isOpen) Color(0x5CFFFFFF) else Color(0x38FFFFFF)
-    val bg = if (isOpen) Color(0xF0000000) else Color(0xBF000000)
+    val border = Theme.text.copy(alpha = if (isOpen) 0.28f else 0.22f)
+    val bg = Theme.bg.copy(alpha = if (isOpen) 0.92f else 0.74f)
+    val divider = Theme.text.copy(alpha = 0.08f)
 
-    val autoLabel = stringResource(Copy.string.value_ratio_auto)
-    val closedLabel = if (ratio == "full" || ratio == "auto") autoLabel else ratio
+    val autoLabel = stringResource(Copy.string.value_auto)
+    val ratioAutoLabel = stringResource(Copy.string.value_ratio_auto)
+    val formatDesc = stringResource(Copy.string.camera_format_settings)
+    val qualityText = when (quality) {
+        "480p" -> stringResource(Copy.string.value_480p)
+        "720p" -> stringResource(Copy.string.value_720p)
+        "1080p" -> stringResource(Copy.string.value_1080p)
+        else -> autoLabel
+    }
+    val fpsText = when (frameRate) {
+        "24" -> stringResource(Copy.string.value_24)
+        "30" -> stringResource(Copy.string.value_30)
+        "60" -> stringResource(Copy.string.value_60)
+        else -> autoLabel
+    }
+    val compactText = stringResource(Copy.string.value_format_compact, qualityText, fpsText)
+    val closedLabel = cameraFormatLabel(quality, frameRate, autoLabel) { _, _ -> compactText }
 
     val orientClick = {
         onInteract()
@@ -376,6 +419,34 @@ private fun CameraFormatMenu(
             menuWide = !menuWide
         }
     }
+
+    val ratios = if (isWide) {
+        listOf(
+            "16:9" to stringResource(Copy.string.value_ratio169),
+            "4:3" to stringResource(Copy.string.value_ratio43),
+            "2:1" to stringResource(Copy.string.value_ratio21),
+            "1:1" to stringResource(Copy.string.value_ratio11),
+        )
+    } else {
+        listOf(
+            "9:16" to stringResource(Copy.string.value_ratio916),
+            "3:4" to stringResource(Copy.string.value_ratio34),
+            "1:2" to stringResource(Copy.string.value_ratio12),
+            "1:1" to stringResource(Copy.string.value_ratio11),
+        )
+    }
+    val qualities = listOf(
+        "auto" to autoLabel,
+        "480p" to stringResource(Copy.string.value_480p),
+        "720p" to stringResource(Copy.string.value_720p),
+        "1080p" to stringResource(Copy.string.value_1080p),
+    )
+    val frameRates = listOf(
+        "auto" to autoLabel,
+        "24" to stringResource(Copy.string.value_24),
+        "30" to stringResource(Copy.string.value_30),
+        "60" to stringResource(Copy.string.value_60),
+    )
 
     Box(
         modifier
@@ -388,14 +459,16 @@ private fun CameraFormatMenu(
                 Box(
                     Modifier
                         .fillMaxSize()
-                        .clickable(role = Role.Button, onClick = onToggle),
+                        .semantics { contentDescription = formatDesc }
+                        .clickable(role = Role.Button, onClick = onToggle)
+                        .padding(horizontal = 4.dp),
                     contentAlignment = Alignment.Center,
                 ) {
                     BasicText(
                         closedLabel,
                         style = Theme.pageDetail.copy(
-                            color = Color.White,
-                            fontSize = 15.sp,
+                            color = Theme.text,
+                            fontSize = 12.sp,
                             fontWeight = FontWeight.Medium,
                             fontFeatureSettings = "tnum",
                         ),
@@ -404,58 +477,133 @@ private fun CameraFormatMenu(
                     )
                 }
             } else {
-                val row2 = if (isWide) listOf("16:9" to "16:9", "4:3" to "4:3") else listOf("9:16" to "9:16", "3:4" to "3:4")
-                val row3 = if (isWide) listOf("2:1" to "2:1", "1:1" to "1:1") else listOf("1:2" to "1:2", "1:1" to "1:1")
-                Column(Modifier.fillMaxSize()) {
-                    Row(Modifier.fillMaxWidth().weight(1f)) {
-                        val autoActive = ratio == "full" || ratio == "auto"
-                        RatioOptionCell(
-                            label = autoLabel,
-                            active = autoActive,
-                            modifier = Modifier.weight(1f).fillMaxHeight(),
-                            onClick = {
-                                onInteract()
-                                if (autoActive) onToggle() else Owlmic.post(AppMsg.Setting("camera.ratio", "full"))
-                            },
-                        )
-                        Box(Modifier.width(1.dp).fillMaxHeight().background(Color(0x1AFFFFFF)))
-                        Box(
-                            Modifier
-                                .weight(1f)
-                                .fillMaxHeight()
-                                .clickable(
-                                    role = Role.Button,
-                                    onClickLabel = stringResource(if (isWide) Copy.string.value_landscape else Copy.string.value_portrait),
-                                    onClick = orientClick,
-                                ),
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            Icon(
-                                Glyph.PHONE,
-                                Color(0xD9FFFFFF),
-                                null,
-                                Modifier.graphicsLayer { rotationZ = iconRot },
-                                size = 18.dp,
-                                stroke = 2.15f,
-                            )
+                Column(
+                    Modifier.fillMaxSize().padding(horizontal = 10.dp, vertical = 9.dp),
+                    verticalArrangement = Arrangement.SpaceBetween,
+                ) {
+                    Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                        Box(Modifier.fillMaxWidth().height(20.dp), contentAlignment = Alignment.CenterStart) {
+                            CompartmentLabel(stringResource(Copy.string.setting_camera_quality))
+                        }
+                        SegmentedTrack(qualities, quality) { key, active ->
+                            onInteract()
+                            if (active) onToggle() else Owlmic.post(AppMsg.Setting("camera.quality", key))
                         }
                     }
-                    listOf(row2, row3).forEach { rowItems ->
-                        Box(Modifier.fillMaxWidth().height(1.dp).background(Color(0x1AFFFFFF)))
-                        Row(Modifier.fillMaxWidth().weight(1f)) {
-                            rowItems.forEachIndexed { idx, (valKey, label) ->
-                                if (idx > 0) Box(Modifier.width(1.dp).fillMaxHeight().background(Color(0x1AFFFFFF)))
-                                val active = ratio == valKey
-                                RatioOptionCell(
-                                    label = label,
-                                    active = active,
-                                    modifier = Modifier.weight(1f).fillMaxHeight(),
-                                    onClick = {
+
+                    Box(Modifier.fillMaxWidth().height(1.dp).background(divider))
+
+                    Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                        val showFpsDesc = stringResource(Copy.string.camera_show_fps)
+                        Row(
+                            Modifier.fillMaxWidth().height(20.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                        ) {
+                            CompartmentLabel(stringResource(Copy.string.camera_fps_short))
+                            Row(
+                                Modifier
+                                    .semantics {
+                                        contentDescription = showFpsDesc
+                                        toggleableState = ToggleableState(showStats)
+                                    }
+                                    .clickable(
+                                        interactionSource = remember { MutableInteractionSource() },
+                                        indication = null,
+                                        role = Role.Switch,
+                                    ) {
                                         onInteract()
-                                        if (active) onToggle() else Owlmic.post(AppMsg.Setting("camera.ratio", valKey))
+                                        Owlmic.post(AppMsg.Setting("camera.showStats", if (showStats) "off" else "on"))
                                     },
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(5.dp),
+                            ) {
+                                BasicText(
+                                    stringResource(Copy.string.camera_show_short),
+                                    style = Theme.pageDetail.copy(
+                                        color = Theme.text.copy(alpha = 0.56f),
+                                        fontSize = 10.sp,
+                                        fontWeight = FontWeight.Medium,
+                                        lineHeight = 10.sp,
+                                    ),
+                                    maxLines = 1,
                                 )
+                                Switch(on = showStats, compact = true)
                             }
+                        }
+                        SegmentedTrack(frameRates, frameRate) { key, active ->
+                            onInteract()
+                            if (active) onToggle() else Owlmic.post(AppMsg.Setting("camera.frameRate", key))
+                        }
+                    }
+
+                    Box(Modifier.fillMaxWidth().height(1.dp).background(divider))
+
+                    Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                        Row(
+                            Modifier.fillMaxWidth().height(20.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                        ) {
+                            CompartmentLabel(stringResource(Copy.string.setting_camera_ratio))
+                            Row(
+                                Modifier
+                                    .height(18.dp)
+                                    .clip(RoundedCornerShape(6.dp))
+                                    .background(Theme.text.copy(alpha = 0.06f))
+                                    .padding(2.dp),
+                                horizontalArrangement = Arrangement.spacedBy(2.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                val autoActive = ratio == "full" || ratio == "auto"
+                                Box(
+                                    Modifier
+                                        .height(14.dp)
+                                        .clip(RoundedCornerShape(4.dp))
+                                        .background(if (autoActive) Theme.text else Color.Transparent)
+                                        .clickable(role = Role.Button) {
+                                            onInteract()
+                                            if (autoActive) onToggle() else Owlmic.post(AppMsg.Setting("camera.ratio", "full"))
+                                        }
+                                        .padding(horizontal = 6.dp),
+                                    contentAlignment = Alignment.Center,
+                                ) {
+                                    BasicText(
+                                        ratioAutoLabel,
+                                        style = Theme.pageDetail.copy(
+                                            color = if (autoActive) Theme.onContent else Theme.text.copy(alpha = 0.68f),
+                                            fontSize = 9.5.sp,
+                                            fontWeight = FontWeight.Medium,
+                                            lineHeight = 10.sp,
+                                        ),
+                                        maxLines = 1,
+                                    )
+                                }
+                                Box(
+                                    Modifier
+                                        .size(18.dp, 14.dp)
+                                        .clip(RoundedCornerShape(4.dp))
+                                        .clickable(
+                                            role = Role.Button,
+                                            onClickLabel = stringResource(Copy.string.camera_toggle_orientation),
+                                            onClick = orientClick,
+                                        ),
+                                    contentAlignment = Alignment.Center,
+                                ) {
+                                    Icon(
+                                        Glyph.PHONE,
+                                        Theme.text.copy(alpha = 0.78f),
+                                        null,
+                                        Modifier.graphicsLayer { rotationZ = iconRot },
+                                        size = 11.dp,
+                                        stroke = 2.15f,
+                                    )
+                                }
+                            }
+                        }
+                        SegmentedTrack(ratios, ratio) { key, active ->
+                            onInteract()
+                            if (active) onToggle() else Owlmic.post(AppMsg.Setting("camera.ratio", key))
                         }
                     }
                 }
@@ -466,34 +614,89 @@ private fun CameraFormatMenu(
 }
 
 @Composable
-private fun RatioOptionCell(label: String, active: Boolean, modifier: Modifier, onClick: () -> Unit) {
-    Box(
-        modifier
-            .background(if (active) Color.White else Color.Transparent)
-            .clickable(role = Role.Button, onClick = onClick),
-        contentAlignment = Alignment.Center,
+private fun CompartmentLabel(text: String) {
+    BasicText(
+        text.uppercase(),
+        style = Theme.pageDetail.copy(
+            color = Theme.text.copy(alpha = 0.42f),
+            fontSize = 9.5.sp,
+            fontWeight = FontWeight.SemiBold,
+            lineHeight = 10.sp,
+            letterSpacing = 0.7.sp,
+        ),
+        maxLines = 1,
+    )
+}
+
+@Composable
+private fun SegmentedTrack(
+    items: List<Pair<String, String>>,
+    activeKey: String,
+    onSelect: (key: String, active: Boolean) -> Unit,
+) {
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .height(27.dp)
+            .clip(RoundedCornerShape(8.dp))
+            .background(Theme.text.copy(alpha = 0.06f))
+            .padding(2.dp),
+        horizontalArrangement = Arrangement.spacedBy(2.dp),
     ) {
-        BasicText(
-            label,
-            style = Theme.pageDetail.copy(
-                color = if (active) Color.Black else Color(0xA6FFFFFF),
-                fontSize = 15.sp,
-                fontWeight = FontWeight.Medium,
-                fontFeatureSettings = "tnum",
-            ),
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
+        items.forEach { (key, label) ->
+            val active = activeKey == key
+            Box(
+                Modifier
+                    .weight(1f)
+                    .fillMaxHeight()
+                    .clip(RoundedCornerShape(6.dp))
+                    .background(if (active) Theme.text else Color.Transparent)
+                    .clickable(role = Role.Button) { onSelect(key, active) }
+                    .padding(horizontal = 2.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                BasicText(
+                    label,
+                    style = Theme.pageDetail.copy(
+                        color = if (active) Theme.onContent else Theme.text.copy(alpha = 0.68f),
+                        fontSize = 10.5.sp,
+                        fontWeight = FontWeight.Medium,
+                        lineHeight = 11.sp,
+                        fontFeatureSettings = "tnum",
+                    ),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+        }
     }
+}
+
+/** Bottom-right bare numeric FPS readout with hard 1px drop shadow and zero container. */
+@Composable
+private fun FpsBadge(fps: Int) {
+    val px = with(LocalDensity.current) { 1.dp.toPx() }
+    BasicText(
+        stringResource(Copy.string.value_fps_number, fps.toString()),
+        style = Theme.pageDetail.copy(
+            color = Theme.text,
+            fontSize = 13.sp,
+            fontWeight = FontWeight.SemiBold,
+            lineHeight = 13.sp,
+            fontFeatureSettings = "tnum",
+            shadow = Shadow(color = Theme.bg, offset = Offset(px, px), blurRadius = 0f),
+        ),
+        maxLines = 1,
+    )
 }
 
 /** Mirror and Flip buttons in Camera HUD (1.5x mobile scale). */
 @Composable
 private fun CamHudButton(glyph: Glyph, on: Boolean = false, label: String, onClick: () -> Unit) {
     val shape = RoundedCornerShape(12.dp)
-    val bg by animateColorAsState(if (on) Color.White else Color(0xBF000000), tween(Theme.STATE_MS), label = "camBtnBg")
-    val border by animateColorAsState(if (on) Color.White else Color(0x38FFFFFF), tween(Theme.STATE_MS), label = "camBtnBorder")
-    val fg by animateColorAsState(if (on) Color.Black else Color.White, tween(Theme.STATE_MS), label = "camBtnFg")
+    val bg by animateColorAsState(if (on) Theme.text else Theme.bg.copy(alpha = 0.75f), tween(Theme.STATE_MS), label = "camBtnBg")
+    val border by animateColorAsState(if (on) Theme.text else Theme.text.copy(alpha = 0.22f), tween(Theme.STATE_MS), label = "camBtnBorder")
+    val fg by animateColorAsState(if (on) Theme.onContent else Theme.text, tween(Theme.STATE_MS), label = "camBtnFg")
     Box(
         Modifier
             .size(Tokens.Phone.CAM_EXPAND_HEIGHT_DP.dp)

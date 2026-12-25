@@ -156,4 +156,17 @@ class ScreenModelTest {
             list.rows,
         )
     }
+
+    @Test
+    fun compactCameraFormatLabelAndDisplayedFps() {
+        val fmt: (String, String) -> String = { q, f -> "$q $f" }
+        assertEquals("Auto", cameraFormatLabel("auto", "auto", "Auto", fmt))
+        assertEquals("720p 60", cameraFormatLabel("720p", "60", "Auto", fmt))
+        assertEquals("1080p Auto", cameraFormatLabel("1080p", "auto", "Auto", fmt))
+        assertEquals("Auto 30", cameraFormatLabel("auto", "30", "Auto", fmt))
+
+        assertEquals(58, displayCameraFps(58, "60"))
+        assertEquals(30, displayCameraFps(0, "30"))
+        assertEquals(60, displayCameraFps(0, "auto"))
+    }
 }

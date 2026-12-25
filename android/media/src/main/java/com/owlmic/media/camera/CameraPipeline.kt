@@ -45,6 +45,7 @@ data class CameraConfig(
     val mirrorPreview: Boolean = false,
     val quality: String = "auto",
     val link: LinkKind = LinkKind.WIFI,
+    val autoFps: Boolean = false,
 )
 
 /**
@@ -63,6 +64,7 @@ class CameraPipeline(
     private val out: MediaOut,
     private val onFormat: (width: Int, height: Int, fps: Int) -> Unit,
     private val onHealth: (Health) -> Unit,
+    private val onFps: (fps: Int) -> Unit = {},
 ) {
     private val main = Handler(Looper.getMainLooper())
 
@@ -89,6 +91,7 @@ class CameraPipeline(
     private var optimizer: StreamOptimizer? = null
     private var activePlan: VideoPlan? = null
     @Volatile private var measuredOutFps: Int? = null
+    @Volatile private var lastReportedFps = 0
     private val encoderRestarts = RestartPolicy()
 
     /** Remembered while the camera is off, so the preview appears as soon as it starts. */
@@ -198,6 +201,10 @@ class CameraPipeline(
         val r = renderer ?: GlRenderer().also { gl ->
             gl.onOutputFps = { fpsSample ->
                 measuredOutFps = fpsSample
+                if (fpsSample != lastReportedFps) {
+                    lastReportedFps = fpsSample
+                    onFps(fpsSample)
+                }
                 if (out.videoCongested()) {
                     optimizer?.onCongested()?.let(::applyAdjustment)
                 }
@@ -217,7 +224,7 @@ class CameraPipeline(
             previous.plan.longSide != next.plan.longSide ||
             previous.plan.shortSide != next.plan.shortSide ||
             previous.ratio != next.ratio
-        val resetOpt = previous == null || previous.quality != next.quality || previous.plan.fps != next.plan.fps || previous.link != next.link
+        val resetOpt = previous == null || previous.quality != next.quality || previous.plan.fps != next.plan.fps || previous.autoFps != next.autoFps || previous.link != next.link
         val targetRot = targetRotationFor(next.orientation, rotation)
         if (!needsCamera && preview != null && preview?.targetRotation != targetRot) {
             pendingRot = targetRot
@@ -227,7 +234,7 @@ class CameraPipeline(
         r.handler.post {
             if (!needsCamera) {
                 if (resetOpt || optimizer == null) {
-                    val opt = StreamOptimizer(next.quality, next.plan.fps, next.link)
+                    val opt = StreamOptimizer(next.quality, next.plan.fps, next.link, next.autoFps)
                     opt.setThermal(thermal)
                     optimizer = opt
                     activePlan = opt.current
@@ -272,7 +279,7 @@ class CameraPipeline(
             provider.unbindAll()
             if (resetOpt) {
                 r.handler.post {
-                    val opt = StreamOptimizer(next.quality, next.plan.fps, next.link)
+                    val opt = StreamOptimizer(next.quality, next.plan.fps, next.link, next.autoFps)
                     opt.setThermal(thermal)
                     optimizer = opt
                     activePlan = opt.current
@@ -465,6 +472,7 @@ class CameraPipeline(
             optimizer = null
             activePlan = null
             measuredOutFps = null
+            lastReportedFps = 0
         }
         r.release()
     }

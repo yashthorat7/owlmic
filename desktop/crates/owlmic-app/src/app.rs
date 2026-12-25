@@ -744,11 +744,20 @@ mod tests {
 
     #[test]
     fn next_values_wrap_around() {
-        assert_eq!(next_value("camera.frameRate", "60").as_deref(), Some("24"));
         assert_eq!(
-            next_value("camera.frameRate", "bogus").as_deref(),
+            next_value("camera.frameRate", "auto").as_deref(),
             Some("24")
         );
+        assert_eq!(
+            next_value("camera.frameRate", "60").as_deref(),
+            Some("auto")
+        );
+        assert_eq!(
+            next_value("camera.frameRate", "bogus").as_deref(),
+            Some("auto")
+        );
+        assert_eq!(next_value("camera.showStats", "off").as_deref(), Some("on"));
+        assert_eq!(next_value("camera.showStats", "on").as_deref(), Some("off"));
         assert_eq!(next_value("nope", "x"), None);
     }
 

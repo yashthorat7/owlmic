@@ -187,3 +187,22 @@ fun previewTargetAspect(ratio: String, sideways: Boolean): Float? = when (ratio)
     "9:16" -> 9f / 16f
     else -> null
 }?.let { if (sideways) 1f / it else it }
+
+/** Compact top-left pill label: [autoLabel] when both axes are auto, else formatted via [compactFormat]. */
+fun cameraFormatLabel(
+    quality: String,
+    frameRate: String,
+    autoLabel: String,
+    compactFormat: (String, String) -> String,
+): String {
+    val qAuto = quality == "auto"
+    val fAuto = frameRate == "auto"
+    if (qAuto && fAuto) return autoLabel
+    val q = if (qAuto) autoLabel else quality
+    val f = if (fAuto) autoLabel else frameRate
+    return compactFormat(q, f)
+}
+
+/** Live measured FPS when available, otherwise the configured target cap (60 for auto) to avoid a 0 flash at start. */
+fun displayCameraFps(measuredFps: Int, frameRateSetting: String): Int =
+    if (measuredFps > 0) measuredFps else frameRateSetting.toIntOrNull() ?: 60

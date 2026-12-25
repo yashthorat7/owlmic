@@ -203,6 +203,46 @@ impl PanelState {
         self.is_on("camera.hidePreview", false)
     }
 
+    pub fn camera_show_stats(&self) -> bool {
+        self.is_on("camera.showStats", false)
+    }
+
+    pub fn camera_quality_value(&self) -> &'static str {
+        match self.value("camera.quality") {
+            "480p" => "480p",
+            "720p" => "720p",
+            "1080p" => "1080p",
+            _ => "auto",
+        }
+    }
+
+    pub fn camera_frame_rate_value(&self) -> &'static str {
+        match self.value("camera.frameRate") {
+            "24" => "24",
+            "30" => "30",
+            "60" => "60",
+            _ => "auto",
+        }
+    }
+
+    pub fn camera_format_label(&self) -> String {
+        let q = self.camera_quality_value();
+        let f = self.camera_frame_rate_value();
+        if q == "auto" && f == "auto" {
+            return m::VALUE_AUTO.to_owned();
+        }
+        let q_lbl = m::text(&format!("value.{q}")).unwrap_or(q);
+        let f_lbl = m::text(&format!("value.{f}")).unwrap_or(f);
+        fill(
+            m::VALUE_FORMAT_COMPACT,
+            &[("quality", q_lbl), ("fps", f_lbl)],
+        )
+    }
+
+    pub fn camera_fps_badge_text(fps: u32) -> String {
+        fill(m::VALUE_FPS_NUMBER, &[("fps", &fps.to_string())])
+    }
+
     pub fn camera_ratio_label(&self) -> &'static str {
         match self.value("camera.ratio") {
             "16:9" => "16:9",
@@ -449,6 +489,9 @@ impl PanelState {
                 };
                 Some(Action::Set("camera.ratio", val.to_string()))
             }
+            Target::Quality(q) => Some(Action::Set("camera.quality", q.to_string())),
+            Target::FrameRate(f) => Some(Action::Set("camera.frameRate", f.to_string())),
+            Target::ToggleShowStats => Some(Action::Cycle("camera.showStats")),
             Target::CamPreview => pairing("camera.hidePreview"),
             Target::Mirror => pairing("camera.mirror"),
             Target::Flip => pairing("camera.lens"),
@@ -594,6 +637,7 @@ fn rows(s: &PanelState) -> Vec<Row> {
         Row::header(m::SECTION_CAMERA),
         choice("camera.quality"),
         choice("camera.frameRate"),
+        choice("camera.showStats"),
     ]);
     out.extend([Row::header(m::SECTION_SPEAKER), choice("speaker.quietPc")]);
     out.push(Row::header(m::SECTION_CONNECTION));
@@ -838,5 +882,31 @@ mod tests {
         assert_eq!(s.click(Target::Camera), None);
         assert_eq!(s.click(Target::Mic), Some(Action::Pause(Which::Mic)));
         assert_eq!(s.click(Target::Refresh), Some(Action::Refresh));
+    }
+
+    #[test]
+    fn camera_format_label_and_fps_badge_follow_design_copy() {
+        let mut s = connected();
+        assert_eq!(s.camera_format_label(), "1080p Auto");
+        s.settings.insert("camera.frameRate".into(), "60".into());
+        assert_eq!(s.camera_format_label(), "1080p 60");
+        s.settings.insert("camera.quality".into(), "auto".into());
+        assert_eq!(s.camera_format_label(), "Auto 60");
+        s.settings.insert("camera.frameRate".into(), "auto".into());
+        assert_eq!(s.camera_format_label(), m::VALUE_AUTO);
+        assert_eq!(PanelState::camera_fps_badge_text(58), "58");
+        assert!(!s.camera_show_stats());
+        assert_eq!(
+            s.click(Target::ToggleShowStats),
+            Some(Action::Cycle("camera.showStats"))
+        );
+        assert_eq!(
+            s.click(Target::Quality("720p")),
+            Some(Action::Set("camera.quality", "720p".into()))
+        );
+        assert_eq!(
+            s.click(Target::FrameRate("30")),
+            Some(Action::Set("camera.frameRate", "30".into()))
+        );
     }
 }

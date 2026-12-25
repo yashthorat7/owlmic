@@ -29,5 +29,12 @@ class DesignTest {
         assertEquals(SettingsModel.ALL.size, SettingsModel.ALL.map { it.id }.toSet().size)
         assertEquals(Scope.PC, SettingsModel.find("speaker.quietPc")!!.scope)
         assertNull(SettingsModel.find("nothing"))
+        val frameRate = SettingsModel.find("camera.frameRate")!!
+        assertEquals("auto", frameRate.default)
+        assertEquals(listOf("auto", "24", "30", "60"), frameRate.values)
+        val showStats = SettingsModel.find("camera.showStats")!!
+        assertEquals("off", showStats.default)
+        assertEquals(listOf("off", "on"), showStats.values)
+        assertEquals(Scope.SHARED, showStats.scope)
     }
 }

@@ -462,6 +462,7 @@ struct UiAnim {
     quick_audio_t: Tween,
     iso_sw_t: Tween,
     norm_sw_t: Tween,
+    stats_sw_t: Tween,
     nr_drag_t: Tween,
     vol_drag_t: Tween,
     vol_live: f32,
@@ -574,6 +575,11 @@ impl UiAnim {
                 } else {
                     0.0
                 },
+                220,
+                Curve::EaseOut,
+            ),
+            stats_sw_t: Tween::settled(
+                if state.camera_show_stats() { 1.0 } else { 0.0 },
                 220,
                 Curve::EaseOut,
             ),
@@ -782,6 +788,11 @@ impl Panel {
             } else {
                 0.0
             });
+        self.anim.stats_sw_t.set(if self.state.camera_show_stats() {
+            1.0
+        } else {
+            0.0
+        });
         self.anim
             .nr_drag_t
             .set(if self.dragging == Some(DragFader::Nr) {
@@ -1580,6 +1591,12 @@ impl Panel {
                     self.cam_menu_wide = Some(!self.cam_wide());
                 }
             }
+            Target::Quality(_) | Target::FrameRate(_) | Target::ToggleShowStats => {
+                self.touch_cam_hud();
+                if let Some(action) = self.state.click(target) {
+                    (self.ui.on_action)(action);
+                }
+            }
             Target::CamPreview => {
                 self.cam_menu_open = false;
                 self.touch_cam_hud();
@@ -1766,10 +1783,13 @@ impl Panel {
         let bg = lerp_color(BLACK, on_fill, t);
         let border = lerp_color(off_border, on_fill, t);
         let knob = lerp_color(off_knob, BLACK, t);
-        let knob_x = lerp(rect.x + 3.0, rect.x + rect.w - 3.0 - 12.0, t);
+        let pad = 3.0;
+        let knob_d = (rect.h - 2.0 * pad).max(4.0);
+        let knob_r = knob_d / 2.0;
+        let knob_x = lerp(rect.x + pad, rect.x + rect.w - pad - knob_d, t);
         p.fill_rounded(rect, r, bg);
         p.stroke_rounded(rect, r, border, 1.0);
-        p.circle(knob_x + 6.0, rect.y + rect.h / 2.0, 6.0, knob);
+        p.circle(knob_x + knob_r, rect.y + r, knob_r, knob);
     }
 
     fn draw_hardware_fader(
@@ -2000,7 +2020,7 @@ impl Panel {
             let hud_layer = self.painter.push_layer(l::PLAYGROUND, hud_mul);
 
             let menu_rect = lerp_rect(l::CAM_MENU_BTN, l::CAM_EXPAND_MENU, menu_t);
-            let menu_radius = lerp(7.0, 10.0, menu_t);
+            let menu_radius = lerp(crate::panel::CAM_EXPAND_RADIUS_PX, 10.0, menu_t);
             let menu_bg =
                 if menu_t < 0.05 && self.is_hovered(Target::CamMenu) && self.hud_is_bright() {
                     BTN_HOVER
@@ -2015,41 +2035,215 @@ impl Panel {
                 menu_rect,
                 menu_radius,
                 menu_bg,
-                lerp(0.72, 0.94, menu_t),
+                lerp(0.74, 0.92, menu_t),
             );
 
             let cur_ratio = s.camera_ratio_label();
+            let cur_quality = s.camera_quality_value();
+            let cur_fps = s.camera_frame_rate_value();
+            let stats_on = s.camera_show_stats();
+            let stats_t = self.anim.stats_sw_t.now();
             if menu_t > 0.05 {
                 let grid_alpha = ((menu_t - 0.16) / 0.84).clamp(0.0, 1.0);
                 if grid_alpha > 0.01 {
                     let grid_layer = self.painter.push_layer(l::CAM_EXPAND_MENU, grid_alpha);
                     let cam_wide = self.cam_wide();
-                    let ratio_cells = if cam_wide {
-                        [
-                            (0, 0, "Auto"),
-                            (1, 0, "16:9"),
-                            (1, 1, "4:3"),
-                            (2, 0, "2:1"),
-                            (2, 1, "1:1"),
-                        ]
-                    } else {
-                        [
-                            (0, 0, "Auto"),
-                            (1, 0, "9:16"),
-                            (1, 1, "3:4"),
-                            (2, 0, "1:2"),
-                            (2, 1, "1:1"),
-                        ]
-                    };
-                    for (row, col, val) in ratio_cells {
-                        let r = l::cam_option_rect(row, col);
-                        let target = Target::Ratio(val);
-                        let sel = cur_ratio == val;
-                        let hov = menu_t > 0.9 && self.is_hovered(target);
+
+                    // Compartment 1: QUALITY header + inset segmented track
+                    let quality_hdr = Rect::new(
+                        l::CAM_MENU_INNER_X,
+                        l::CAM_QUALITY_HEADER_Y,
+                        l::CAM_MENU_INNER_W,
+                        l::CAM_HEADER_H,
+                    );
+                    self.painter.text(
+                        &crate::messages::SETTING_CAMERA_QUALITY.to_ascii_uppercase(),
+                        quality_hdr,
+                        Font::Caption,
+                        WHITE_45,
+                        Align::Left,
+                        false,
+                    );
+                    self.painter
+                        .fill_rounded_alpha(l::CAM_QUALITY_TRACK, 6.0, WHITE, 0.06);
+                    for (col, val) in l::CAM_QUALITIES.into_iter().enumerate() {
+                        let r = l::cam_segment_rect(l::CAM_QUALITY_TRACK, col);
+                        let sel = cur_quality == val;
+                        let hov = menu_t > 0.9 && self.is_hovered(Target::Quality(val));
                         if sel {
-                            self.painter.fill(r, WHITE);
+                            self.painter.fill_rounded(r, 4.0, WHITE);
                         } else if hov {
-                            self.painter.fill(r, ROW_HOVER);
+                            self.painter.fill_rounded_alpha(r, 4.0, WHITE, 0.08);
+                        }
+                        let lbl = crate::messages::text(&format!("value.{val}")).unwrap_or(val);
+                        self.painter.text(
+                            lbl,
+                            r,
+                            Font::Caption,
+                            if sel {
+                                BLACK
+                            } else if hov {
+                                WHITE
+                            } else {
+                                WHITE_65
+                            },
+                            Align::Center,
+                            false,
+                        );
+                    }
+
+                    self.painter.line(
+                        l::CAM_MENU_INNER_X,
+                        l::CAM_DIV1_Y,
+                        l::CAM_MENU_INNER_X + l::CAM_MENU_INNER_W,
+                        l::CAM_DIV1_Y,
+                        0x141414,
+                        1.0,
+                    );
+
+                    // Compartment 2: FPS header + inline Show switch + inset segmented track
+                    let fps_hdr = Rect::new(
+                        l::CAM_MENU_INNER_X,
+                        l::CAM_FPS_HEADER_Y,
+                        64.0,
+                        l::CAM_HEADER_H,
+                    );
+                    self.painter.text(
+                        crate::messages::CAMERA_FPS_SHORT,
+                        fps_hdr,
+                        Font::Caption,
+                        WHITE_45,
+                        Align::Left,
+                        false,
+                    );
+                    let hov_stats = menu_t > 0.9 && self.is_hovered(Target::ToggleShowStats);
+                    let show_lbl_rect = Rect::new(
+                        l::CAM_STATS_TOGGLE.x,
+                        l::CAM_STATS_TOGGLE.y,
+                        l::CAM_STATS_TOGGLE.w - 30.0,
+                        l::CAM_STATS_TOGGLE.h,
+                    );
+                    self.painter.text(
+                        crate::messages::CAMERA_SHOW_SHORT,
+                        show_lbl_rect,
+                        Font::Caption,
+                        if hov_stats || stats_on {
+                            WHITE
+                        } else {
+                            WHITE_60
+                        },
+                        Align::Right,
+                        false,
+                    );
+                    self.draw_owl_switch(l::CAM_STATS_SWITCH, stats_t, false);
+
+                    self.painter
+                        .fill_rounded_alpha(l::CAM_FPS_TRACK, 6.0, WHITE, 0.06);
+                    for (col, val) in l::CAM_FRAME_RATES.into_iter().enumerate() {
+                        let r = l::cam_segment_rect(l::CAM_FPS_TRACK, col);
+                        let sel = cur_fps == val;
+                        let hov = menu_t > 0.9 && self.is_hovered(Target::FrameRate(val));
+                        if sel {
+                            self.painter.fill_rounded(r, 4.0, WHITE);
+                        } else if hov {
+                            self.painter.fill_rounded_alpha(r, 4.0, WHITE, 0.08);
+                        }
+                        let lbl = crate::messages::text(&format!("value.{val}")).unwrap_or(val);
+                        self.painter.text(
+                            lbl,
+                            r,
+                            Font::Caption,
+                            if sel {
+                                BLACK
+                            } else if hov {
+                                WHITE
+                            } else {
+                                WHITE_65
+                            },
+                            Align::Center,
+                            false,
+                        );
+                    }
+
+                    self.painter.line(
+                        l::CAM_MENU_INNER_X,
+                        l::CAM_DIV2_Y,
+                        l::CAM_MENU_INNER_X + l::CAM_MENU_INNER_W,
+                        l::CAM_DIV2_Y,
+                        0x141414,
+                        1.0,
+                    );
+
+                    // Compartment 3: RATIO header + unified mini inset pill group + inset track
+                    let ratio_hdr = Rect::new(
+                        l::CAM_MENU_INNER_X,
+                        l::CAM_RATIO_HEADER_Y,
+                        96.0,
+                        l::CAM_HEADER_H,
+                    );
+                    self.painter.text(
+                        &crate::messages::SETTING_CAMERA_RATIO.to_ascii_uppercase(),
+                        ratio_hdr,
+                        Font::Caption,
+                        WHITE_45,
+                        Align::Left,
+                        false,
+                    );
+                    self.painter
+                        .fill_rounded_alpha(l::CAM_RATIO_ACTIONS, 5.0, WHITE, 0.06);
+                    let auto_sel = cur_ratio == "Auto";
+                    let auto_hov = menu_t > 0.9 && self.is_hovered(Target::Ratio("Auto"));
+                    if auto_sel {
+                        self.painter.fill_rounded(l::CAM_RATIO_AUTO_BTN, 3.0, WHITE);
+                    } else if auto_hov {
+                        self.painter
+                            .fill_rounded_alpha(l::CAM_RATIO_AUTO_BTN, 3.0, WHITE, 0.08);
+                    }
+                    self.painter.text(
+                        crate::messages::VALUE_RATIO_AUTO,
+                        l::CAM_RATIO_AUTO_BTN,
+                        Font::Caption,
+                        if auto_sel {
+                            BLACK
+                        } else if auto_hov {
+                            WHITE
+                        } else {
+                            WHITE_65
+                        },
+                        Align::Center,
+                        false,
+                    );
+
+                    let hov_o = menu_t > 0.9 && self.is_hovered(Target::CamOrient);
+                    if hov_o {
+                        self.painter
+                            .fill_rounded_alpha(l::CAM_ORIENT_BTN, 3.0, WHITE, 0.08);
+                    }
+                    let orient_fg = if hov_o { WHITE } else { WHITE_78 };
+                    self.painter.icon_rotated(
+                        icons::PHONE,
+                        l::CAM_ORIENT_BTN.x + l::CAM_ORIENT_BTN.w * 0.5,
+                        l::CAM_ORIENT_BTN.y + l::CAM_ORIENT_BTN.h * 0.5,
+                        10.0,
+                        orient_fg,
+                        self.anim.cam_orient_t.now() * 90.0,
+                    );
+
+                    self.painter
+                        .fill_rounded_alpha(l::CAM_RATIO_TRACK, 6.0, WHITE, 0.06);
+                    let ratios = if cam_wide {
+                        ["16:9", "4:3", "2:1", "1:1"]
+                    } else {
+                        ["9:16", "3:4", "1:2", "1:1"]
+                    };
+                    for (col, val) in ratios.into_iter().enumerate() {
+                        let r = l::cam_segment_rect(l::CAM_RATIO_TRACK, col);
+                        let sel = cur_ratio == val;
+                        let hov = menu_t > 0.9 && self.is_hovered(Target::Ratio(val));
+                        if sel {
+                            self.painter.fill_rounded(r, 4.0, WHITE);
+                        } else if hov {
+                            self.painter.fill_rounded_alpha(r, 4.0, WHITE, 0.08);
                         }
                         self.painter.text(
                             val,
@@ -2066,45 +2260,6 @@ impl Panel {
                             false,
                         );
                     }
-
-                    // Row 0 Col 1: Rotating phone symbol
-                    let hov_o = menu_t > 0.9 && self.is_hovered(Target::CamOrient);
-                    if hov_o {
-                        self.painter.fill(l::CAM_ORIENT_BTN, ROW_HOVER);
-                    }
-                    let orient_fg = if hov_o { WHITE } else { WHITE_65 };
-                    let cx = l::CAM_ORIENT_BTN.x + l::CAM_ORIENT_BTN.w * 0.5;
-                    let cy = l::CAM_ORIENT_BTN.y + l::CAM_ORIENT_BTN.h * 0.5;
-                    self.painter.icon_rotated(
-                        icons::PHONE,
-                        cx,
-                        cy,
-                        13.0,
-                        orient_fg,
-                        self.anim.cam_orient_t.now() * 90.0,
-                    );
-
-                    let col_x = l::CAM_EXPAND_MENU.x + l::CAM_EXPAND_MENU.w * 0.5;
-                    self.painter.line(
-                        col_x,
-                        l::CAM_EXPAND_MENU.y + 1.0,
-                        col_x,
-                        l::CAM_EXPAND_MENU.bottom() - 1.0,
-                        WHITE_10,
-                        1.0,
-                    );
-                    for row in 1..=2 {
-                        let div_y =
-                            l::CAM_EXPAND_MENU.y + row as f32 * (l::CAM_EXPAND_MENU.h / 3.0);
-                        self.painter.line(
-                            l::CAM_EXPAND_MENU.x + 1.0,
-                            div_y,
-                            l::CAM_EXPAND_MENU.right() - 1.0,
-                            div_y,
-                            WHITE_10,
-                            1.0,
-                        );
-                    }
                     self.painter.pop_layer(grid_layer);
                 }
             }
@@ -2112,8 +2267,9 @@ impl Panel {
             let closed_alpha = (1.0 - menu_t * 2.0).clamp(0.0, 1.0);
             if closed_alpha > 0.01 {
                 let closed_layer = self.painter.push_layer(l::CAM_MENU_BTN, closed_alpha);
+                let format_lbl = s.camera_format_label();
                 self.painter.text(
-                    cur_ratio,
+                    &format_lbl,
                     l::CAM_MENU_BTN,
                     Font::Caption,
                     WHITE,
@@ -2130,7 +2286,7 @@ impl Panel {
             self.painter.stroke_rounded(
                 menu_rect,
                 menu_radius,
-                lerp_color(WHITE_22, WHITE_36, menu_t),
+                lerp_color(WHITE_22, WHITE_28, menu_t),
                 1.0,
             );
 
@@ -2210,6 +2366,64 @@ impl Panel {
             );
 
             self.painter.pop_layer(hud_layer);
+
+            // Bottom-right bare numeric FPS readout with hard 1px 1px 0 #000 drop shadow; stays bright when HUD dims.
+            if cam_on && stats_on {
+                let live_fps = self.ui.preview.camera_fps();
+                let display_fps = if live_fps > 0 {
+                    live_fps
+                } else {
+                    match cur_fps {
+                        "24" => 24,
+                        "30" => 30,
+                        "60" => 60,
+                        _ => 0,
+                    }
+                };
+                let badge_alpha = (1.0 - dock_exp_t * 1.4).clamp(0.0, 1.0);
+                if display_fps > 0 && badge_alpha > 0.01 {
+                    let dy = dock_exp_t * 6.0;
+                    let badge_rect = Rect::new(
+                        l::CAM_FPS_BADGE.x,
+                        l::CAM_FPS_BADGE.y + dy,
+                        l::CAM_FPS_BADGE.w,
+                        l::CAM_FPS_BADGE.h,
+                    );
+                    let shadow_rect = Rect::new(
+                        badge_rect.x + 1.0,
+                        badge_rect.y + 1.0,
+                        badge_rect.w,
+                        badge_rect.h,
+                    );
+                    let badge_layer = self.painter.push_layer(
+                        Rect::new(
+                            badge_rect.x,
+                            badge_rect.y,
+                            badge_rect.w + 2.0,
+                            badge_rect.h + 2.0,
+                        ),
+                        badge_alpha,
+                    );
+                    let fps_text = PanelState::camera_fps_badge_text(display_fps);
+                    self.painter.text(
+                        &fps_text,
+                        shadow_rect,
+                        Font::Title,
+                        BLACK,
+                        Align::Right,
+                        false,
+                    );
+                    self.painter.text(
+                        &fps_text,
+                        badge_rect,
+                        Font::Title,
+                        WHITE,
+                        Align::Right,
+                        false,
+                    );
+                    self.painter.pop_layer(badge_layer);
+                }
+            }
 
             self.painter.pop_layer(pushed);
             if cam_clip {
@@ -3331,6 +3545,7 @@ mod tests {
             settings.insert("camera.quality".into(), "1080p".into());
             settings.insert("camera.frameRate".into(), "30".into());
             settings.insert("camera.ratio".into(), "Auto".into());
+            settings.insert("camera.showStats".into(), "off".into());
             settings.insert("camera.mirror".into(), "on".into());
             settings.insert("speaker.quietPc".into(), "on".into());
             settings.insert("link.usbDebugging".into(), "on".into());
@@ -3431,6 +3646,29 @@ mod tests {
                 Drawer::None,
                 true,
                 false,
+                false,
+                false,
+            ));
+
+            let mut menu_settings = settings.clone();
+            menu_settings.insert("camera.showStats".into(), "on".into());
+            states.push((
+                "09_camera_menu_stats.bmp",
+                PanelState {
+                    connection: Connection::Connected {
+                        phone: "Pixel 8".into(),
+                        link: LINK_USB_DEBUGGING,
+                        weak: false,
+                    },
+                    camera: Feature::On,
+                    settings: menu_settings,
+                    paired: true,
+                    version: "v1.0.0".into(),
+                    ..Default::default()
+                },
+                Drawer::None,
+                true,
+                true,
                 false,
                 false,
             ));

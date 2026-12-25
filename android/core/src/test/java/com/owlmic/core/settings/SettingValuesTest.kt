@@ -12,6 +12,8 @@ class SettingValuesTest {
     @Test
     fun defaultsCoverPhoneAndSharedSettingsOnly() {
         assertEquals("front", base.getValue("camera.lens").value)
+        assertEquals("auto", base.getValue("camera.frameRate").value)
+        assertEquals("off", base.getValue("camera.showStats").value)
         assertTrue("camera.orientation" in base)
         assertFalse("camera.framing" in base)
         assertFalse("speaker.quietPc" in base)

@@ -65,34 +65,101 @@ pub const MIC: Rect = BTN_MIC;
 pub const SPEAKER: Rect = BTN_SPK;
 pub const PHONE: Rect = PLAYGROUND;
 
-// Camera HUD Controls
+// Camera HUD 3-compartment layout (matching shared/design/prototype)
+pub const CAM_MENU_PAD_X: f32 = 8.0;
+pub const CAM_MENU_PAD_Y: f32 = 8.0;
+pub const CAM_HEADER_H: f32 = 18.0;
+pub const CAM_TRACK_H: f32 = 22.0;
+pub const CAM_TRACK_PAD: f32 = 2.0;
+pub const CAM_TRACK_GAP: f32 = 2.0;
 pub const CAM_MENU_BTN: Rect =
     Rect::new(10.0, 10.0, p::CAM_EXPAND_WIDTH_PX, p::CAM_EXPAND_HEIGHT_PX);
 pub const CAM_EXPAND_MENU: Rect = Rect::new(
     10.0,
     10.0,
     p::CAM_EXPAND_OPEN_WIDTH_PX,
-    p::CAM_EXPAND_HEIGHT_PX * 3.0,
+    p::CAM_EXPAND_OPEN_HEIGHT_PX,
+);
+pub const CAM_MENU_INNER_X: f32 = CAM_EXPAND_MENU.x + CAM_MENU_PAD_X;
+pub const CAM_MENU_INNER_W: f32 = CAM_EXPAND_MENU.w - 2.0 * CAM_MENU_PAD_X;
+
+pub const CAM_QUALITY_HEADER_Y: f32 = CAM_EXPAND_MENU.y + CAM_MENU_PAD_Y;
+pub const CAM_QUALITY_TRACK: Rect = Rect::new(
+    CAM_MENU_INNER_X,
+    CAM_QUALITY_HEADER_Y + CAM_HEADER_H + 3.0,
+    CAM_MENU_INNER_W,
+    CAM_TRACK_H,
+);
+
+pub const CAM_DIV1_Y: f32 = CAM_QUALITY_TRACK.bottom() + 4.5;
+pub const CAM_FPS_HEADER_Y: f32 = CAM_QUALITY_TRACK.bottom() + 9.0;
+pub const CAM_STATS_TOGGLE: Rect = Rect::new(
+    CAM_MENU_INNER_X + CAM_MENU_INNER_W - 70.0,
+    CAM_FPS_HEADER_Y,
+    70.0,
+    CAM_HEADER_H,
+);
+pub const CAM_STATS_SWITCH: Rect = Rect::new(
+    CAM_MENU_INNER_X + CAM_MENU_INNER_W - 26.0,
+    CAM_FPS_HEADER_Y + 2.0,
+    26.0,
+    14.0,
+);
+pub const CAM_FPS_TRACK: Rect = Rect::new(
+    CAM_MENU_INNER_X,
+    CAM_FPS_HEADER_Y + CAM_HEADER_H + 3.0,
+    CAM_MENU_INNER_W,
+    CAM_TRACK_H,
+);
+
+pub const CAM_DIV2_Y: f32 = CAM_FPS_TRACK.bottom() + 4.5;
+pub const CAM_RATIO_HEADER_Y: f32 = CAM_FPS_TRACK.bottom() + 9.0;
+pub const CAM_RATIO_ACTIONS: Rect = Rect::new(
+    CAM_MENU_INNER_X + CAM_MENU_INNER_W - 58.0,
+    CAM_RATIO_HEADER_Y + 1.0,
+    58.0,
+    16.0,
+);
+pub const CAM_RATIO_AUTO_BTN: Rect = Rect::new(
+    CAM_RATIO_ACTIONS.x + CAM_TRACK_PAD,
+    CAM_RATIO_ACTIONS.y + CAM_TRACK_PAD,
+    36.0,
+    CAM_RATIO_ACTIONS.h - 2.0 * CAM_TRACK_PAD,
 );
 pub const CAM_ORIENT_BTN: Rect = Rect::new(
-    CAM_EXPAND_MENU.x + CAM_EXPAND_MENU.w / 2.0,
-    CAM_EXPAND_MENU.y,
-    CAM_EXPAND_MENU.w / 2.0,
-    p::CAM_EXPAND_HEIGHT_PX,
+    CAM_RATIO_AUTO_BTN.right() + CAM_TRACK_GAP,
+    CAM_RATIO_ACTIONS.y + CAM_TRACK_PAD,
+    16.0,
+    CAM_RATIO_ACTIONS.h - 2.0 * CAM_TRACK_PAD,
 );
+pub const CAM_RATIO_TRACK: Rect = Rect::new(
+    CAM_MENU_INNER_X,
+    CAM_RATIO_HEADER_Y + CAM_HEADER_H + 3.0,
+    CAM_MENU_INNER_W,
+    CAM_TRACK_H,
+);
+
 pub const CAM_PREVIEW_BTN: Rect = Rect::new(CAM_MENU_BTN.right() + 6.0, 10.0, 25.0, 25.0);
 pub const CAM_PREVIEW_OPEN_BTN: Rect = Rect::new(CAM_EXPAND_MENU.right() + 6.0, 10.0, 25.0, 25.0);
 pub const CAM_MIRROR_BTN: Rect = Rect::new(246.0, 10.0, 25.0, 25.0);
 pub const CAM_FLIP_BTN: Rect = Rect::new(277.0, 10.0, 25.0, 25.0);
+pub const CAM_FPS_BADGE: Rect = Rect::new(
+    WIDTH - 12.0 - 32.0,
+    PLAYGROUND.bottom() - 10.0 - 18.0,
+    32.0,
+    18.0,
+);
 
-pub fn cam_option_rect(row: usize, col: usize) -> Rect {
-    let w = CAM_EXPAND_MENU.w / 2.0;
-    let h = CAM_EXPAND_MENU.h / 3.0;
+pub const CAM_QUALITIES: [&str; 4] = ["auto", "480p", "720p", "1080p"];
+pub const CAM_FRAME_RATES: [&str; 4] = ["auto", "24", "30", "60"];
+
+pub fn cam_segment_rect(track: Rect, col: usize) -> Rect {
+    let w = (track.w - 2.0 * CAM_TRACK_PAD - 3.0 * CAM_TRACK_GAP) / 4.0;
     Rect::new(
-        CAM_EXPAND_MENU.x + col as f32 * w,
-        CAM_EXPAND_MENU.y + row as f32 * h,
+        track.x + CAM_TRACK_PAD + col as f32 * (w + CAM_TRACK_GAP),
+        track.y + CAM_TRACK_PAD,
         w,
-        h,
+        track.h - 2.0 * CAM_TRACK_PAD,
     )
 }
 
@@ -296,6 +363,9 @@ pub enum Target {
     CamMenu,
     CamPreview,
     Ratio(&'static str),
+    Quality(&'static str),
+    FrameRate(&'static str),
+    ToggleShowStats,
     CamOrient,
     Mirror,
     Flip,
@@ -487,23 +557,34 @@ pub fn hit(screen: Screen, x: f32, y: f32) -> Option<Target> {
         } => {
             if cam_on {
                 if cam_menu {
-                    if cam_option_rect(0, 0).contains(x, y) {
+                    if CAM_RATIO_AUTO_BTN.contains(x, y) {
                         return Some(Target::Ratio("Auto"));
                     }
                     if CAM_ORIENT_BTN.contains(x, y) {
                         return Some(Target::CamOrient);
                     }
-                    let rows = if cam_wide {
-                        [["16:9", "4:3"], ["2:1", "1:1"]]
+                    let ratios = if cam_wide {
+                        ["16:9", "4:3", "2:1", "1:1"]
                     } else {
-                        [["9:16", "3:4"], ["1:2", "1:1"]]
+                        ["9:16", "3:4", "1:2", "1:1"]
                     };
-                    for (r_idx, row) in rows.iter().enumerate() {
-                        for (c_idx, &opt) in row.iter().enumerate() {
-                            if cam_option_rect(r_idx + 1, c_idx).contains(x, y) {
-                                return Some(Target::Ratio(opt));
-                            }
+                    for (col, &opt) in ratios.iter().enumerate() {
+                        if cam_segment_rect(CAM_RATIO_TRACK, col).contains(x, y) {
+                            return Some(Target::Ratio(opt));
                         }
+                    }
+                    for (col, &opt) in CAM_QUALITIES.iter().enumerate() {
+                        if cam_segment_rect(CAM_QUALITY_TRACK, col).contains(x, y) {
+                            return Some(Target::Quality(opt));
+                        }
+                    }
+                    for (col, &opt) in CAM_FRAME_RATES.iter().enumerate() {
+                        if cam_segment_rect(CAM_FPS_TRACK, col).contains(x, y) {
+                            return Some(Target::FrameRate(opt));
+                        }
+                    }
+                    if CAM_STATS_TOGGLE.contains(x, y) {
+                        return Some(Target::ToggleShowStats);
                     }
                     if CAM_EXPAND_MENU.contains(x, y) {
                         return Some(Target::CamMenu);
@@ -771,27 +852,73 @@ mod tests {
         assert_eq!(
             hit(
                 open_ratio_screen,
-                cam_option_rect(0, 0).x + 5.0,
-                cam_option_rect(0, 0).y + 5.0
+                CAM_RATIO_AUTO_BTN.x + 5.0,
+                CAM_RATIO_AUTO_BTN.y + 5.0
             ),
             Some(Target::Ratio("Auto"))
         );
         assert_eq!(
             hit(
                 open_ratio_screen,
-                cam_option_rect(2, 0).x + 5.0,
-                cam_option_rect(2, 0).y + 5.0
+                cam_segment_rect(CAM_RATIO_TRACK, 0).x + 5.0,
+                cam_segment_rect(CAM_RATIO_TRACK, 0).y + 5.0
             ),
-            Some(Target::Ratio("1:2"))
+            Some(Target::Ratio("9:16"))
         );
         assert_eq!(
             hit(
                 open_ratio_screen,
-                cam_option_rect(2, 1).x + 5.0,
-                cam_option_rect(2, 1).y + 5.0
+                cam_segment_rect(CAM_RATIO_TRACK, 3).x + 5.0,
+                cam_segment_rect(CAM_RATIO_TRACK, 3).y + 5.0
             ),
             Some(Target::Ratio("1:1"))
         );
+        assert_eq!(
+            hit(
+                open_ratio_screen,
+                cam_segment_rect(CAM_QUALITY_TRACK, 0).x + 5.0,
+                cam_segment_rect(CAM_QUALITY_TRACK, 0).y + 5.0
+            ),
+            Some(Target::Quality("auto"))
+        );
+        assert_eq!(
+            hit(
+                open_ratio_screen,
+                cam_segment_rect(CAM_QUALITY_TRACK, 2).x + 5.0,
+                cam_segment_rect(CAM_QUALITY_TRACK, 2).y + 5.0
+            ),
+            Some(Target::Quality("720p"))
+        );
+        assert_eq!(
+            hit(
+                open_ratio_screen,
+                cam_segment_rect(CAM_FPS_TRACK, 0).x + 5.0,
+                cam_segment_rect(CAM_FPS_TRACK, 0).y + 5.0
+            ),
+            Some(Target::FrameRate("auto"))
+        );
+        assert_eq!(
+            hit(
+                open_ratio_screen,
+                cam_segment_rect(CAM_FPS_TRACK, 3).x + 5.0,
+                cam_segment_rect(CAM_FPS_TRACK, 3).y + 5.0
+            ),
+            Some(Target::FrameRate("60"))
+        );
+        assert_eq!(
+            hit(
+                open_ratio_screen,
+                CAM_STATS_TOGGLE.x + 10.0,
+                CAM_STATS_TOGGLE.y + 5.0
+            ),
+            Some(Target::ToggleShowStats)
+        );
+        assert!(CAM_RATIO_TRACK.bottom() <= CAM_EXPAND_MENU.bottom());
+        assert!(CAM_EXPAND_MENU.bottom() <= WAVE_DOCK_DOCKED.y);
+        assert!(CAM_PREVIEW_OPEN_BTN.right() <= CAM_MIRROR_BTN.x);
+        assert!(WAVE_DOCK_DOCKED.right() <= CAM_FPS_BADGE.x);
+        assert!(CAM_FPS_BADGE.right() <= PLAYGROUND.right());
+        assert!(CAM_FPS_BADGE.bottom() <= PLAYGROUND.bottom());
         assert_eq!(
             hit(
                 cam_hud_screen,

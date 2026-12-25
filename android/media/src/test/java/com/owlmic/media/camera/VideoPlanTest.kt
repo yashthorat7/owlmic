@@ -313,4 +313,49 @@ class VideoPlanTest {
         assertEquals(720, opt.current.shortSide)
         assertEquals(30, opt.current.fps)
     }
+
+    @Test
+    fun streamOptimizerAllowsUsbAutoUpTo1080pAnd60Fps() {
+        var t = 10_000L
+        val opt = StreamOptimizer("auto", "auto", LinkKind.USB_DEBUGGING) { t }
+        assertEquals(1080, opt.current.shortSide)
+        assertEquals(60, opt.current.fps)
+
+        t += 2_000
+        opt.report(lossPct = 5.0, rttMs = 10)
+        assertEquals(30, opt.current.fps)
+        assertEquals(1080, opt.current.shortSide)
+
+        t += 2_000
+        opt.report(lossPct = 12.0, rttMs = 10, camDropPct = 15.0)
+        assertEquals(720, opt.current.shortSide)
+
+        repeat(8) {
+            t += 8_500
+            opt.report(lossPct = 0.0, rttMs = 5, camLossPct = 0.0, camFps = opt.current.fps, camDropPct = 0.0)
+        }
+        assertEquals(1080, opt.current.shortSide)
+        assertEquals(60, opt.current.fps)
+    }
+
+    @Test
+    fun streamOptimizerAutoFpsStepsDownOnThermalWhileFixedCapsRespectChoice() {
+        var t = 10_000L
+        val autoOpt = StreamOptimizer("auto", "auto", LinkKind.WIFI) { t }
+        assertEquals(720, autoOpt.current.shortSide)
+        assertEquals(60, autoOpt.current.fps)
+        assertEquals(30, autoOpt.setThermal(2)?.plan?.fps)
+        assertEquals(24, autoOpt.setThermal(3)?.plan?.fps)
+        autoOpt.setThermal(0)
+        repeat(6) {
+            t += 6_500
+            autoOpt.report(lossPct = 0.0, rttMs = 10, camLossPct = 0.0, camFps = autoOpt.current.fps, camDropPct = 0.0)
+        }
+        assertEquals(60, autoOpt.current.fps)
+
+        val fixedOpt = StreamOptimizer("720p", "30", LinkKind.USB_DEBUGGING) { t }
+        assertEquals(30, fixedOpt.current.fps)
+        assertNull(fixedOpt.setThermal(2))
+        assertEquals(24, fixedOpt.setThermal(3)?.plan?.fps)
+    }
 }

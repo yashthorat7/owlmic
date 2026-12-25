@@ -169,6 +169,7 @@ fun thermalFps(wanted: Int, thermalStatus: Int): Int = when {
 fun thermalPlan(plan: VideoPlan, thermalStatus: Int): VideoPlan =
     if (thermalStatus >= THERMAL_CRITICAL && plan.shortSide > 720) plan.copy(longSide = 1280, shortSide = 720, bitrate = plan.bitrate * 2 / 3) else plan
 
+private const val THERMAL_MODERATE = 2
 private const val THERMAL_SEVERE = 3
 private const val THERMAL_CRITICAL = 4
 
@@ -251,16 +252,30 @@ class StreamOptimizer(
     val quality: String,
     targetFps: Int,
     val link: LinkKind,
+    val autoFps: Boolean = false,
     private val now: () -> Long = System::currentTimeMillis,
 ) {
+    constructor(
+        quality: String,
+        frameRate: String,
+        link: LinkKind,
+        now: () -> Long = System::currentTimeMillis,
+    ) : this(
+        quality = quality,
+        targetFps = frameRate.toIntOrNull()?.coerceIn(24, 60) ?: 60,
+        link = link,
+        autoFps = frameRate == "auto",
+        now = now,
+    )
+
     private val requestedFps = targetFps.coerceIn(24, 60)
     private var thermalStatus = 0
 
-    // Ideal is 720p unless the user explicitly requested 1080p.
     private val startTier: Int = when (quality) {
         "360p" -> TIER_360
         "480p" -> TIER_480
         "1080p" -> TIER_1080
+        "auto" -> if (link.isCable) TIER_1080 else TIER_720
         else -> TIER_720
     }
     private val maxTierCeiling: Int = startTier
@@ -420,8 +435,11 @@ class StreamOptimizer(
         return false
     }
 
-    private fun effectiveMaxFps(): Int =
-        if (thermalStatus >= THERMAL_SEVERE) minOf(requestedFps, 24) else requestedFps
+    private fun effectiveMaxFps(): Int = when {
+        thermalStatus >= THERMAL_SEVERE -> minOf(requestedFps, 24)
+        autoFps && thermalStatus >= THERMAL_MODERATE -> minOf(requestedFps, 30)
+        else -> requestedFps
+    }
 
     private fun effectiveMaxTier(): Int =
         if (thermalStatus >= THERMAL_CRITICAL) minOf(maxTierCeiling, TIER_480) else maxTierCeiling

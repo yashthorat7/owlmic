@@ -53,6 +53,9 @@ sealed interface MediaEvent {
 
     /** The camera's encoder now makes [width]×[height] at [fps]: time for a STREAM_START. */
     class CameraFormat(val width: Int, val height: Int, val fps: Int) : MediaEvent
+
+    /** Measured camera output frame rate, emitted once per second only when it changes. */
+    class CameraFps(val fps: Int) : MediaEvent
 }
 
 /**
@@ -77,6 +80,7 @@ class MediaHub(
         context, router,
         onFormat = { w, h, fps -> emit(MediaEvent.CameraFormat(w, h, fps)) },
         onHealth = { emit(MediaEvent.Health(Feature.CAMERA, it)) },
+        onFps = { fps -> emit(MediaEvent.CameraFps(fps)) },
     )
     private val speaker = SpeakerPipeline(onHealth = { emit(MediaEvent.Health(Feature.SPEAKER, it)) }, farEnd)
     private var micOn = false

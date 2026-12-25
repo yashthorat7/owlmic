@@ -293,6 +293,7 @@ class AppHub(private val app: Application, private val onState: (AppState) -> Un
                     cameraPausedByPc = false
                     media.post(MediaMsg.Camera(null))
                     cameraFormat = null
+                    state = state.copy(cameraFps = 0, cameraHeight = 0)
                     link.post(LinkMsg.Send(StreamStop(Stream.CAMERA)))
                 }
                 Feature.SPEAKER -> {
@@ -358,12 +359,12 @@ class AppHub(private val app: Application, private val onState: (AppState) -> Un
 
     private fun cameraConfig(): CameraConfig {
         val s = state.settings
-        val fps = s["camera.frameRate"]?.toIntOrNull() ?: 60
-        val quality = s["camera.quality"] ?: "auto"
+        val frameRate = s["camera.frameRate"] ?: SettingsModel.find("camera.frameRate")?.default ?: "auto"
+        val quality = s["camera.quality"] ?: SettingsModel.find("camera.quality")?.default ?: "auto"
         val link = linkKind ?: LinkKind.WIFI
         return CameraConfig(
             lens = if ((s["camera.lens"] ?: SettingsModel.find("camera.lens")?.default) == "back") Lens.BACK else Lens.FRONT,
-            plan = StreamOptimizer(quality, fps, link).current,
+            plan = StreamOptimizer(quality, frameRate, link).current,
             orientation = when (s["camera.orientation"]) {
                 "landscape" -> Orientation.LANDSCAPE
                 "portrait" -> Orientation.PORTRAIT
@@ -373,6 +374,7 @@ class AppHub(private val app: Application, private val onState: (AppState) -> Un
             mirrorPreview = (s["camera.mirror"] ?: SettingsModel.find("camera.mirror")?.default) == "on",
             quality = quality,
             link = link,
+            autoFps = frameRate == "auto",
         )
     }
 
@@ -437,6 +439,8 @@ class AppHub(private val app: Application, private val onState: (AppState) -> Un
                 media.post(MediaMsg.Camera(null))
                 media.post(MediaMsg.Speaker(null, false, true))
                 speakerFormat = null
+                cameraFormat = null
+                state = state.copy(cameraFps = 0, cameraHeight = 0)
                 linkKind = null
                 pcId = null
                 settings.post(SettingsMsg.Use(null, false))
@@ -646,7 +650,7 @@ class AppHub(private val app: Application, private val onState: (AppState) -> Un
                 val changed = e.changed
                 if (changed.any { it.startsWith("mic.") } && running(state.mic)) media.post(MediaMsg.Mic(micConfig()))
                 if ("mic.isolation" in changed && state.speaker.isOn) startSpeaker()
-                if (changed.any { it.startsWith("camera.") && it != "camera.hidePreview" } && running(state.camera)) media.post(MediaMsg.Camera(cameraConfig()))
+                if (changed.any { it.startsWith("camera.") && it != "camera.hidePreview" && it != "camera.showStats" } && running(state.camera)) media.post(MediaMsg.Camera(cameraConfig()))
                 if (changed.any { it.startsWith("link.") }) {
                     val allowed = LinkKind.entries.filter { k ->
                         state.settings[
@@ -670,7 +674,16 @@ class AppHub(private val app: Application, private val onState: (AppState) -> Un
         when (e) {
             is MediaEvent.CameraFormat -> {
                 cameraFormat = Triple(e.width, e.height, e.fps)
+                state = state.copy(
+                    cameraHeight = minOf(e.width, e.height),
+                    cameraFps = if (state.cameraFps == 0) e.fps else state.cameraFps,
+                )
                 sendCameraFormat(e.width, e.height, e.fps)
+            }
+            is MediaEvent.CameraFps -> {
+                if (state.camera.isOn && state.cameraFps != e.fps) {
+                    state = state.copy(cameraFps = e.fps)
+                }
             }
             is MediaEvent.Health -> {
                 val v = state.feature(e.feature)
@@ -687,7 +700,11 @@ class AppHub(private val app: Application, private val onState: (AppState) -> Un
                     // Given up: let go of the hardware. The tile says to tap to try again.
                     when (e.feature) {
                         Feature.MIC -> media.post(MediaMsg.Mic(null))
-                        Feature.CAMERA -> media.post(MediaMsg.Camera(null))
+                        Feature.CAMERA -> {
+                            media.post(MediaMsg.Camera(null))
+                            cameraFormat = null
+                            state = state.copy(cameraFps = 0, cameraHeight = 0)
+                        }
                         Feature.SPEAKER -> media.post(MediaMsg.Speaker(null, false, true))
                     }
                     if (e.feature != Feature.SPEAKER) link.post(LinkMsg.Send(StreamStop(if (e.feature == Feature.MIC) Stream.MIC else Stream.CAMERA)))

@@ -105,6 +105,10 @@ data class AppState(
     val tetherHint: Boolean = false,
     /** Permissions Owlmic has asked for at least once, so a refusal for good is told apart from a first ask. */
     val askedPermissions: Set<String> = emptySet(),
+    /** Live measured camera output frame rate (0 when camera is off or warming up). */
+    val cameraFps: Int = 0,
+    /** Active encoded camera short side in pixels (0 when camera is off). */
+    val cameraHeight: Int = 0,
     /** The worst health the hubs reported in the last second (section 11.2, rule 4). */
     val health: Health = Health.Ok,
 ) {

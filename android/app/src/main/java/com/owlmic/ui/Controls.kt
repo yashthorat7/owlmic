@@ -250,23 +250,28 @@ fun SettingToggle(state: AppState, id: String, label: Int, enabled: Boolean = tr
 
 /** On: white pill and black thumb at the end. Off: black pill and dim white thumb at start. */
 @Composable
-fun Switch(on: Boolean) {
+fun Switch(on: Boolean, compact: Boolean = false) {
     val ease = CubicBezierEasing(0.22f, 1f, 0.36f, 1f)
-    val at by animateDpAsState(if (on) 18.dp else 0.dp, tween(220, easing = ease), label = "switch")
-    val trackBg by animateColorAsState(if (on) Color.White else Theme.bg, tween(Theme.STATE_MS), label = "switchTrackBg")
-    val trackBorder by animateColorAsState(if (on) Color.White else Theme.chipOnEdge, tween(Theme.STATE_MS), label = "switchTrackBorder")
+    val trackW = if (compact) 28.dp else 38.dp
+    val trackH = if (compact) 16.dp else 20.dp
+    val thumb = if (compact) 10.dp else 14.dp
+    val inset = 2.dp
+    val travel = trackW - thumb - inset * 2 - 2.dp
+    val at by animateDpAsState(if (on) travel else 0.dp, tween(220, easing = ease), label = "switch")
+    val trackBg by animateColorAsState(if (on) Theme.text else Theme.bg, tween(Theme.STATE_MS), label = "switchTrackBg")
+    val trackBorder by animateColorAsState(if (on) Theme.text else Theme.chipOnEdge, tween(Theme.STATE_MS), label = "switchTrackBorder")
     val thumbBg by animateColorAsState(if (on) Theme.onContent else Theme.text2, tween(Theme.STATE_MS), label = "switchThumbBg")
     Box(
         Modifier
-            .size(38.dp, 20.dp)
+            .size(trackW, trackH)
             .clip(CircleShape)
             .background(trackBg)
             .border(1.dp, trackBorder, CircleShape),
     ) {
         Box(
             Modifier
-                .offset { IntOffset((2.dp + at).roundToPx(), 2.dp.roundToPx()) }
-                .size(14.dp)
+                .offset { IntOffset((inset + at).roundToPx(), inset.roundToPx()) }
+                .size(thumb)
                 .clip(CircleShape)
                 .background(thumbBg),
         )
