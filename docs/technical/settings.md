@@ -27,13 +27,14 @@ All setting keys, allowable value enums, scopes, and target UI visibility rules 
 | `mic.isolation` | `on`, `off` | `on` | shared | phone, pc | Keeps the Speaker's sound out of the mic: Android's echo canceller in communication mode (refreshing on headset plug/unplug), with the phone's own echo suppressor behind it |
 | `mic.autoLevel` | `on`, `off` | `on` | shared | phone, pc | The PC's eased speech normalization (AGC, -20 to +36 dB): keeps the voice at one steady loudness from near or far |
 | `camera.lens` | `back`, `front` | `front` | shared | phone, pc | Active camera lens |
-| `camera.quality` | `auto`, `480p`, `720p`, `1080p` | `auto` | shared | phone, pc | Video streaming resolution |
-| `camera.frameRate` | `24`, `30`, `60` | `60` | shared | phone, pc | Video capture frame rate |
+| `camera.quality` | `auto`, `480p`, `720p`, `1080p` | `auto` | shared | phone, pc | Video streaming resolution (`auto` targets up to `1080p` on USB and `720p` on Wi-Fi) |
+| `camera.frameRate` | `auto`, `24`, `30`, `60` | `auto` | shared | phone, pc | Video capture frame rate (`auto` adapts smoothly up to 60 fps under load and heat) |
 | `camera.orientation` | `auto`, `landscape`, `portrait` | `auto` | shared | phone | Camera sensor orientation lock |
 | `camera.ratio` | `full`, `16:9`, `4:3`, `2:1`, `1:1`, `1:2`, `3:4`, `9:16` | `full` | shared | phone, pc | Shape of the picture the PC receives: the sensor's whole frame, or a crop the user picks |
 | `camera.framing` | `fill`, `fit` | `fit` | pc | pc | How the PC's 16:9 virtual camera shows a picture of another shape: `fit` (the default) shows all of it with bars, `fill` crops it |
 | `camera.mirror` | `off`, `on` | `on` | shared | phone, pc | Horizontal video mirroring synced between phone preview and PC preview/virtual camera |
 | `camera.hidePreview` | `off`, `on` | `off` | shared | phone, pc | Hides local camera preview on phone and PC while keeping the stream active |
+| `camera.showStats` | `off`, `on` | `off` | shared | phone, pc | Displays a minimal numeric-only live FPS readout in the bottom-right corner of the camera preview |
 | `speaker.quietPc` | `on`, `off` | `on` | pc | pc | Mute PC physical speakers during loopback |
 | `link.usbDebugging` | `on`, `off` | `on` | shared | phone, pc | Allow Level 1 ADB transport |
 | `link.usbTethering` | `on`, `off` | `on` | shared | phone, pc | Allow Level 2 USB tethering transport |

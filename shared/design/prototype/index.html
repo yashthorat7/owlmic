@@ -283,47 +283,79 @@
                       id="m-camHud"
                       class="cam-hud is-quiet absolute top-3 left-3 right-3 z-[8] flex items-start justify-between pointer-events-none"
                     >
-                      <!-- Compact Single Button Expandable Dropdown: 2x3 Ratio & Orientation + Preview Toggle -->
+                      <!-- Compact Single Button Expandable Dropdown: 3-compartment Camera Format Menu + Preview Toggle -->
                       <div class="flex items-start gap-1.5 pointer-events-auto">
                         <div id="m-camMenuBox" class="cam-expand">
                           <button
                             id="m-btnCamMenu"
                             class="cam-closed-btn tabular-nums text-[11px] font-medium text-white cursor-pointer"
-                            aria-label="Camera ratio settings"
+                            aria-label="Camera format settings"
                           >
                             <span
-                              id="m-camRatioLabel"
+                              id="m-camFormatLabel"
                               class="whitespace-nowrap font-medium"
                               >Auto</span
                             >
                           </button>
-                          <div class="cam-options-grid overflow-hidden">
-                            <div
-                              class="grid grid-cols-2 divide-x divide-white/10 border-b border-white/10"
-                            >
-                              <div id="m-camAutoSlot"></div>
-                              <button
-                                id="m-btnCamOrient"
-                                class="h-full flex items-center justify-center text-white/80 hover:bg-white/5 hover:text-white cursor-pointer transition-colors"
-                                aria-label="Toggle orientation"
-                              >
-                                <img
-                                  id="m-camOrientIc"
-                                  src="../../assets/icons/phone.svg"
-                                  class="cam-orient-ic w-[14px] h-[14px] owl-icon"
-                                  alt="Orientation"
-                                  data-icon="phone"
-                                />
-                              </button>
+                          <div class="cam-options-panel">
+                            <div class="cam-group">
+                              <div class="cam-group-head">
+                                <span class="cam-group-label">Quality</span>
+                              </div>
+                              <div
+                                id="m-camQualityRow"
+                                class="cam-seg-track"
+                              ></div>
                             </div>
-                            <div
-                              id="m-camRatioRow1"
-                              class="grid grid-cols-2 divide-x divide-white/10 border-b border-white/10"
-                            ></div>
-                            <div
-                              id="m-camRatioRow2"
-                              class="grid grid-cols-2 divide-x divide-white/10"
-                            ></div>
+                            <div class="cam-group-divider"></div>
+                            <div class="cam-group">
+                              <div class="cam-group-head">
+                                <span class="cam-group-label">FPS</span>
+                                <button
+                                  id="m-camStatsToggle"
+                                  class="cam-stats-inline"
+                                  aria-label="Show FPS"
+                                  aria-pressed="false"
+                                >
+                                  <span class="cam-stats-label">Show</span>
+                                  <span
+                                    id="m-camStatsSw"
+                                    class="owl-switch cam-switch"
+                                    aria-hidden="true"
+                                  ></span>
+                                </button>
+                              </div>
+                              <div
+                                id="m-camFpsRow"
+                                class="cam-seg-track"
+                              ></div>
+                            </div>
+                            <div class="cam-group-divider"></div>
+                            <div class="cam-group">
+                              <div class="cam-group-head">
+                                <span class="cam-group-label">Ratio</span>
+                                <div class="cam-group-actions">
+                                  <div id="m-camAutoSlot"></div>
+                                  <button
+                                    id="m-btnCamOrient"
+                                    class="cam-orient-pill"
+                                    aria-label="Toggle orientation"
+                                  >
+                                    <img
+                                      id="m-camOrientIc"
+                                      src="../../assets/icons/phone.svg"
+                                      class="cam-orient-ic w-[11px] h-[11px] owl-icon"
+                                      alt="Orientation"
+                                      data-icon="phone"
+                                    />
+                                  </button>
+                                </div>
+                              </div>
+                              <div
+                                id="m-camRatioRow"
+                                class="cam-seg-track"
+                              ></div>
+                            </div>
                           </div>
                         </div>
                         <button
@@ -368,6 +400,14 @@
                           />
                         </button>
                       </div>
+                    </div>
+
+                    <div
+                      id="m-camFpsBadge"
+                      class="cam-fps-badge tabular-nums"
+                      aria-label="FPS"
+                    >
+                      60
                     </div>
                   </div>
 
@@ -934,47 +974,70 @@
                 id="p-camHud"
                 class="cam-hud is-quiet absolute top-2.5 left-2.5 right-2.5 z-[8] flex items-start justify-between pointer-events-none"
               >
-                <!-- Compact Single Button Expandable Dropdown: 2x3 Ratio & Orientation + Preview Toggle -->
+                <!-- Compact Single Button Expandable Dropdown: 3-compartment Camera Format Menu + Preview Toggle -->
                 <div class="flex items-start gap-1.5 pointer-events-auto">
                   <div id="p-camMenuBox" class="cam-expand">
                     <button
                       id="p-btnCamMenu"
                       class="cam-closed-btn tabular-nums text-[10px] font-medium text-white cursor-pointer"
-                      aria-label="Camera ratio settings"
+                      aria-label="Camera format settings"
                     >
                       <span
-                        id="p-camRatioLabel"
+                        id="p-camFormatLabel"
                         class="whitespace-nowrap font-medium"
                         >Auto</span
                       >
                     </button>
-                    <div class="cam-options-grid overflow-hidden">
-                      <div
-                        class="grid grid-cols-2 divide-x divide-white/10 border-b border-white/10"
-                      >
-                        <div id="p-camAutoSlot"></div>
-                        <button
-                          id="p-btnCamOrient"
-                          class="h-full flex items-center justify-center text-white/80 hover:bg-white/5 hover:text-white cursor-pointer transition-colors"
-                          aria-label="Toggle orientation"
-                        >
-                          <img
-                            id="p-camOrientIc"
-                            src="../../assets/icons/phone.svg"
-                            class="cam-orient-ic w-[12px] h-[12px] owl-icon"
-                            alt="Orientation"
-                            data-icon="phone"
-                          />
-                        </button>
+                    <div class="cam-options-panel">
+                      <div class="cam-group">
+                        <div class="cam-group-head">
+                          <span class="cam-group-label">Quality</span>
+                        </div>
+                        <div id="p-camQualityRow" class="cam-seg-track"></div>
                       </div>
-                      <div
-                        id="p-camRatioRow1"
-                        class="grid grid-cols-2 divide-x divide-white/10 border-b border-white/10"
-                      ></div>
-                      <div
-                        id="p-camRatioRow2"
-                        class="grid grid-cols-2 divide-x divide-white/10"
-                      ></div>
+                      <div class="cam-group-divider"></div>
+                      <div class="cam-group">
+                        <div class="cam-group-head">
+                          <span class="cam-group-label">FPS</span>
+                          <button
+                            id="p-camStatsToggle"
+                            class="cam-stats-inline"
+                            aria-label="Show FPS"
+                            aria-pressed="false"
+                          >
+                            <span class="cam-stats-label">Show</span>
+                            <span
+                              id="p-camStatsSw"
+                              class="owl-switch cam-switch"
+                              aria-hidden="true"
+                            ></span>
+                          </button>
+                        </div>
+                        <div id="p-camFpsRow" class="cam-seg-track"></div>
+                      </div>
+                      <div class="cam-group-divider"></div>
+                      <div class="cam-group">
+                        <div class="cam-group-head">
+                          <span class="cam-group-label">Ratio</span>
+                          <div class="cam-group-actions">
+                            <div id="p-camAutoSlot"></div>
+                            <button
+                              id="p-btnCamOrient"
+                              class="cam-orient-pill"
+                              aria-label="Toggle orientation"
+                            >
+                              <img
+                                id="p-camOrientIc"
+                                src="../../assets/icons/phone.svg"
+                                class="cam-orient-ic w-[10px] h-[10px] owl-icon"
+                                alt="Orientation"
+                                data-icon="phone"
+                              />
+                            </button>
+                          </div>
+                        </div>
+                        <div id="p-camRatioRow" class="cam-seg-track"></div>
+                      </div>
                     </div>
                   </div>
                   <button
@@ -1017,6 +1080,14 @@
                     />
                   </button>
                 </div>
+              </div>
+
+              <div
+                id="p-camFpsBadge"
+                class="cam-fps-badge tabular-nums"
+                aria-label="FPS"
+              >
+                60
               </div>
             </div>
 

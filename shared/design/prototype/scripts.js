@@ -29,6 +29,8 @@
       Bluetooth: "bluetooth",
       Disconnected: "globe",
     },
+    qualities: ["Auto", "480p", "720p", "1080p"],
+    frameRates: ["Auto", "24", "30", "60"],
     ratios: {
       Auto: 0,
       "16:9": 16 / 9,
@@ -85,9 +87,10 @@
     mic: false,
     speaker: false,
     lens: "Front",
-    quality: "FHD",
-    fps: "60",
+    quality: "Auto",
+    fps: "Auto",
     ratio: "Auto",
+    showStats: false,
     mirror: true,
     camHidden: false,
     nr: 5,
@@ -160,42 +163,76 @@
     return state.phone.isLandscape;
   };
   let bindRatioBtns = () => {};
+  let bindFormatBtns = () => {};
+  const formatCamLabel = () => {
+    if (state.quality === "Auto" && state.fps === "Auto") return "Auto";
+    return `${state.quality} ${state.fps}`;
+  };
+  const targetFpsValue = () => {
+    if (state.fps !== "Auto") return Number(state.fps) || 60;
+    return activeLink() === "Bluetooth" ? 30 : 60;
+  };
+  let liveFps = 60;
+  let lastFpsSample = 0;
+  const syncFpsBadges = () => {
+    const num = String(liveFps);
+    const mBadge = $("m-camFpsBadge");
+    const pBadge = $("p-camFpsBadge");
+    mBadge.textContent = num;
+    pBadge.textContent = num;
+    const show = Boolean(state.camera && state.showStats);
+    mBadge.classList.toggle("is-visible", show);
+    pBadge.classList.toggle("is-visible", show);
+    mBadge.classList.toggle("is-tucked", show && state.mic && state.phone.dockOpen);
+    pBadge.classList.toggle("is-tucked", show && state.mic && state.pc.dockOpen);
+  };
   const syncRatioMenus = () => {
     const wide = ratioIsWide();
-    const row1 = wide ? ["16:9", "4:3"] : ["9:16", "3:4"];
-    const row2 = wide ? ["2:1", "1:1"] : ["1:2", "1:1"];
+    const ratios = wide
+      ? ["16:9", "4:3", "2:1", "1:1"]
+      : ["9:16", "3:4", "1:2", "1:1"];
     [
       ["phone", "m", "text-[11px]"],
       ["pc", "p", "text-[10px]"],
     ].forEach(([side, pfx, sz]) => {
       const autoSlot = $(`${pfx}-camAutoSlot`);
-      const r1 = $(`${pfx}-camRatioRow1`);
-      const r2 = $(`${pfx}-camRatioRow2`);
-      const btns1 = r1.querySelectorAll("button");
+      const rRow = $(`${pfx}-camRatioRow`);
+      const qRow = $(`${pfx}-camQualityRow`);
+      const fRow = $(`${pfx}-camFpsRow`);
+      const rBtns = rRow.querySelectorAll("button");
       if (
         !autoSlot.firstElementChild ||
-        btns1.length !== 2 ||
-        btns1[0].dataset.ratio !== row1[0]
+        rBtns.length !== 4 ||
+        rBtns[0].dataset.ratio !== ratios[0]
       ) {
         autoSlot.innerHTML = buildCamBtns(
           ["Auto"],
           "data-ratio",
-          `js-${pfx}-ratio`,
-          `${sz} w-full h-full`,
+          `js-${pfx}-ratio cam-auto-pill`,
+          "",
         );
-        r1.innerHTML = buildCamBtns(
-          row1,
+        rRow.innerHTML = buildCamBtns(
+          ratios,
           "data-ratio",
-          `js-${pfx}-ratio`,
-          `${sz} h-full`,
-        );
-        r2.innerHTML = buildCamBtns(
-          row2,
-          "data-ratio",
-          `js-${pfx}-ratio`,
+          `js-${pfx}-ratio cam-seg-btn`,
           `${sz} h-full`,
         );
         bindRatioBtns(side, pfx);
+      }
+      if (!qRow.firstElementChild || !fRow.firstElementChild) {
+        qRow.innerHTML = buildCamBtns(
+          CFG.qualities,
+          "data-quality",
+          `js-${pfx}-quality cam-seg-btn`,
+          `${sz} h-full`,
+        );
+        fRow.innerHTML = buildCamBtns(
+          CFG.frameRates,
+          "data-fps",
+          `js-${pfx}-fps cam-seg-btn`,
+          `${sz} h-full`,
+        );
+        bindFormatBtns(side, pfx);
       }
     });
   };
@@ -864,6 +901,14 @@
         if (blink >= 1) nextBlink = 140 + Math.random() * 140;
       } else if (blink > 0) blink = Math.max(0, blink - 0.22);
       renderCamerasNow();
+      const now = performance.now();
+      if (now - lastFpsSample >= 500) {
+        lastFpsSample = now;
+        const tgt = targetFpsValue();
+        const wobble = Math.random() < 0.28 ? -1 : Math.random() < 0.08 ? -2 : 0;
+        liveFps = Math.max(1, tgt + wobble);
+        if (state.showStats) syncFpsBadges();
+      }
     }
 
     if (ok && state.mic) {
@@ -1180,13 +1225,7 @@
 
   const setOptionActive = (nodes, matchVal, key) =>
     nodes.forEach((b) => {
-      const a = b.dataset[key] === matchVal;
-      b.classList.toggle("bg-white", a);
-      b.classList.toggle("text-black", a);
-      b.classList.toggle("font-medium", true);
-      b.classList.toggle("text-white/65", !a);
-      b.classList.toggle("hover:bg-white/5", !a);
-      b.classList.toggle("hover:text-white", !a);
+      b.classList.toggle("is-active", b.dataset[key] === matchVal);
     });
 
   // ===================== MASTER RENDER =====================
@@ -1236,12 +1275,8 @@
       });
     }
 
-    const qDisp =
-      state.quality === "480p"
-        ? "480p"
-        : state.quality === "HD"
-          ? "720p"
-          : "1080p";
+    const qDisp = state.quality === "Auto" ? "Auto" : state.quality;
+    const fmtLabel = formatCamLabel();
     const pending = Boolean(
       state.pairingRequest && avail && !state.phoneBlocked && !state.pcBlocked,
     );
@@ -1286,7 +1321,7 @@
     const wideRot = ratioIsWide() ? "rotate(90deg)" : "rotate(0deg)";
     $("m-camHud").classList.toggle("is-quiet", !mHudOn);
     $("m-camMenuBox").classList.toggle("is-open", state.phone.camMenu);
-    $("m-camRatioLabel").textContent = state.ratio;
+    $("m-camFormatLabel").textContent = fmtLabel;
     $("m-btnPreview").classList.toggle("is-on", state.camHidden);
     $("m-btnPreview").setAttribute(
       "aria-label",
@@ -1303,6 +1338,13 @@
     $("m-btnMirror").classList.toggle("is-on", state.mirror);
     $("m-camOrientIc").style.transform = wideRot;
     setOptionActive($$(".js-m-ratio"), state.ratio, "ratio");
+    setOptionActive($$(".js-m-quality"), state.quality, "quality");
+    setOptionActive($$(".js-m-fps"), state.fps, "fps");
+    $("m-camStatsToggle").setAttribute(
+      "aria-pressed",
+      state.showStats ? "true" : "false",
+    );
+    $("m-camStatsSw").classList.toggle("is-on", state.showStats);
 
     renderWaveDock($("m-waveDock"), $("m-micQuick"), state.phone);
     renderConnRow("phone", avail, link);
@@ -1372,7 +1414,7 @@
       (state.camera && state.mic && state.pc.dockOpen);
     $("p-camHud").classList.toggle("is-quiet", !pHudOn);
     $("p-camMenuBox").classList.toggle("is-open", state.pc.camMenu);
-    $("p-camRatioLabel").textContent = state.ratio;
+    $("p-camFormatLabel").textContent = fmtLabel;
     $("p-btnPreview").classList.toggle("is-on", state.camHidden);
     $("p-btnPreview").setAttribute(
       "aria-label",
@@ -1389,6 +1431,14 @@
     $("p-btnMirror").classList.toggle("is-on", state.mirror);
     $("p-camOrientIc").style.transform = wideRot;
     setOptionActive($$(".js-p-ratio"), state.ratio, "ratio");
+    setOptionActive($$(".js-p-quality"), state.quality, "quality");
+    setOptionActive($$(".js-p-fps"), state.fps, "fps");
+    $("p-camStatsToggle").setAttribute(
+      "aria-pressed",
+      state.showStats ? "true" : "false",
+    );
+    $("p-camStatsSw").classList.toggle("is-on", state.showStats);
+    syncFpsBadges();
 
     renderWaveDock($("p-waveDock"), $("p-micQuick"), state.pc);
     renderConnRow("pc", avail, link);
@@ -1791,6 +1841,35 @@
         }),
     );
   };
+  bindFormatBtns = (side, pfx) => {
+    const dev = state[side];
+    $$(`.js-${pfx}-quality`).forEach(
+      (b) =>
+        (b.onclick = (e) => {
+          e.stopPropagation();
+          if (state.quality === b.dataset.quality) dev.camMenu = false;
+          else state.quality = b.dataset.quality;
+          dev.camHud = true;
+          scheduleHudDim(side);
+          render();
+        }),
+    );
+    $$(`.js-${pfx}-fps`).forEach(
+      (b) =>
+        (b.onclick = (e) => {
+          e.stopPropagation();
+          if (state.fps === b.dataset.fps) dev.camMenu = false;
+          else {
+            state.fps = b.dataset.fps;
+            liveFps = targetFpsValue();
+            lastFpsSample = performance.now();
+          }
+          dev.camHud = true;
+          scheduleHudDim(side);
+          render();
+        }),
+    );
+  };
   const bindCamUi = (side, pfx) => {
     const dev = state[side];
     $(`${pfx}-camLayer`).onclick = (e) => {
@@ -1815,6 +1894,18 @@
       render();
     };
     bindRatioBtns(side, pfx);
+    bindFormatBtns(side, pfx);
+    $(`${pfx}-camStatsToggle`).onclick = (e) => {
+      e.stopPropagation();
+      state.showStats = !state.showStats;
+      if (state.showStats) {
+        liveFps = targetFpsValue();
+        lastFpsSample = performance.now();
+      }
+      dev.camHud = true;
+      scheduleHudDim(side);
+      render();
+    };
     $(`${pfx}-btnCamOrient`).onclick = (e) => {
       e.stopPropagation();
       const nextLand = !state.phone.isLandscape;
