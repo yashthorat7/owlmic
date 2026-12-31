@@ -1,131 +1,340 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 412" width="840" height="412" role="img" aria-label="Owlmic system architecture and signal routing webbing">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 1388" width="100%" role="img" aria-label="Owlmic monochrome system architecture diagram showing Android client, Wire Protocol v3 and carrier ladder, 13-crate Rust PC server, virtual hardware devices, and target apps">
+  <style>
+    .hdr { font: 600 14.5px ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; fill: #FFFFFF; }
+    .node { font: 600 14px ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; fill: #FFFFFF; }
+    .node-dim { font: 600 14px ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; fill: #D4D4D4; }
+    .sub-pill { font: 500 14px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #8E8E8E; }
+    .badge { font: 500 14px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #E6E6E6; }
+    .badge-hi { font: 500 14px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #FFFFFF; }
+    .badge-dim { font: 500 14px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #D4D4D4; }
+    .mono-num { font: 500 14px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #8E8E8E; }
+    .mono-num-on { font: 500 14px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #FFFFFF; }
+    .rail-lbl { font: 500 14px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #D4D4D4; letter-spacing: 0.06em; }
+    .dots { stroke-dasharray: 0.1 21.9; animation: dots22 1.5s linear infinite; }
+    .dots-slow { stroke-dasharray: 0.1 25.9; animation: dots26 2.35s linear infinite; }
+    .dots-mid { stroke-dasharray: 0.1 19.9; animation: dots20 1.95s linear infinite; }
+    .pulse-dot { animation: pulse 2s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+    @keyframes dots22 { from { stroke-dashoffset: 22; } to { stroke-dashoffset: 0; } }
+    @keyframes dots26 { from { stroke-dashoffset: 26; } to { stroke-dashoffset: 0; } }
+    @keyframes dots20 { from { stroke-dashoffset: 20; } to { stroke-dashoffset: 0; } }
+    @keyframes pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.4; transform: scale(0.78); } }
+    @media (prefers-reduced-motion: reduce) {
+      .dots, .dots-slow, .dots-mid, .pulse-dot { animation: none; }
+      .dots { stroke-dasharray: 0.1 16; }
+      .dots-slow { stroke-dasharray: 0.1 18; }
+      .dots-mid { stroke-dasharray: 0.1 16; }
+      .pulse-dot { opacity: 1; transform: none; }
+    }
+  </style>
   <defs>
-    <marker id="ah-hi" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto">
-      <path d="M0 1 L7 4 L0 7 Z" fill="#E6E6E6" />
+    <radialGradient id="mesh-tl" cx="18%" cy="16%" r="72%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.05"/>
+      <stop offset="100%" stop-color="#0A0A0A" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="mesh-c" cx="50%" cy="45%" r="68%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.04"/>
+      <stop offset="100%" stop-color="#0A0A0A" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="mesh-br" cx="82%" cy="68%" r="68%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.04"/>
+      <stop offset="100%" stop-color="#0A0A0A" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="mesh-b" cx="50%" cy="22%" r="76%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.035"/>
+      <stop offset="100%" stop-color="#0A0A0A" stop-opacity="0"/>
+    </radialGradient>
+    <marker id="ar-hi" viewBox="0 0 10 10" refX="8.2" refY="5" markerWidth="6.4" markerHeight="6.4" orient="auto">
+      <path d="M 0 1.5 L 8.7 5 L 0 8.5 z" fill="#E6E6E6"/>
     </marker>
-    <marker id="ah-mid" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto">
-      <path d="M0 1 L7 4 L0 7 Z" fill="#71717A" />
+    <marker id="ar-mid" viewBox="0 0 10 10" refX="8.2" refY="5" markerWidth="6.2" markerHeight="6.2" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.7 5 L 0 8.5 z" fill="#9E9E9E"/>
     </marker>
-    <marker id="ah-lo" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto">
-      <path d="M0 1 L7 4 L0 7 Z" fill="#3F3F46" />
+    <marker id="ar-lo" viewBox="0 0 10 10" refX="8.2" refY="5" markerWidth="6.2" markerHeight="6.2" orient="auto">
+      <path d="M 0 1.5 L 8.7 5 L 0 8.5 z" fill="#8E8E8E"/>
     </marker>
-    <style>
-      .col-hdr { font: 700 13px ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; fill: #FFFFFF; }
-      .col-meta { font: 500 10.5px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #8E8E93; }
-      .n-ttl { font: 600 12.5px ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; fill: #FFFFFF; }
-      .n-sub { font: 400 11px ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; fill: #8E8E93; }
-      .w-lbl { font: 600 10px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #D1D1D6; }
-      .w-dim { font: 500 10px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #8E8E93; }
-      .c-num { font: 700 11px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #FFFFFF; }
-      .c-txt { font: 600 12px ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; fill: #D1D1D6; }
-    </style>
   </defs>
-
-  <path d="M214 96 C248 96, 250 128, 284 128" fill="none" stroke="#E6E6E6" stroke-width="1.5" marker-end="url(#ah-hi)" />
-  <path d="M214 160 C248 160, 250 166, 284 166" fill="none" stroke="#E6E6E6" stroke-width="1.5" marker-end="url(#ah-hi)" />
-  <path d="M214 288 C252 288, 246 76, 284 76" fill="none" stroke="#71717A" stroke-width="1.2" stroke-dasharray="4 3" marker-end="url(#ah-mid)" />
-  <path d="M284 84 C252 84, 256 296, 216 296" fill="none" stroke="#3F3F46" stroke-width="1.1" stroke-dasharray="4 3" marker-end="url(#ah-lo)" />
-
-  <path d="M556 128 C590 128, 592 96, 626 96" fill="none" stroke="#E6E6E6" stroke-width="1.5" marker-end="url(#ah-hi)" />
-  <path d="M556 166 C590 166, 592 160, 626 160" fill="none" stroke="#E6E6E6" stroke-width="1.5" marker-end="url(#ah-hi)" />
-  <path d="M556 80 C594 80, 588 288, 626 288" fill="none" stroke="#71717A" stroke-width="1.2" stroke-dasharray="4 3" marker-end="url(#ah-mid)" />
-
-  <path d="M626 224 C592 224, 590 214, 558 214" fill="none" stroke="#71717A" stroke-width="1.4" stroke-dasharray="5 3" marker-end="url(#ah-mid)" />
-  <path d="M284 214 C248 214, 246 224, 216 224" fill="none" stroke="#71717A" stroke-width="1.4" stroke-dasharray="5 3" marker-end="url(#ah-mid)" />
-
-  <path d="M556 146 C584 146, 584 106, 626 106" fill="none" stroke="#48484E" stroke-width="1" />
-  <path d="M214 106 C242 106, 242 146, 284 146" fill="none" stroke="#48484E" stroke-width="1" />
-  <path d="M556 184 C584 184, 584 170, 626 170" fill="none" stroke="#48484E" stroke-width="1" />
-  <path d="M214 170 C242 170, 242 184, 284 184" fill="none" stroke="#48484E" stroke-width="1" />
-
-  <path d="M335 280 C380 314, 460 314, 505 280" fill="none" stroke="#71717A" stroke-width="1.2" stroke-dasharray="3 3" />
-  <rect x="336" y="295" width="168" height="20" rx="6" fill="#0A0A0A" stroke="#262626" />
-  <text x="420" y="308.5" text-anchor="middle" class="w-dim">30s Hold · Make-Before-Break</text>
-
-  <path d="M733 320 V334 H134 V347" fill="none" stroke="#E6E6E6" stroke-width="1.3" marker-end="url(#ah-hi)" />
-  <path d="M733 320 V334 H420 V347" fill="none" stroke="#E6E6E6" stroke-width="1.3" marker-end="url(#ah-hi)" />
-  <path d="M733 320 V347" fill="none" stroke="#71717A" stroke-width="1.3" stroke-dasharray="4 3" marker-end="url(#ah-mid)" />
-
-  <rect x="1" y="6" width="213" height="314" rx="12" fill="#0A0A0A" stroke="#262626" />
-  <text x="15" y="30" class="col-hdr">Android Client</text>
-  <text x="200" y="30" text-anchor="end" class="col-meta">Kotlin · C++</text>
-  <line x1="1" y1="44" x2="214" y2="44" stroke="#262626" />
-
-  <rect x="11" y="56" width="193" height="54" rx="8" fill="#121214" stroke="#262626" />
-  <text x="22" y="79" class="n-ttl">Mic Capture</text>
-  <text x="22" y="96" class="n-sub">Oboe / AAudio · 48 kHz</text>
-
-  <rect x="11" y="120" width="193" height="54" rx="8" fill="#121214" stroke="#262626" />
-  <text x="22" y="143" class="n-ttl">Video Encoder</text>
-  <text x="22" y="160" class="n-sub">CameraX · GL · H.264</text>
-
-  <rect x="11" y="184" width="193" height="54" rx="8" fill="#121214" stroke="#262626" />
-  <text x="22" y="207" class="n-ttl">Phone Output</text>
-  <text x="22" y="224" class="n-sub">Opus → Speaker / BT</text>
-
-  <rect x="11" y="248" width="193" height="58" rx="8" fill="#121214" stroke="#262626" />
-  <text x="22" y="272" class="n-ttl">OwlmicService</text>
-  <text x="22" y="289" class="n-sub">Compose OLED Bento</text>
-
-  <rect x="285" y="6" width="270" height="274" rx="12" fill="#0A0A0A" stroke="#262626" />
-  <text x="300" y="30" class="col-hdr">Wire Protocol v3</text>
-  <text x="541" y="30" text-anchor="end" class="col-meta">P-256 · AES-GCM</text>
-  <line x1="285" y1="44" x2="555" y2="44" stroke="#262626" />
-
-  <rect x="296" y="54" width="248" height="44" rx="8" fill="#121214" stroke="#262626" />
-  <text x="307" y="73" class="w-lbl">TCP :7653 · UDP :7654/:7655</text>
-  <text x="307" y="88" class="n-sub">JSON u8+u24BE · 10B Media</text>
-
-  <rect x="296" y="108" width="248" height="36" rx="7" fill="#121214" stroke="#262626" />
-  <text x="307" y="130" class="c-num">01</text>
-  <text x="328" y="130" class="c-txt">USB Debugging (ADB)</text>
-  <text x="534" y="130" text-anchor="end" class="w-lbl">&lt; 10 ms</text>
-
-  <rect x="296" y="150" width="248" height="36" rx="7" fill="#121214" stroke="#262626" />
-  <text x="307" y="172" class="c-num">02</text>
-  <text x="328" y="172" class="c-txt">USB Tethering (RNDIS)</text>
-  <text x="534" y="172" text-anchor="end" class="w-dim">&lt; 15 ms</text>
-
-  <rect x="296" y="192" width="248" height="36" rx="7" fill="#121214" stroke="#262626" />
-  <text x="307" y="214" class="c-num">03</text>
-  <text x="328" y="214" class="c-txt">Wi-Fi LAN / Hotspot</text>
-  <text x="534" y="214" text-anchor="end" class="w-dim">&lt; 25 ms</text>
-
-  <rect x="296" y="234" width="248" height="36" rx="7" fill="#121214" stroke="#262626" />
-  <text x="307" y="256" class="c-num">04</text>
-  <text x="328" y="256" class="c-txt">Bluetooth RFCOMM</text>
-  <text x="534" y="256" text-anchor="end" class="w-dim">~45 ms</text>
-
-  <rect x="627" y="6" width="212" height="314" rx="12" fill="#0A0A0A" stroke="#262626" />
-  <text x="641" y="30" class="col-hdr">PC Server</text>
-  <text x="825" y="30" text-anchor="end" class="col-meta">Rust · 13 crates</text>
-  <line x1="627" y1="44" x2="839" y2="44" stroke="#262626" />
-
-  <rect x="637" y="56" width="192" height="54" rx="8" fill="#121214" stroke="#262626" />
-  <text x="648" y="79" class="n-ttl">Audio DSP</text>
-  <text x="648" y="96" class="n-sub">Jitter · ±0.2% · RNNoise</text>
-
-  <rect x="637" y="120" width="192" height="54" rx="8" fill="#121214" stroke="#262626" />
-  <text x="648" y="143" class="n-ttl">Video Shared Ring</text>
-  <text x="648" y="160" class="n-sub">H.264 → Atomic NV12</text>
-
-  <rect x="637" y="184" width="192" height="54" rx="8" fill="#121214" stroke="#262626" />
-  <text x="648" y="207" class="n-ttl">System Loopback</text>
-  <text x="648" y="224" class="n-sub">WASAPI / PipeWire Opus</text>
-
-  <rect x="637" y="248" width="192" height="58" rx="8" fill="#121214" stroke="#262626" />
-  <text x="648" y="272" class="n-ttl">Hub &amp; Direct2D UI</text>
-  <text x="648" y="289" class="n-sub">std::thread · KSNI</text>
-
-  <rect x="1" y="350" width="268" height="58" rx="11" fill="#0A0A0A" stroke="#262626" />
-  <text x="16" y="375" class="n-ttl">Owlmic Mic</text>
-  <text x="16" y="394" class="n-sub">WASAPI Bridge · PipeWire Source</text>
-
-  <rect x="286" y="350" width="268" height="58" rx="11" fill="#0A0A0A" stroke="#262626" />
-  <text x="301" y="375" class="n-ttl">Owlmic Cam</text>
-  <text x="301" y="394" class="n-sub">Win11 MF · DirectShow · V4L2</text>
-
-  <rect x="571" y="350" width="268" height="58" rx="11" fill="#0A0A0A" stroke="#262626" />
-  <text x="586" y="375" class="n-ttl">Speaker Loopback</text>
-  <text x="586" y="394" class="n-sub">PC System Audio → Phone Output</text>
+<rect x="48" y="28" width="720" height="260" rx="16" fill="#0A0A0A" stroke="none"/>
+<rect x="48" y="28" width="720" height="260" rx="16" fill="url(#mesh-tl)" stroke="none"/>
+<rect x="48" y="28" width="720" height="260" rx="16" fill="none" stroke="#262626" stroke-width="1.45"/>
+<rect x="48" y="366" width="720" height="324" rx="16" fill="#0A0A0A" stroke="none"/>
+<rect x="48" y="366" width="720" height="324" rx="16" fill="url(#mesh-c)" stroke="none"/>
+<rect x="48" y="366" width="720" height="324" rx="16" fill="none" stroke="#262626" stroke-width="1.45"/>
+<rect x="48" y="770" width="720" height="346" rx="16" fill="#0A0A0A" stroke="none"/>
+<rect x="48" y="770" width="720" height="346" rx="16" fill="url(#mesh-br)" stroke="none"/>
+<rect x="48" y="770" width="720" height="346" rx="16" fill="none" stroke="#262626" stroke-width="1.45"/>
+<rect x="48" y="1178" width="720" height="98" rx="16" fill="#0A0A0A" stroke="none"/>
+<rect x="48" y="1178" width="720" height="98" rx="16" fill="url(#mesh-b)" stroke="none"/>
+<rect x="48" y="1178" width="720" height="98" rx="16" fill="none" stroke="#262626" stroke-width="1.45"/>
+<rect x="64" y="64" width="410" height="122" rx="12" fill="#0F0F0F" stroke="#2B2B2B" stroke-width="1.15" fill-opacity="0.82" stroke-dasharray="5 4"/>
+<rect x="496" y="64" width="256" height="122" rx="12" fill="#0F0F0F" stroke="#2B2B2B" stroke-width="1.15" fill-opacity="0.82" stroke-dasharray="5 4"/>
+<rect x="64" y="208" width="688" height="66" rx="12" fill="#0F0F0F" stroke="#2B2B2B" stroke-width="1.15" fill-opacity="0.82" stroke-dasharray="5 4"/>
+<rect x="64" y="404" width="688" height="120" rx="12" fill="#0F0F0F" stroke="#2B2B2B" stroke-width="1.15" fill-opacity="0.82" stroke-dasharray="5 4"/>
+<rect x="64" y="548" width="688" height="128" rx="12" fill="#0F0F0F" stroke="#2B2B2B" stroke-width="1.15" fill-opacity="0.82" stroke-dasharray="5 4"/>
+<rect x="64" y="808" width="688" height="70" rx="12" fill="#0F0F0F" stroke="#2B2B2B" stroke-width="1.15" fill-opacity="0.82" stroke-dasharray="5 4"/>
+<rect x="64" y="902" width="332" height="124" rx="12" fill="#0F0F0F" stroke="#2B2B2B" stroke-width="1.15" fill-opacity="0.82" stroke-dasharray="5 4"/>
+<rect x="420" y="902" width="332" height="124" rx="12" fill="#0F0F0F" stroke="#2B2B2B" stroke-width="1.15" fill-opacity="0.82" stroke-dasharray="5 4"/>
+<rect x="64" y="1044" width="688" height="58" rx="12" fill="#0F0F0F" stroke="#2B2B2B" stroke-width="1.15" fill-opacity="0.82" stroke-dasharray="5 4"/>
+<rect x="64" y="1208" width="688" height="56" rx="12" fill="#0F0F0F" stroke="#2B2B2B" stroke-width="1.15" fill-opacity="0.82" stroke-dasharray="5 4"/>
+<rect x="48" y="1316" width="720" height="52" rx="14" fill="#0D0D0D" stroke="#2B2B2B" stroke-width="1.15" stroke-dasharray="5 4"/>
+<path d="M 48 242 L 24 242 L 24 1074 L 48 1074" fill="none" stroke="#9E9E9E" stroke-opacity="0.42" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4 3" marker-start="url(#ar-mid)" marker-end="url(#ar-mid)"/>
+<path d="M 48 242 L 24 242 L 24 1074 L 48 1074" fill="none" stroke="#9E9E9E" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="dots-mid"/>
+<path d="M 24 446 L 64 446" fill="none" stroke="#9E9E9E" stroke-opacity="0.42" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4 3" marker-end="url(#ar-mid)"/>
+<path d="M 24 446 L 64 446" fill="none" stroke="#9E9E9E" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" class="dots-mid"/>
+<rect x="10" y="550" width="28" height="250" rx="14" fill="#0A0A0A" stroke="#3A3A3A" stroke-width="1.1"/>
+<text x="24" y="675" text-anchor="middle" transform="rotate(-90 24 675)" class="rail-lbl">QUIET PC · CTRL · SYNC</text>
+<path d="M 768 1074 L 796 1074 L 796 242 L 752 242" fill="none" stroke="#E6E6E6" stroke-opacity="0.36" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4 3" marker-end="url(#ar-hi)"/>
+<path d="M 768 1074 L 796 1074 L 796 242 L 752 242" fill="none" stroke="#E6E6E6" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="dots-slow"/>
+<path d="M 752 846 L 796 846" fill="none" stroke="#9E9E9E" stroke-opacity="0.32" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4 3"/>
+<path d="M 752 846 L 796 846" fill="none" stroke="#9E9E9E" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" class="dots-slow"/>
+<path d="M 796 614 L 752 614" fill="none" stroke="#E6E6E6" stroke-opacity="0.36" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4 3" marker-end="url(#ar-hi)"/>
+<path d="M 796 614 L 752 614" fill="none" stroke="#E6E6E6" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" class="dots-slow"/>
+<rect x="782" y="540" width="28" height="270" rx="14" fill="#0A0A0A" stroke="#3A3A3A" stroke-width="1.1"/>
+<text x="796" y="675" text-anchor="middle" transform="rotate(90 796 675)" class="rail-lbl">STATS · KEYFRAME · SWITCH</text>
+<path d="M 188 264 L 188 302 L 266 302 L 266 364" fill="none" stroke="#9E9E9E" stroke-opacity="0.42" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4 3" marker-start="url(#ar-mid)" marker-end="url(#ar-mid)"/>
+<path d="M 188 264 L 188 302 L 266 302 L 266 364" fill="none" stroke="#9E9E9E" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" class="dots-mid"/>
+<path d="M 318 186 L 318 197 L 386 197 L 386 364" fill="none" stroke="#E6E6E6" stroke-opacity="0.38" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-hi)"/>
+<path d="M 318 186 L 318 197 L 386 197 L 386 364" fill="none" stroke="#E6E6E6" stroke-width="2.9" stroke-linecap="round" stroke-linejoin="round" class="dots"/>
+<path d="M 436 186 L 436 197 L 512 197 L 512 364" fill="none" stroke="#E6E6E6" stroke-opacity="0.38" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-hi)"/>
+<path d="M 436 186 L 436 197 L 512 197 L 512 364" fill="none" stroke="#E6E6E6" stroke-width="2.9" stroke-linecap="round" stroke-linejoin="round" class="dots"/>
+<path d="M 622 366 L 622 188" fill="none" stroke="#D4D4D4" stroke-opacity="0.32" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-hi)"/>
+<path d="M 622 366 L 622 188" fill="none" stroke="#D4D4D4" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" class="dots-slow"/>
+<path d="M 266 676 L 266 710 L 308 710 L 308 768" fill="none" stroke="#9E9E9E" stroke-opacity="0.42" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4 3" marker-start="url(#ar-mid)" marker-end="url(#ar-mid)"/>
+<path d="M 266 676 L 266 710 L 308 710 L 308 768" fill="none" stroke="#9E9E9E" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" class="dots-mid"/>
+<path d="M 412 676 L 412 768" fill="none" stroke="#E6E6E6" stroke-opacity="0.38" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-hi)"/>
+<path d="M 412 676 L 412 768" fill="none" stroke="#E6E6E6" stroke-width="2.9" stroke-linecap="round" stroke-linejoin="round" class="dots"/>
+<path d="M 512 676 L 512 768" fill="none" stroke="#E6E6E6" stroke-opacity="0.38" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-hi)"/>
+<path d="M 512 676 L 512 768" fill="none" stroke="#E6E6E6" stroke-width="2.9" stroke-linecap="round" stroke-linejoin="round" class="dots"/>
+<path d="M 622 770 L 622 678" fill="none" stroke="#D4D4D4" stroke-opacity="0.32" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-hi)"/>
+<path d="M 622 770 L 622 678" fill="none" stroke="#D4D4D4" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" class="dots-slow"/>
+<path d="M 264 1026 L 264 1036 L 404 1036 L 404 1138 L 264 1138 L 264 1216" fill="none" stroke="#E6E6E6" stroke-opacity="0.38" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-hi)"/>
+<path d="M 264 1026 L 264 1036 L 404 1036 L 404 1138 L 264 1138 L 264 1216" fill="none" stroke="#E6E6E6" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" class="dots"/>
+<path d="M 588 1026 L 588 1036 L 416 1036 L 416 1216" fill="none" stroke="#E6E6E6" stroke-opacity="0.36" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-hi)"/>
+<path d="M 588 1026 L 588 1036 L 416 1036 L 416 1216" fill="none" stroke="#E6E6E6" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" class="dots"/>
+<path d="M 568 1218 L 568 1108 L 396 1108 L 396 1026" fill="none" stroke="#9E9E9E" stroke-opacity="0.42" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4 3" marker-end="url(#ar-lo)"/>
+<path d="M 568 1218 L 568 1108 L 396 1108 L 396 1026" fill="none" stroke="#9E9E9E" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="dots-slow"/>
+<path d="M 176 1264 L 176 1314" fill="none" stroke="#E6E6E6" stroke-opacity="0.46" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-hi)"/>
+<path d="M 176 1264 L 176 1314" fill="none" stroke="#E6E6E6" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" class="dots"/>
+<path d="M 408 1264 L 408 1314" fill="none" stroke="#E6E6E6" stroke-opacity="0.46" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-hi)"/>
+<path d="M 408 1264 L 408 1314" fill="none" stroke="#E6E6E6" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" class="dots"/>
+<path d="M 640 1316 L 640 1266" fill="none" stroke="#9E9E9E" stroke-opacity="0.46" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4 3" marker-end="url(#ar-lo)"/>
+<path d="M 640 1316 L 640 1266" fill="none" stroke="#9E9E9E" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" class="dots-slow"/>
+<path d="M 624 126 L 624 134" fill="none" stroke="#D4D4D4" stroke-opacity="0.42" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-hi)"/>
+<path d="M 398 242 L 418 242" fill="none" stroke="#9E9E9E" stroke-opacity="0.44" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="3 3" marker-start="url(#ar-mid)" marker-end="url(#ar-mid)"/>
+<path d="M 398 242 L 418 242" fill="none" stroke="#9E9E9E" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="dots-mid"/>
+<path d="M 164 220 L 164 186" fill="none" stroke="#9E9E9E" stroke-opacity="0.38" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="3 3" marker-end="url(#ar-mid)"/>
+<path d="M 164 220 L 164 186" fill="none" stroke="#9E9E9E" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" class="dots-mid"/>
+<path d="M 692 186 L 692 220" fill="none" stroke="#D4D4D4" stroke-opacity="0.34" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-hi)"/>
+<path d="M 692 186 L 692 220" fill="none" stroke="#D4D4D4" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" class="dots-slow"/>
+<path d="M 284 446 L 302 446" fill="none" stroke="#9E9E9E" stroke-opacity="0.46" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" marker-start="url(#ar-mid)" marker-end="url(#ar-mid)"/>
+<path d="M 284 446 L 302 446" fill="none" stroke="#9E9E9E" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="dots-mid"/>
+<path d="M 514 446 L 532 446" fill="none" stroke="#E6E6E6" stroke-opacity="0.42" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" marker-start="url(#ar-hi)" marker-end="url(#ar-hi)"/>
+<path d="M 514 446 L 532 446" fill="none" stroke="#E6E6E6" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="dots"/>
+<path d="M 180 468 L 180 484" fill="none" stroke="#9E9E9E" stroke-opacity="0.42" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-mid)"/>
+<path d="M 408 468 L 408 484" fill="none" stroke="#D4D4D4" stroke-opacity="0.38" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-hi)"/>
+<path d="M 636 468 L 636 484" fill="none" stroke="#E6E6E6" stroke-opacity="0.38" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-hi)"/>
+<path d="M 390 584 L 424 584" fill="none" stroke="#9E9E9E" stroke-opacity="0.46" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="3 3" marker-end="url(#ar-mid)"/>
+<path d="M 390 584 L 424 584" fill="none" stroke="#9E9E9E" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" class="dots-mid"/>
+<path d="M 581 606 L 581 614 L 235 614 L 235 620" fill="none" stroke="#9E9E9E" stroke-opacity="0.42" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="3 3" marker-end="url(#ar-mid)"/>
+<path d="M 581 606 L 581 614 L 235 614 L 235 620" fill="none" stroke="#9E9E9E" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" class="dots-mid"/>
+<path d="M 390 644 L 424 644" fill="none" stroke="#9E9E9E" stroke-opacity="0.46" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="3 3" marker-end="url(#ar-mid)"/>
+<path d="M 390 644 L 424 644" fill="none" stroke="#9E9E9E" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" class="dots-mid"/>
+<path d="M 692 666 L 692 682 L 124 682 L 124 666" fill="none" stroke="#E6E6E6" stroke-opacity="0.45" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4 3" marker-start="url(#ar-hi)" marker-end="url(#ar-hi)"/>
+<path d="M 692 666 L 692 682 L 124 682 L 124 666" fill="none" stroke="#E6E6E6" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" class="dots-mid"/>
+<path d="M 284 846 L 302 846" fill="none" stroke="#9E9E9E" stroke-opacity="0.44" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" marker-start="url(#ar-mid)" marker-end="url(#ar-mid)"/>
+<path d="M 284 846 L 302 846" fill="none" stroke="#9E9E9E" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="dots-mid"/>
+<path d="M 514 846 L 532 846" fill="none" stroke="#E6E6E6" stroke-opacity="0.42" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" marker-start="url(#ar-hi)" marker-end="url(#ar-hi)"/>
+<path d="M 514 846 L 532 846" fill="none" stroke="#E6E6E6" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="dots"/>
+<path d="M 636 868 L 636 890 L 154 890 L 154 916" fill="none" stroke="#E6E6E6" stroke-opacity="0.4" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-hi)"/>
+<path d="M 636 868 L 636 890 L 154 890 L 154 916" fill="none" stroke="#E6E6E6" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" class="dots"/>
+<path d="M 588 868 L 588 890 L 508 890 L 508 916" fill="none" stroke="#E6E6E6" stroke-opacity="0.4" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-hi)"/>
+<path d="M 588 868 L 588 890 L 508 890 L 508 916" fill="none" stroke="#E6E6E6" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" class="dots"/>
+<path d="M 224 940 L 234 940" fill="none" stroke="#E6E6E6" stroke-opacity="0.44" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-hi)"/>
+<path d="M 224 940 L 234 940" fill="none" stroke="#E6E6E6" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" class="dots"/>
+<path d="M 310 960 L 310 968 L 150 968 L 150 974" fill="none" stroke="#E6E6E6" stroke-opacity="0.4" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-hi)"/>
+<path d="M 310 960 L 310 968 L 150 968 L 150 974" fill="none" stroke="#E6E6E6" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" class="dots"/>
+<path d="M 384 996 L 408 996 L 408 890 L 552 890 L 552 868" fill="none" stroke="#9E9E9E" stroke-opacity="0.4" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4 3" marker-end="url(#ar-lo)"/>
+<path d="M 384 996 L 408 996 L 408 890 L 552 890 L 552 868" fill="none" stroke="#9E9E9E" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" class="dots-slow"/>
+<path d="M 580 940 L 590 940" fill="none" stroke="#E6E6E6" stroke-opacity="0.44" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-hi)"/>
+<path d="M 580 940 L 590 940" fill="none" stroke="#E6E6E6" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" class="dots"/>
+<path d="M 668 960 L 668 974" fill="none" stroke="#E6E6E6" stroke-opacity="0.44" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-hi)"/>
+<path d="M 668 960 L 668 974" fill="none" stroke="#E6E6E6" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" class="dots"/>
+<path d="M 284 1074 L 302 1074" fill="none" stroke="#D4D4D4" stroke-opacity="0.4" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" marker-start="url(#ar-hi)" marker-end="url(#ar-hi)"/>
+<path d="M 284 1074 L 302 1074" fill="none" stroke="#D4D4D4" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="dots-slow"/>
+<path d="M 514 1074 L 532 1074" fill="none" stroke="#9E9E9E" stroke-opacity="0.42" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" marker-start="url(#ar-mid)" marker-end="url(#ar-mid)"/>
+<path d="M 514 1074 L 532 1074" fill="none" stroke="#9E9E9E" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="dots-mid"/>
+<path d="M 636 1052 L 636 1034 L 190 1034 L 190 1050" fill="none" stroke="#9E9E9E" stroke-opacity="0.38" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="3 3" marker-end="url(#ar-mid)"/>
+<path d="M 636 1052 L 636 1034 L 190 1034 L 190 1050" fill="none" stroke="#9E9E9E" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="dots-mid"/>
+<rect x="78" y="84" width="382" height="42" rx="10" fill="#141414" stroke="#303030" stroke-width="1.2"/>
+<rect x="87" y="92.0" width="26" height="26" rx="7" fill="#1C1C1C" stroke="#303030" stroke-width="1"/>
+<g transform="translate(92.5,97.5) scale(0.625)" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v4M8 21h8"/></g>
+<text x="122" y="109.9" class="node">Mic Capture (48 kHz)</text>
+<rect x="78" y="134" width="382" height="42" rx="10" fill="#141414" stroke="#303030" stroke-width="1.2"/>
+<rect x="87" y="142.0" width="26" height="26" rx="7" fill="#1C1C1C" stroke="#303030" stroke-width="1"/>
+<g transform="translate(92.5,147.5) scale(0.625)" fill="none" stroke="#E6E6E6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="14" height="12" rx="2.5"/><path d="M16 10l6-3.5v11L16 14z"/></g>
+<text x="122" y="159.9" class="node">Video Encoder (H.264)</text>
+<rect x="510" y="84" width="228" height="42" rx="10" fill="#141414" stroke="#303030" stroke-width="1.2"/>
+<rect x="519" y="92.0" width="26" height="26" rx="7" fill="#1C1C1C" stroke="#303030" stroke-width="1"/>
+<g transform="translate(524.5,97.5) scale(0.625)" fill="none" stroke="#E6E6E6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h3l2.5-7 3 14 2.5-11 2 6 1.5-2H21"/></g>
+<text x="554" y="109.9" class="node">Opus Decoder</text>
+<rect x="510" y="134" width="228" height="42" rx="10" fill="#141414" stroke="#303030" stroke-width="1.2"/>
+<rect x="519" y="142.0" width="26" height="26" rx="7" fill="#1C1C1C" stroke="#303030" stroke-width="1"/>
+<g transform="translate(524.5,147.5) scale(0.625)" fill="none" stroke="#E6E6E6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H3v6h3l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.8 5.5a9.5 9.5 0 0 1 0 13"/></g>
+<text x="554" y="159.9" class="node">Phone Output</text>
+<rect x="78" y="220" width="320" height="44" rx="10" fill="#141414" stroke="#303030" stroke-width="1.2"/>
+<rect x="87" y="229.0" width="26" height="26" rx="7" fill="#1C1C1C" stroke="#303030" stroke-width="1"/>
+<g transform="translate(92.5,234.5) scale(0.625)" fill="none" stroke="#E6E6E6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M10 18h4M9 7h6M9 11h6"/></g>
+<text x="122" y="246.9" class="node">OwlmicService</text>
+<rect x="418" y="220" width="320" height="44" rx="10" fill="#141414" stroke="#303030" stroke-width="1.2"/>
+<rect x="427" y="229.0" width="26" height="26" rx="7" fill="#1C1C1C" stroke="#303030" stroke-width="1"/>
+<g transform="translate(432.5,234.5) scale(0.625)" fill="none" stroke="#E6E6E6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></g>
+<text x="462" y="246.9" class="node">Compose UI</text>
+<rect x="78" y="424" width="206" height="44" rx="10" fill="#141414" stroke="#303030" stroke-width="1.2"/>
+<rect x="87" y="433.0" width="26" height="26" rx="7" fill="#1C1C1C" stroke="#303030" stroke-width="1"/>
+<g transform="translate(92.5,438.5) scale(0.625)" fill="none" stroke="#E6E6E6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="14" r="4"/><path d="M11.5 11.5L20 3M17 6l2 2M15 8l2 2"/></g>
+<text x="122" y="450.9" class="node">P-256 ECDH</text>
+<rect x="305" y="424" width="206" height="44" rx="10" fill="#141414" stroke="#303030" stroke-width="1.2"/>
+<rect x="314" y="433.0" width="26" height="26" rx="7" fill="#1C1C1C" stroke="#303030" stroke-width="1"/>
+<g transform="translate(319.5,438.5) scale(0.625)" fill="none" stroke="#E6E6E6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></g>
+<text x="349" y="450.9" class="node">AES-GCM Keys</text>
+<rect x="532" y="424" width="206" height="44" rx="10" fill="#141414" stroke="#303030" stroke-width="1.2"/>
+<rect x="541" y="433.0" width="26" height="26" rx="7" fill="#1C1C1C" stroke="#303030" stroke-width="1"/>
+<g transform="translate(546.5,438.5) scale(0.625)" fill="none" stroke="#E6E6E6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9 4.5-9 4.5-9-4.5L12 3z"/><path d="M3 12l9 4.5 9-4.5M3 16.5L12 21l9-4.5"/></g>
+<text x="576" y="450.9" class="node">Framing &amp; Mux</text>
+<rect x="78" y="484" width="206" height="30" rx="15" fill="#141414" stroke="#3A3A3A" stroke-width="1.1"/>
+<text x="181" y="503.9" text-anchor="middle" class="badge">TCP :7653 · Ctrl</text>
+<rect x="305" y="484" width="206" height="30" rx="15" fill="#141414" stroke="#3A3A3A" stroke-width="1.1"/>
+<text x="408" y="503.9" text-anchor="middle" class="badge-dim">UDP :7654 · Disc</text>
+<rect x="532" y="484" width="206" height="30" rx="15" fill="#141414" stroke="#525252" stroke-width="1.15"/>
+<text x="635" y="503.9" text-anchor="middle" class="badge-hi">UDP :7655 · Media</text>
+<rect x="78" y="562" width="312" height="44" rx="10" fill="#1C1C1C" stroke="#FFFFFF" stroke-width="1.35" stroke-opacity="0.8"/>
+<text x="91" y="588.9" class="mono-num-on">01</text>
+<text x="119" y="588.9" class="node">USB Debugging (ADB)</text>
+<circle cx="313" cy="584.0" r="3.6" fill="#FFFFFF" class="pulse-dot"/>
+<text x="377" y="588.9" text-anchor="end" class="badge-hi">&lt;10 ms</text>
+<rect x="426" y="562" width="312" height="44" rx="10" fill="#141414" stroke="#303030" stroke-width="1.15"/>
+<text x="439" y="588.9" class="mono-num">02</text>
+<text x="467" y="588.9" class="node-dim">USB Tethering (RNDIS)</text>
+<text x="725" y="588.9" text-anchor="end" class="mono-num">&lt;15 ms</text>
+<rect x="78" y="622" width="312" height="44" rx="10" fill="#141414" stroke="#303030" stroke-width="1.15"/>
+<text x="91" y="648.9" class="mono-num">03</text>
+<text x="119" y="648.9" class="node-dim">Wi-Fi LAN / Hotspot</text>
+<text x="377" y="648.9" text-anchor="end" class="mono-num">&lt;25 ms</text>
+<rect x="426" y="622" width="312" height="44" rx="10" fill="#141414" stroke="#303030" stroke-width="1.15"/>
+<text x="439" y="648.9" class="mono-num">04</text>
+<text x="467" y="648.9" class="node-dim">Bluetooth RFCOMM</text>
+<text x="725" y="648.9" text-anchor="end" class="mono-num">~45 ms</text>
+<rect x="260" y="668" width="296" height="28" rx="14" fill="#141414" stroke="#737373" stroke-width="1.2"/>
+<text x="408" y="686.9" text-anchor="middle" class="badge-hi">30s Hold · Make-Before-Break</text>
+<rect x="78" y="824" width="206" height="44" rx="10" fill="#141414" stroke="#303030" stroke-width="1.2"/>
+<rect x="87" y="833.0" width="26" height="26" rx="7" fill="#1C1C1C" stroke="#303030" stroke-width="1"/>
+<g transform="translate(92.5,838.5) scale(0.625)" fill="none" stroke="#E6E6E6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.4 8.2-8 9-4.6-.8-8-4-8-9V6l8-3z"/><path d="M9 12l2 2 4-4"/></g>
+<text x="122" y="850.9" class="node">proto / session</text>
+<rect x="305" y="824" width="206" height="44" rx="10" fill="#141414" stroke="#303030" stroke-width="1.2"/>
+<rect x="314" y="833.0" width="26" height="26" rx="7" fill="#1C1C1C" stroke="#303030" stroke-width="1"/>
+<g transform="translate(319.5,838.5) scale(0.625)" fill="none" stroke="#E6E6E6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.1 0l2.8-2.8a5 5 0 0 0-7.1-7.1L11 4.9"/><path d="M14 11a5 5 0 0 0-7.1 0L4.1 13.8a5 5 0 0 0 7.1 7.1L13 19.1"/></g>
+<text x="349" y="850.9" class="node">owlmic-link</text>
+<rect x="532" y="824" width="206" height="44" rx="10" fill="#141414" stroke="#303030" stroke-width="1.2"/>
+<rect x="541" y="833.0" width="26" height="26" rx="7" fill="#1C1C1C" stroke="#303030" stroke-width="1"/>
+<g transform="translate(546.5,838.5) scale(0.625)" fill="none" stroke="#E6E6E6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></g>
+<text x="576" y="850.9" class="node">owlmic-media</text>
+<rect x="74" y="920" width="150" height="40" rx="10" fill="#141414" stroke="#303030" stroke-width="1.2"/>
+<text x="149" y="944.9" text-anchor="middle" class="node">Jitter Buffer</text>
+<rect x="234" y="920" width="150" height="40" rx="10" fill="#141414" stroke="#303030" stroke-width="1.2"/>
+<text x="309" y="944.9" text-anchor="middle" class="node">Drift ±0.2%</text>
+<rect x="74" y="974" width="150" height="40" rx="10" fill="#141414" stroke="#737373" stroke-width="1.2"/>
+<text x="149" y="998.9" text-anchor="middle" class="node">RNNoise</text>
+<rect x="234" y="974" width="150" height="40" rx="10" fill="#141414" stroke="#303030" stroke-width="1.2"/>
+<text x="309" y="998.9" text-anchor="middle" class="node">Loopback (Opus)</text>
+<rect x="430" y="920" width="150" height="40" rx="10" fill="#141414" stroke="#303030" stroke-width="1.2"/>
+<text x="505" y="944.9" text-anchor="middle" class="node">H.264 Decode</text>
+<rect x="590" y="920" width="150" height="40" rx="10" fill="#141414" stroke="#303030" stroke-width="1.2"/>
+<text x="665" y="944.9" text-anchor="middle" class="node">Frame / Mirror</text>
+<rect x="430" y="974" width="310" height="40" rx="10" fill="#141414" stroke="#303030" stroke-width="1.2"/>
+<rect x="439" y="982.0" width="24" height="24" rx="7" fill="#1C1C1C" stroke="#303030" stroke-width="1"/>
+<g transform="translate(443.5,986.5) scale(0.625)" fill="none" stroke="#E6E6E6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5"/></g>
+<text x="472" y="998.9" class="node">NV12 Shared Ring</text>
+<rect x="78" y="1052" width="206" height="42" rx="10" fill="#141414" stroke="#303030" stroke-width="1.2"/>
+<rect x="87" y="1060.0" width="26" height="26" rx="7" fill="#1C1C1C" stroke="#303030" stroke-width="1"/>
+<g transform="translate(92.5,1065.5) scale(0.625)" fill="none" stroke="#E6E6E6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></g>
+<text x="122" y="1077.9" class="node">owlmic-hub</text>
+<rect x="305" y="1052" width="206" height="42" rx="10" fill="#141414" stroke="#303030" stroke-width="1.2"/>
+<rect x="314" y="1060.0" width="26" height="26" rx="7" fill="#1C1C1C" stroke="#303030" stroke-width="1"/>
+<g transform="translate(319.5,1065.5) scale(0.625)" fill="none" stroke="#E6E6E6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></g>
+<text x="349" y="1077.9" class="node">Direct2D / KSNI</text>
+<rect x="532" y="1052" width="206" height="42" rx="10" fill="#141414" stroke="#303030" stroke-width="1.2"/>
+<rect x="541" y="1060.0" width="26" height="26" rx="7" fill="#1C1C1C" stroke="#303030" stroke-width="1"/>
+<g transform="translate(546.5,1065.5) scale(0.625)" fill="none" stroke="#E6E6E6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="9" cy="6" r="2" fill="#1C1C1C"/><circle cx="15" cy="12" r="2" fill="#1C1C1C"/><circle cx="10" cy="18" r="2" fill="#1C1C1C"/></g>
+<text x="576" y="1077.9" class="node">Settings / Quiet PC</text>
+<rect x="78" y="1216" width="206" height="42" rx="10" fill="#141414" stroke="#303030" stroke-width="1.2"/>
+<rect x="87" y="1224.0" width="26" height="26" rx="7" fill="#1C1C1C" stroke="#303030" stroke-width="1"/>
+<g transform="translate(92.5,1229.5) scale(0.625)" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v4M8 21h8"/></g>
+<text x="122" y="1241.9" class="node">Owlmic Mic</text>
+<rect x="305" y="1216" width="206" height="42" rx="10" fill="#141414" stroke="#303030" stroke-width="1.2"/>
+<rect x="314" y="1224.0" width="26" height="26" rx="7" fill="#1C1C1C" stroke="#303030" stroke-width="1"/>
+<g transform="translate(319.5,1229.5) scale(0.625)" fill="none" stroke="#E6E6E6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="14" height="12" rx="2.5"/><path d="M16 10l6-3.5v11L16 14z"/></g>
+<text x="349" y="1241.9" class="node">Owlmic Cam</text>
+<rect x="532" y="1216" width="206" height="42" rx="10" fill="#141414" stroke="#303030" stroke-width="1.2"/>
+<rect x="541" y="1224.0" width="26" height="26" rx="7" fill="#1C1C1C" stroke="#303030" stroke-width="1"/>
+<g transform="translate(546.5,1229.5) scale(0.625)" fill="none" stroke="#D4D4D4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H3v6h3l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.8 5.5a9.5 9.5 0 0 1 0 13"/></g>
+<text x="576" y="1241.9" class="node">Speaker Loopback</text>
+<rect x="74" y="1328" width="112" height="28" rx="14" fill="#141414" stroke="#303030" stroke-width="1.1"/>
+<text x="130" y="1346.9" text-anchor="middle" class="badge-dim">Discord</text>
+<rect x="204" y="1328" width="132" height="28" rx="14" fill="#141414" stroke="#303030" stroke-width="1.1"/>
+<text x="270" y="1346.9" text-anchor="middle" class="badge-dim">OBS Studio</text>
+<rect x="354" y="1328" width="92" height="28" rx="14" fill="#141414" stroke="#303030" stroke-width="1.1"/>
+<text x="400" y="1346.9" text-anchor="middle" class="badge-dim">Zoom</text>
+<rect x="464" y="1328" width="140" height="28" rx="14" fill="#141414" stroke="#303030" stroke-width="1.1"/>
+<text x="534" y="1346.9" text-anchor="middle" class="badge-dim">Google Meet</text>
+<rect x="622" y="1328" width="120" height="28" rx="14" fill="#141414" stroke="#303030" stroke-width="1.1"/>
+<text x="682" y="1346.9" text-anchor="middle" class="badge-dim">Browsers</text>
+<rect x="198" y="326" width="136" height="28" rx="14" fill="#141414" stroke="#525252" stroke-width="1.1"/>
+<text x="266" y="344.9" text-anchor="middle" class="badge-dim">AES-GCM Ctrl</text>
+<rect x="344" y="326" width="92" height="28" rx="14" fill="#141414" stroke="#737373" stroke-width="1.15"/>
+<text x="390" y="344.9" text-anchor="middle" class="badge-hi">PCM 48k</text>
+<rect x="446" y="288" width="140" height="28" rx="14" fill="#141414" stroke="#525252" stroke-width="1.1"/>
+<text x="516" y="306.9" text-anchor="middle" class="badge">H.264 1080p60</text>
+<rect x="588" y="326" width="68" height="28" rx="14" fill="#141414" stroke="#3A3A3A" stroke-width="1.1"/>
+<text x="622" y="344.9" text-anchor="middle" class="badge">Opus</text>
+<rect x="226" y="732" width="136" height="28" rx="14" fill="#141414" stroke="#525252" stroke-width="1.1"/>
+<text x="294" y="750.9" text-anchor="middle" class="badge-dim">AES-GCM Ctrl</text>
+<rect x="372" y="732" width="92" height="28" rx="14" fill="#141414" stroke="#737373" stroke-width="1.15"/>
+<text x="418" y="750.9" text-anchor="middle" class="badge-hi">PCM 48k</text>
+<rect x="474" y="700" width="76" height="28" rx="14" fill="#141414" stroke="#525252" stroke-width="1.1"/>
+<text x="512" y="718.9" text-anchor="middle" class="badge">H.264</text>
+<rect x="588" y="732" width="68" height="28" rx="14" fill="#141414" stroke="#3A3A3A" stroke-width="1.1"/>
+<text x="622" y="750.9" text-anchor="middle" class="badge">Opus</text>
+<rect x="222" y="1124" width="84" height="28" rx="14" fill="#141414" stroke="#737373" stroke-width="1.15"/>
+<text x="264" y="1142.9" text-anchor="middle" class="badge-hi">48 kHz</text>
+<rect x="380" y="1124" width="72" height="28" rx="14" fill="#141414" stroke="#525252" stroke-width="1.1"/>
+<text x="416" y="1142.9" text-anchor="middle" class="badge">NV12</text>
+<rect x="502" y="1124" width="132" height="28" rx="14" fill="#141414" stroke="#3A3A3A" stroke-width="1.1"/>
+<text x="568" y="1142.9" text-anchor="middle" class="badge-dim">System Audio</text>
+<rect x="64" y="14" width="154" height="28" rx="14" fill="#141414" stroke="#3A3A3A" stroke-width="1.2"/>
+<text x="141" y="32.9" text-anchor="middle" class="hdr">Android Client</text>
+<rect x="64" y="352" width="174" height="28" rx="14" fill="#141414" stroke="#3A3A3A" stroke-width="1.2"/>
+<text x="151" y="370.9" text-anchor="middle" class="hdr">Wire Protocol v3</text>
+<rect x="64" y="756" width="212" height="28" rx="14" fill="#141414" stroke="#3A3A3A" stroke-width="1.2"/>
+<text x="170" y="774.9" text-anchor="middle" class="hdr">PC Server · 13 Crates</text>
+<rect x="64" y="1164" width="168" height="28" rx="14" fill="#141414" stroke="#3A3A3A" stroke-width="1.2"/>
+<text x="148" y="1182.9" text-anchor="middle" class="hdr">Virtual Hardware</text>
+<rect x="78" y="50" width="176" height="26" rx="13" fill="#141414" stroke="#303030" stroke-width="1.1"/>
+<text x="166" y="67.9" text-anchor="middle" class="sub-pill">capture &amp; encode/</text>
+<rect x="510" y="50" width="108" height="26" rx="13" fill="#141414" stroke="#303030" stroke-width="1.1"/>
+<text x="564" y="67.9" text-anchor="middle" class="sub-pill">playback/</text>
+<rect x="78" y="194" width="142" height="26" rx="13" fill="#141414" stroke="#303030" stroke-width="1.1"/>
+<text x="149" y="211.9" text-anchor="middle" class="sub-pill">control &amp; ui/</text>
+<rect x="78" y="390" width="192" height="26" rx="13" fill="#141414" stroke="#303030" stroke-width="1.1"/>
+<text x="174" y="407.9" text-anchor="middle" class="sub-pill">handshake &amp; crypto/</text>
+<rect x="78" y="534" width="158" height="26" rx="13" fill="#141414" stroke="#303030" stroke-width="1.1"/>
+<text x="157" y="551.9" text-anchor="middle" class="sub-pill">carrier ladder/</text>
+<rect x="78" y="794" width="176" height="26" rx="13" fill="#141414" stroke="#303030" stroke-width="1.1"/>
+<text x="166" y="811.9" text-anchor="middle" class="sub-pill">transport &amp; auth/</text>
+<rect x="78" y="888" width="134" height="26" rx="13" fill="#141414" stroke="#303030" stroke-width="1.1"/>
+<text x="145" y="905.9" text-anchor="middle" class="sub-pill">audio &amp; dsp/</text>
+<rect x="434" y="888" width="158" height="26" rx="13" fill="#141414" stroke="#303030" stroke-width="1.1"/>
+<text x="513" y="905.9" text-anchor="middle" class="sub-pill">video pipeline/</text>
+<rect x="78" y="1030" width="108" height="26" rx="13" fill="#141414" stroke="#303030" stroke-width="1.1"/>
+<text x="132" y="1047.9" text-anchor="middle" class="sub-pill">hub &amp; ui/</text>
+<rect x="78" y="1194" width="166" height="26" rx="13" fill="#141414" stroke="#303030" stroke-width="1.1"/>
+<text x="161" y="1211.9" text-anchor="middle" class="sub-pill">virtual devices/</text>
 </svg>
