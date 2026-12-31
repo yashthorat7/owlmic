@@ -3,7 +3,7 @@
 //! to 48 kHz stereo and handed to the speaker sender. Follows changes of the default output.
 
 use crate::audio::{Com, Format, Handle, enumerator};
-use crate::mute::next_endpoint_muted;
+use crate::mute::{next_endpoint_muted, should_silence_loopback};
 use crate::quiet::OWLMIC;
 use owlmic_media::audio::convert::ToStereo48k;
 use owlmic_media::audio::speaker::SpeakerSender;
@@ -265,7 +265,6 @@ fn capture(
             v.RegisterControlChangeNotify(&watch).ok().map(|()| watch)
         });
         let watch_ref = volume.as_ref().zip(mute_watch.as_ref());
-        let _ = &endpoint_muted;
         let result = loop {
             wait_until(wake, timer, next_tick);
             if stop.load(Ordering::Acquire) || changed.load(Ordering::Acquire) {
@@ -275,6 +274,30 @@ fn capture(
             next_tick += TICK;
             if now.saturating_duration_since(next_tick) > Duration::from_millis(40) {
                 next_tick = now + TICK;
+            }
+            let silenced = should_silence_loopback(
+                endpoint_muted.load(Ordering::Acquire),
+                owlmic_muted.load(Ordering::Acquire),
+            );
+            if silenced {
+                loop {
+                    match input.GetNextPacketSize() {
+                        Ok(0) => break,
+                        Ok(_) => {}
+                        Err(e) => return finish(&client, watch_ref, Err(e)),
+                    }
+                    let (mut data, mut frames, mut flags) = (std::ptr::null_mut(), 0u32, 0u32);
+                    if let Err(e) = input.GetBuffer(&mut data, &mut frames, &mut flags, None, None)
+                    {
+                        return finish(&client, watch_ref, Err(e));
+                    }
+                    let _ = input.ReleaseBuffer(frames);
+                }
+                queued.clear();
+                idle_ticks = 0;
+                level.store(0f32.to_bits(), Ordering::Relaxed);
+                sender.push(&SILENCE);
+                continue;
             }
             let mut tick_peak = 0f32;
             let mut got_frames = false;
