@@ -9,8 +9,8 @@
 
   <br /><br />
 
-  <p><strong>Use your Android phone as your PC's studio mic, 1080p60 webcam, and speaker.</strong></p>
-  <p>No cloud servers, no accounts, and no heavy background apps. Just connect over USB or local WiFi and start streaming.</p>
+  <p><strong>Turn your Android phone into a studio mic, 1080p60 webcam, and speaker for your PC.</strong></p>
+  <p>Local-first over USB or WiFi &mdash; zero cloud servers, zero accounts, under 4&nbsp;MB on desktop.</p>
 
   <p>
     <a href="https://github.com/diveshpatil9104/owlmic/releases"><img src="https://img.shields.io/github/v/release/diveshpatil9104/owlmic?style=flat-square&label=release&color=141416&labelColor=0A0A0A" alt="Latest Release" /></a>
@@ -24,13 +24,13 @@
   <p>
     <a href="#quick-start"><strong>Download v1.2.1</strong></a>
     &nbsp;&middot;&nbsp;
-    <a href="https://owlmic.com">Website</a>
+    <a href="#architecture--wire-protocol-v3">Architecture</a>
     &nbsp;&middot;&nbsp;
-    <a href="docs/README.md">Documentation</a>
+    <a href="docs/README.md">Docs</a>
     &nbsp;&middot;&nbsp;
     <a href="docs/CHANGELOG.md">Changelog</a>
     &nbsp;&middot;&nbsp;
-    <a href="docs/technical/protocol.md">Protocol v3</a>
+    <a href="https://owlmic.com">Website</a>
     &nbsp;&middot;&nbsp;
     <a href="https://github.com/diveshpatil9104/owlmic/discussions">Discussions</a>
   </p>
@@ -171,11 +171,15 @@
 
 ## Architecture &amp; Wire Protocol v3
 
+<p>Vertical signal flow from the Android client through the encrypted Wire Protocol v3 carrier ladder to the Rust desktop core and virtual OS audio/video devices. See the <a href="docs/technical/architecture.md">architecture overview</a> and <a href="docs/technical/protocol.md">Wire Protocol v3 spec</a>.</p>
+
+<br />
+
 <div align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="shared/assets/readme/architecture-dark.svg" />
     <source media="(prefers-color-scheme: light)" srcset="shared/assets/readme/architecture-light.svg" />
-    <img src="shared/assets/readme/architecture-dark.svg" alt="Owlmic signal routing webbing between Android client, Wire Protocol v3 carrier ladder, and Rust desktop server" width="100%" />
+    <img src="shared/assets/readme/architecture-dark.svg" alt="Owlmic vertical monochrome architecture diagram showing signal flow from the Android client through the Wire Protocol v3 carrier ladder to the Rust desktop server and virtual mic, cam, and speaker loopback devices" width="840" />
   </picture>
 </div>
 
@@ -234,26 +238,38 @@
 
 ## Quick Start
 
-| Platform | Download | How to Set Up |
+| Platform | Package | Notes |
 | :--- | :--- | :--- |
-| **Windows 10 &amp; 11** | [`Owlmic-Setup-1.2.1.exe`](https://github.com/diveshpatil9104/owlmic/releases/download/v1.2.1/Owlmic-Setup-1.2.1.exe) | Run the tiny installer (under 4 MB) to set up virtual mic, cam, and tray app |
-| **Linux (All Distros, x86_64)** | [`Lite (.tar.gz)`](https://github.com/diveshpatil9104/owlmic/releases/download/v1.2.1/Owlmic-v1.2.1-linux-x86_64-cli.tar.gz) &middot; [`AppImage`](https://github.com/diveshpatil9104/owlmic/releases/download/v1.2.1/Owlmic-v1.2.1-linux-x86_64.AppImage) &middot; [`.deb`](https://github.com/diveshpatil9104/owlmic/releases/download/v1.2.1/Owlmic-v1.2.1-linux-amd64.deb) &middot; [`.rpm`](https://github.com/diveshpatil9104/owlmic/releases/download/v1.2.1/Owlmic-v1.2.1-linux-x86_64.rpm) &middot; [`.tar.gz`](https://github.com/diveshpatil9104/owlmic/releases/download/v1.2.1/Owlmic-v1.2.1-linux-x86_64.tar.gz) | Choose **Owlmic Lite** or **Desktop App** below ([Guide](docs/user/install-linux.md)) |
-| **Android (8.0+)** | [`Owlmic-v1.2.1.apk`](https://github.com/diveshpatil9104/owlmic/releases/download/v1.2.1/Owlmic-v1.2.1.apk) | Install the APK on your phone, connect via USB or WiFi, and approve on PC |
+| **Windows 10 &amp; 11** | [`Owlmic-Setup-1.2.1.exe`](https://github.com/diveshpatil9104/owlmic/releases/download/v1.2.1/Owlmic-Setup-1.2.1.exe) | Under 4&nbsp;MB installer &mdash; sets up virtual mic, cam, and tray app |
+| **Linux Lite (x86_64)** | [`Owlmic-v1.2.1-linux-x86_64-cli.tar.gz`](https://github.com/diveshpatil9104/owlmic/releases/download/v1.2.1/Owlmic-v1.2.1-linux-x86_64-cli.tar.gz) | ~3&nbsp;MB CLI binary + login service; PipeWire/PulseAudio, no extra desktop deps |
+| **Linux Desktop (x86_64)** | [`AppImage`](https://github.com/diveshpatil9104/owlmic/releases/download/v1.2.1/Owlmic-v1.2.1-linux-x86_64.AppImage) &middot; [`.deb`](https://github.com/diveshpatil9104/owlmic/releases/download/v1.2.1/Owlmic-v1.2.1-linux-amd64.deb) &middot; [`.rpm`](https://github.com/diveshpatil9104/owlmic/releases/download/v1.2.1/Owlmic-v1.2.1-linux-x86_64.rpm) &middot; [`.tar.gz`](https://github.com/diveshpatil9104/owlmic/releases/download/v1.2.1/Owlmic-v1.2.1-linux-x86_64.tar.gz) | Launcher entry, icon, login service, and native pairing dialogs ([Guide](docs/user/install-linux.md)) |
+| **Android 8.0+** | [`Owlmic-v1.2.1.apk`](https://github.com/diveshpatil9104/owlmic/releases/download/v1.2.1/Owlmic-v1.2.1.apk) | Install on phone, connect over USB or WiFi, and approve on PC |
 
-### Linux: Choose Owlmic Lite or Desktop App
+### Linux: Owlmic Lite &amp; Desktop Install
 
-| Option | What You Get | Install Command |
-| :--- | :--- | :--- |
-| **1. Owlmic Lite (`--lite`)** | Minimal terminal UI (~3 MB single binary) + login background service. Uses your existing PipeWire/PulseAudio with **zero extra heavy dependencies** and no desktop popups. | `curl -fsSL https://raw.githubusercontent.com/diveshpatil9104/owlmic/main/scripts/packaging/linux/install.sh \| sh -s -- --lite` |
-| **2. Full Desktop App (`--desktop`)** | Adds app launcher entry (`.desktop`), icon, login background service, and native desktop notifications/pairing dialogs (or install `.deb` / `.rpm` / `AppImage` above). | `curl -fsSL https://raw.githubusercontent.com/diveshpatil9104/owlmic/main/scripts/packaging/linux/install.sh \| sh -s -- --desktop` |
+```bash
+# Owlmic Lite (minimal ~3 MB terminal UI + login service, zero heavy desktop deps)
+curl -fsSL https://raw.githubusercontent.com/diveshpatil9104/owlmic/main/scripts/packaging/linux/install.sh | sh -s -- --lite
 
-- **With `wget`** (no `curl`): `wget -qO- https://raw.githubusercontent.com/diveshpatil9104/owlmic/main/scripts/packaging/linux/install.sh | sh -s -- --lite` (swap `--lite` for `--desktop` if preferred).
-- **Optional extras**: Add `--with-cam` (installs `ffmpeg` + `v4l2loopback` for virtual webcam), `--with-usb` (installs `adb` for USB debugging), `--no-autostart` (skip login service), `--no-deps`, or `--uninstall`.
-- **Using Owlmic Lite**: Run `owlmic` to open the minimal arrow-key menu (**Mic**, **Pair**). Press `Esc` to minimize while keeping Owlmic running in the background, or `q` (or `owlmic quit`) to stop the server. Direct commands (`owlmic status`, `owlmic approve`, `owlmic mic on`) also work anytime.
+# Full Desktop App (adds .desktop launcher, icon, and native pairing dialogs)
+curl -fsSL https://raw.githubusercontent.com/diveshpatil9104/owlmic/main/scripts/packaging/linux/install.sh | sh -s -- --desktop
+
+# Using wget instead of curl (swap --lite for --desktop if preferred)
+wget -qO- https://raw.githubusercontent.com/diveshpatil9104/owlmic/main/scripts/packaging/linux/install.sh | sh -s -- --lite
+```
+
+- **Flags**: `--with-cam` (`ffmpeg` + `v4l2loopback` virtual webcam) &middot; `--with-usb` (`adb` for USB debugging) &middot; `--no-autostart` &middot; `--no-deps` &middot; `--uninstall`
+- **Owlmic Lite controls**: Run `owlmic` for the minimal arrow-key menu (**Mic**, **Pair**). Press `Esc` to keep it running in the background or `q` (`owlmic quit`) to stop. Direct commands (`owlmic status`, `owlmic approve`, `owlmic mic on`) work anytime.
+
+<br />
+
+### Connect &amp; Start Streaming
 
 1. **Connect your devices**: Plug in a USB cable (USB Tethering or USB Debugging gives you the fastest wired link) or join the same WiFi network.
 2. **Approve once**: Open Owlmic on your phone, match the 4 digit code, and click **Pair (✓)** on Windows (or approve via dialog / `owlmic approve` on Linux).
 3. **Pick Owlmic in your apps**: Select **Owlmic Mic** (or `Owlmic_Mic` on Linux) and **Owlmic Cam** inside Discord, OBS Studio, Zoom, Microsoft Teams, or Google Meet.
+
+<br />
 
 <details>
 <summary><strong>Build from Source &amp; Verification CLI (<code>scripts/menu.py</code>)</strong></summary>
