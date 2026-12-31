@@ -6,6 +6,7 @@
 
 use owlmic_settings::store::Store;
 use std::sync::Arc;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::{Duration, Instant};
 use windows::Win32::Media::Audio::Endpoints::{
     IAudioEndpointVolume, IAudioEndpointVolumeCallback, IAudioEndpointVolumeCallback_Impl,
@@ -22,7 +23,7 @@ const CHECK_WINDOW: Duration = Duration::from_secs(10);
 const PLAYING: f32 = 0.01;
 const HEARD: f32 = 0.0005;
 /// Marks Owlmic's own mute changes, so the watch below can tell them from the user's.
-const OWLMIC: GUID = GUID::from_u128(0x6f776c6d_6963_5175_6965_7470632d6d75);
+pub(crate) const OWLMIC: GUID = GUID::from_u128(0x6f776c6d_6963_5175_6965_7470632d6d75);
 
 struct Muted {
     id: String,
@@ -35,6 +36,7 @@ struct Muted {
 
 pub struct Quiet {
     store: Arc<Store>,
+    owlmic_muted: Arc<AtomicBool>,
     muted: Option<Muted>,
     /// Called, on an audio thread, when someone other than Owlmic unmutes the muted device.
     on_unmuted: Arc<dyn Fn() + Send + Sync>,
@@ -74,7 +76,11 @@ fn set_mute(volume: &IAudioEndpointVolume, mute: bool) -> bool {
 impl Quiet {
     /// Undoes a mute a crashed Owlmic left behind. `on_unmuted` should end in
     /// [`Quiet::unmuted_by_user`] on the owner's thread.
-    pub fn new(store: Arc<Store>, on_unmuted: impl Fn() + Send + Sync + 'static) -> Self {
+    pub fn new(
+        store: Arc<Store>,
+        owlmic_muted: Arc<AtomicBool>,
+        on_unmuted: impl Fn() + Send + Sync + 'static,
+    ) -> Self {
         if let Some(id) = store.read(|d| d.speaker.muted_by_owlmic.clone()) {
             let restored = unsafe {
                 crate::audio::enumerator()
@@ -88,6 +94,7 @@ impl Quiet {
         }
         Self {
             store,
+            owlmic_muted,
             muted: None,
             on_unmuted: Arc::new(on_unmuted),
         }
@@ -120,7 +127,9 @@ impl Quiet {
         }
         self.store
             .update(|d| d.speaker.muted_by_owlmic = Some(id.clone()));
+        self.owlmic_muted.store(true, Ordering::Release);
         if !set_mute(&volume, true) {
+            self.owlmic_muted.store(false, Ordering::Release);
             self.store.update(|d| d.speaker.muted_by_owlmic = None);
             return;
         }
@@ -186,6 +195,7 @@ impl Quiet {
         unsafe {
             let _ = m.volume.UnregisterControlChangeNotify(&m.watch);
         }
+        self.owlmic_muted.store(false, Ordering::Release);
         self.store.update(|d| d.speaker.muted_by_owlmic = None);
     }
 
