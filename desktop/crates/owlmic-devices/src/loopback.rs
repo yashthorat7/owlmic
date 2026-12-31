@@ -3,6 +3,8 @@
 //! to 48 kHz stereo and handed to the speaker sender. Follows changes of the default output.
 
 use crate::audio::{Com, Format, Handle, enumerator};
+use crate::mute::next_endpoint_muted;
+use crate::quiet::OWLMIC;
 use owlmic_media::audio::convert::ToStereo48k;
 use owlmic_media::audio::speaker::SpeakerSender;
 use std::collections::VecDeque;
@@ -11,10 +13,13 @@ use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
 use std::thread::JoinHandle;
 use std::time::{Duration, Instant};
 use windows::Win32::Foundation::{E_FAIL, HANDLE, PROPERTYKEY, WAIT_OBJECT_0};
+use windows::Win32::Media::Audio::Endpoints::{
+    IAudioEndpointVolume, IAudioEndpointVolumeCallback, IAudioEndpointVolumeCallback_Impl,
+};
 use windows::Win32::Media::Audio::{
     AUDCLNT_BUFFERFLAGS_SILENT, AUDCLNT_SHAREMODE_SHARED, AUDCLNT_STREAMFLAGS_LOOPBACK,
-    DEVICE_STATE, EDataFlow, ERole, IAudioCaptureClient, IAudioClient, IMMNotificationClient,
-    IMMNotificationClient_Impl, eConsole, eRender,
+    AUDIO_VOLUME_NOTIFICATION_DATA, DEVICE_STATE, EDataFlow, ERole, IAudioCaptureClient,
+    IAudioClient, IMMNotificationClient, IMMNotificationClient_Impl, eConsole, eRender,
 };
 use windows::Win32::System::Com::{CLSCTX_ALL, CoTaskMemFree};
 use windows::Win32::System::Threading::{
@@ -44,7 +49,11 @@ pub struct SpeakerCapture {
 
 impl SpeakerCapture {
     /// `level` receives the peak of the last tick as f32 bits, for the Quiet PC speakers check.
-    pub fn start(sender: Arc<SpeakerSender>, level: Arc<AtomicU32>) -> Option<Self> {
+    pub fn start(
+        sender: Arc<SpeakerSender>,
+        level: Arc<AtomicU32>,
+        owlmic_muted: Arc<AtomicBool>,
+    ) -> Option<Self> {
         let wake = Arc::new(Handle(unsafe {
             CreateEventW(None, false, false, None).ok()?
         }));
@@ -52,7 +61,7 @@ impl SpeakerCapture {
         let (s, w) = (stop.clone(), wake.clone());
         let thread = std::thread::Builder::new()
             .name("speaker capture".into())
-            .spawn(move || run(&sender, &level, &s, &w))
+            .spawn(move || run(&sender, &level, &owlmic_muted, &s, &w))
             .ok();
         Some(Self { stop, wake, thread })
     }
@@ -98,6 +107,29 @@ impl IMMNotificationClient_Impl for DefaultWatch_Impl {
     }
 }
 
+#[implement(IAudioEndpointVolumeCallback)]
+struct EndpointMuteWatch {
+    muted: Arc<AtomicBool>,
+}
+
+impl IAudioEndpointVolumeCallback_Impl for EndpointMuteWatch_Impl {
+    fn OnNotify(&self, data: *mut AUDIO_VOLUME_NOTIFICATION_DATA) -> Result<()> {
+        // SAFETY: Windows passes valid notification data for the length of the call.
+        if let Some(d) = unsafe { data.as_ref() } {
+            let _ = self
+                .muted
+                .fetch_update(Ordering::AcqRel, Ordering::Acquire, |cur| {
+                    Some(next_endpoint_muted(
+                        cur,
+                        d.bMuted.as_bool(),
+                        d.guidEventContext == OWLMIC,
+                    ))
+                });
+        }
+        Ok(())
+    }
+}
+
 fn create_timer() -> Result<Handle> {
     unsafe {
         let t = CreateWaitableTimerExW(
@@ -111,7 +143,13 @@ fn create_timer() -> Result<Handle> {
     }
 }
 
-fn run(sender: &SpeakerSender, level: &AtomicU32, stop: &AtomicBool, wake: &Arc<Handle>) {
+fn run(
+    sender: &SpeakerSender,
+    level: &AtomicU32,
+    owlmic_muted: &AtomicBool,
+    stop: &AtomicBool,
+    wake: &Arc<Handle>,
+) {
     let _com = Com::init();
     let mut task = 0;
     let mmcss = unsafe { AvSetMmThreadCharacteristicsW(w!("Pro Audio"), &mut task) };
@@ -134,6 +172,7 @@ fn run(sender: &SpeakerSender, level: &AtomicU32, stop: &AtomicBool, wake: &Arc<
         match capture(
             sender,
             level,
+            owlmic_muted,
             stop,
             &changed,
             wake.0,
@@ -180,6 +219,7 @@ fn wait_until(wake: HANDLE, timer: Option<HANDLE>, until: Instant) {
 fn capture(
     sender: &SpeakerSender,
     level: &AtomicU32,
+    owlmic_muted: &AtomicBool,
     stop: &AtomicBool,
     changed: &AtomicBool,
     wake: HANDLE,
@@ -209,6 +249,23 @@ fn capture(
         let mut idle_ticks = 0u32;
         let mut next_tick = Instant::now() + TICK;
         client.Start()?;
+        let volume: Option<IAudioEndpointVolume> = device.Activate(CLSCTX_ALL, None).ok();
+        let endpoint_muted = Arc::new(AtomicBool::new(
+            !owlmic_muted.load(Ordering::Acquire)
+                && volume
+                    .as_ref()
+                    .and_then(|v| v.GetMute().ok())
+                    .is_some_and(|m| m.as_bool()),
+        ));
+        let mute_watch = volume.as_ref().and_then(|v| {
+            let watch: IAudioEndpointVolumeCallback = EndpointMuteWatch {
+                muted: endpoint_muted.clone(),
+            }
+            .into();
+            v.RegisterControlChangeNotify(&watch).ok().map(|()| watch)
+        });
+        let watch_ref = volume.as_ref().zip(mute_watch.as_ref());
+        let _ = &endpoint_muted;
         let result = loop {
             wait_until(wake, timer, next_tick);
             if stop.load(Ordering::Acquire) || changed.load(Ordering::Acquire) {
@@ -225,11 +282,11 @@ fn capture(
                 match input.GetNextPacketSize() {
                     Ok(0) => break,
                     Ok(_) => {}
-                    Err(e) => return finish(&client, Err(e)),
+                    Err(e) => return finish(&client, watch_ref, Err(e)),
                 }
                 let (mut data, mut frames, mut flags) = (std::ptr::null_mut(), 0u32, 0u32);
                 if let Err(e) = input.GetBuffer(&mut data, &mut frames, &mut flags, None, None) {
-                    return finish(&client, Err(e));
+                    return finish(&client, watch_ref, Err(e));
                 }
                 let needed = frames as usize * format.channels;
                 if needed > scratch.len() {
@@ -281,12 +338,19 @@ fn capture(
             }
         };
         let _ = WAIT_OBJECT_0;
-        finish(&client, result)
+        finish(&client, watch_ref, result)
     }
 }
 
-fn finish(client: &IAudioClient, result: Result<()>) -> Result<()> {
+fn finish(
+    client: &IAudioClient,
+    mute_watch: Option<(&IAudioEndpointVolume, &IAudioEndpointVolumeCallback)>,
+    result: Result<()>,
+) -> Result<()> {
     unsafe {
+        if let Some((volume, watch)) = mute_watch {
+            let _ = volume.UnregisterControlChangeNotify(watch);
+        }
         let _ = client.Stop();
     }
     result

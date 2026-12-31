@@ -224,8 +224,11 @@ impl Hub for DeviceHub {
                     self.quiet_check_at = None;
                     self.capture = None;
                 } else if self.capture.is_none() {
-                    self.capture =
-                        SpeakerCapture::start(self.shared.speaker.clone(), self.level.clone());
+                    self.capture = SpeakerCapture::start(
+                        self.shared.speaker.clone(),
+                        self.level.clone(),
+                        self.owlmic_muted.clone(),
+                    );
                     self.set_quiet();
                 }
             }
