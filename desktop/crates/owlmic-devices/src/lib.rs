@@ -2,6 +2,7 @@
 //! loopback capture, Quiet PC speakers, device health and Repair.
 
 pub mod firewall;
+pub mod mute;
 pub mod repair;
 
 #[cfg(windows)]

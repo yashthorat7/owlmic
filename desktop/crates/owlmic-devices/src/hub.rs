@@ -15,7 +15,7 @@ use owlmic_media::video::Framing;
 use owlmic_media::video::receiver::VideoReceiver;
 use owlmic_settings::store::Store;
 use std::sync::Arc;
-use std::sync::atomic::{AtomicU32, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
 use std::time::{Duration, Instant};
 
 /// Devices come and go in bursts; check once they settle.
@@ -64,6 +64,7 @@ pub struct DeviceHub {
     shared: Shared,
     shape: Arc<Shape>,
     level: Arc<AtomicU32>,
+    owlmic_muted: Arc<AtomicBool>,
     com: Option<Com>,
     quiet: Option<Quiet>,
     quiet_on: bool,
@@ -95,6 +96,7 @@ impl DeviceHub {
             shared,
             shape: Arc::default(),
             level: Arc::default(),
+            owlmic_muted: Arc::default(),
             com: None,
             quiet: None,
             quiet_on: true,
@@ -119,9 +121,11 @@ impl DeviceHub {
         }
         self.com = Some(Com::init());
         let me = self.me.clone();
-        self.quiet = Some(Quiet::new(self.shared.store.clone(), move || {
-            me.send(DeviceMsg::OutputUnmuted)
-        }));
+        self.quiet = Some(Quiet::new(
+            self.shared.store.clone(),
+            self.owlmic_muted.clone(),
+            move || me.send(DeviceMsg::OutputUnmuted),
+        ));
         let (me, me2) = (self.me.clone(), self.me.clone());
         self.watch = crate::health::watch(
             move || me.send(DeviceMsg::DevicesChanged),
