@@ -118,7 +118,7 @@ impl IAudioEndpointVolumeCallback_Impl for EndpointMuteWatch_Impl {
         if let Some(d) = unsafe { data.as_ref() } {
             let _ = self
                 .muted
-                .fetch_update(Ordering::AcqRel, Ordering::Acquire, |cur| {
+                .try_update(Ordering::AcqRel, Ordering::Acquire, |cur| {
                     Some(next_endpoint_muted(
                         cur,
                         d.bMuted.as_bool(),
