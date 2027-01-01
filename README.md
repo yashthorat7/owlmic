@@ -76,7 +76,7 @@
 <br />
 
 <div align="center">
-  <video src="https://github.com/user-attachments/assets/d2d4b6fb-c431-495a-b81a-0bf4e640de4f" width="820" controls autoplay muted loop playsinline></video>
+  <video src="https://github.com/user-attachments/assets/9c19bdb4-6c7e-4889-ac40-da6f4b09c21d" width="820" controls autoplay muted loop playsinline></video>
 </div>
 
 <br />
