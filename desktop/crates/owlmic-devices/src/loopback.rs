@@ -3,6 +3,7 @@
 //! to 48 kHz stereo and handed to the speaker sender. Follows changes of the default output.
 
 use crate::audio::{Com, Format, Handle, enumerator};
+use crate::bridge::is_virtual_bridge_name;
 use crate::mute::{next_endpoint_muted, should_silence_loopback};
 use crate::quiet::OWLMIC;
 use owlmic_media::audio::convert::ToStereo48k;
@@ -216,6 +217,34 @@ fn wait_until(wake: HANDLE, timer: Option<HANDLE>, until: Instant) {
     }
 }
 
+fn hold_on_virtual_bridge(
+    sender: &SpeakerSender,
+    level: &AtomicU32,
+    stop: &AtomicBool,
+    changed: &AtomicBool,
+    wake: HANDLE,
+    timer: Option<HANDLE>,
+) -> Result<()> {
+    level.store(0f32.to_bits(), Ordering::Relaxed);
+    let mut next_tick = Instant::now() + TICK;
+    loop {
+        if stop.load(Ordering::Acquire) || changed.load(Ordering::Acquire) {
+            return Ok(());
+        }
+        wait_until(wake, timer, next_tick);
+        if stop.load(Ordering::Acquire) || changed.load(Ordering::Acquire) {
+            return Ok(());
+        }
+        let now = Instant::now();
+        next_tick += TICK;
+        if now.saturating_duration_since(next_tick) > Duration::from_millis(40) {
+            next_tick = now + TICK;
+        }
+        level.store(0f32.to_bits(), Ordering::Relaxed);
+        sender.push(&SILENCE);
+    }
+}
+
 fn capture(
     sender: &SpeakerSender,
     level: &AtomicU32,
@@ -227,6 +256,9 @@ fn capture(
 ) -> Result<()> {
     unsafe {
         let device = enumerator()?.GetDefaultAudioEndpoint(eRender, eConsole)?;
+        if crate::audio::description(&device).is_some_and(|n| is_virtual_bridge_name(&n)) {
+            return hold_on_virtual_bridge(sender, level, stop, changed, wake, timer);
+        }
         let client: IAudioClient = device.Activate(CLSCTX_ALL, None)?;
         let mix = client.GetMixFormat()?;
         let format = Format::of(mix);
