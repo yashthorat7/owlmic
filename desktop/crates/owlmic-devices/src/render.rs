@@ -21,7 +21,7 @@ use windows::Win32::System::Threading::{
 use windows::core::{Result, w};
 
 /// The renamed endpoint first, then the driver's own name on a PC where renaming failed.
-pub const ENDPOINTS: [&str; 2] = [owlmic_ui::names::BRIDGE_DEVICE, "CABLE Input"];
+pub const ENDPOINTS: [&str; 2] = crate::bridge::BRIDGE_ENDPOINTS;
 /// 10 ms, in 100 ns units.
 const PERIOD: i64 = 100_000;
 

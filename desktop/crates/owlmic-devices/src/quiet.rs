@@ -4,6 +4,7 @@
 //! unmutes and remembers not to mute that device again. Unmuting it by hand while Speaker runs
 //! hands the mute back: Owlmic leaves it alone until Speaker next starts.
 
+use crate::bridge::is_virtual_bridge_name;
 use owlmic_settings::store::Store;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -38,6 +39,7 @@ pub struct Quiet {
     store: Arc<Store>,
     owlmic_muted: Arc<AtomicBool>,
     muted: Option<Muted>,
+    skipped_virtual: bool,
     /// Called, on an audio thread, when someone other than Owlmic unmutes the muted device.
     on_unmuted: Arc<dyn Fn() + Send + Sync>,
 }
@@ -96,6 +98,7 @@ impl Quiet {
             store,
             owlmic_muted,
             muted: None,
+            skipped_virtual: false,
             on_unmuted: Arc::new(on_unmuted),
         }
     }
@@ -111,6 +114,11 @@ impl Quiet {
         else {
             return;
         };
+        if crate::audio::description(&device).is_some_and(|n| is_virtual_bridge_name(&n)) {
+            self.skipped_virtual = true;
+            return;
+        }
+        self.skipped_virtual = false;
         let Some(id) = device_id(&device) else { return };
         if self
             .store
@@ -158,7 +166,12 @@ impl Quiet {
     /// The default output moved while Owlmic had muted the old one: the old one is unmuted
     /// and the new one muted instead.
     pub fn follow_default(&mut self) {
-        let Some(m) = self.muted.as_ref() else { return };
+        let Some(m) = self.muted.as_ref() else {
+            if self.skipped_virtual {
+                self.engage();
+            }
+            return;
+        };
         let new = crate::audio::enumerator()
             .ok()
             .and_then(|e| unsafe { e.GetDefaultAudioEndpoint(eRender, eConsole).ok() })
@@ -171,6 +184,7 @@ impl Quiet {
 
     /// Unmutes what Owlmic muted.
     pub fn release(&mut self) {
+        self.skipped_virtual = false;
         if let Some(m) = self.muted.take() {
             set_mute(&m.volume, false);
             self.forget(m);
