@@ -1,6 +1,7 @@
 //! The Device Hub (SYSTEM_DESIGN sections 13.2 and 17): Owlmic Mic, Owlmic Cam, the speaker's
 //! loopback capture, Quiet PC speakers, device health and Repair.
 
+pub mod bridge;
 pub mod firewall;
 pub mod mute;
 pub mod repair;
