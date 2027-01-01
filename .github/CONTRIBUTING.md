@@ -9,7 +9,7 @@ By participating, you agree to abide by our [Code of Conduct](CODE_OF_CONDUCT.md
 ## 1. 10-Minute Setup by Area
 
 ### 1.1 Desktop App (`desktop/`)
-**Prerequisites**: Windows 10 (1903+) / Windows 11 or Linux, [Rust 1.80+](https://rustup.rs/) (stable), C++ Build Tools or GCC.
+**Prerequisites**: Windows 10 (1903+) / Windows 11 or Linux, [Rust 1.85+](https://rustup.rs/) (stable, Rust 2024 edition), C++ Build Tools or GCC.
 
 ```powershell
 # 1. Clone repo with submodules
@@ -82,9 +82,9 @@ Never hardcode colors, strings, or settings in platform code. Edit the shared JS
 ## 4. Pull Request Rules & Workflow
 
 1. **Branch Naming**: `<type>/<short-kebab-description>`
-   - `feat/speaker-loopback`
-   - `fix/mic-buffer-underrun`
-   - `docs/clarify-wire-spec`
+   - Allowed types: `feat`, `fix`, `docs`, `refactor`, `perf`, `test`, `chore`, `build`, `ci`.
+   - Pattern (`scripts/hooks/pre-commit`): `^(feat|fix|docs|refactor|perf|test|chore|build|ci)/[a-z0-9-]+$` (lowercase alphanumeric and hyphens only).
+   - Examples: `feat/speaker-loopback`, `fix/mic-buffer-underrun`, `docs/clarify-wire-spec`.
 2. **Conventional Commits**:
    ```text
    <type>(<scope>): <short imperative summary>
@@ -92,7 +92,8 @@ Never hardcode colors, strings, or settings in platform code. Edit the shared JS
    [optional body explaining why this change was made]
    ```
    - Types: `feat`, `fix`, `perf`, `refactor`, `docs`, `test`, `ci`, `chore`, `build`.
-   - Scopes: `android`, `desktop`, `win`, `linux`, `proto`, `design`, `installer`, `scripts`, `ci`, `site`, `repo`.
+   - Scopes: `android`, `desktop`, `pc`, `win`, `linux`, `proto`, `design`, `installer`, `scripts`, `ci`, `site`, `repo`.
+   - Rules (`scripts/hooks/commit-msg`): header line must be `<= 72` characters (hard limit), start with a lowercase letter or digit in imperative mood, and have no trailing period.
    - Example: `fix(desktop): prevent audio jitter buffer underflow on rapid link switch`
 3. **Lean Engineering**:
    - Zero speculative code or premature abstractions.

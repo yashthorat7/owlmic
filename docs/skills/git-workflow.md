@@ -3,6 +3,12 @@
 > **Scope**: Branch management, commits, staging discipline, pull requests, upstream synchronization, and AI agent guardrails.
 > **Living Source of Truth**: Strictly synchronized with [`.github/CONTRIBUTING.md`](../../.github/CONTRIBUTING.md), [`scripts/hooks/commit-msg`](../../scripts/hooks/commit-msg), and [`scripts/hooks/pre-commit`](../../scripts/hooks/pre-commit).
 
+### Quick Reference
+- **Branch regex**: `^(feat|fix|docs|refactor|perf|test|chore|build|ci)/[a-z0-9-]+$`
+- **Commit format**: `<type>(<scope>): <lowercase imperative summary>` (`<= 72` chars hard limit, no trailing period)
+- **Hook setup**: `python3 scripts/core/setup-hooks.py` (sets `core.hooksPath` to `scripts/hooks` and marks hooks executable on POSIX systems)
+- **Pre-push checks**: `scripts/hooks/pre-push` runs `check.py --pre-push`, scoping Rust/Android checks to changed paths with `stdin=DEVNULL` and timeouts.
+
 ---
 
 ## 1. Strict Read-Only Rule for AI Agents (Zero Exceptions)
@@ -114,6 +120,7 @@ Every commit message must strictly satisfy the format enforced by [`scripts/hook
 ### Allowed Scopes
 - `android`: Android client app (`android/app`, `android/core`, `android/media`).
 - `desktop`: Desktop companion core crates (`desktop/crates/*`).
+- `pc`: Desktop companion / PC server alias for `desktop/`.
 - `win`: Windows-specific platform layer (`owlmic-vcam`, GDI UI, WASAPI).
 - `linux`: Linux-specific backend (`owlmic-linux`, PipeWire, V4L2).
 - `proto`: Wire protocol framing and test vectors (`shared/protocol/`).
@@ -131,9 +138,9 @@ Every commit message must strictly satisfy the format enforced by [`scripts/hook
 4. **Length <= 72 characters**: Count the full string length including quotes.
 
 ### Character Count Calculation Examples
-- `refactor(scripts): make pre-push verification compact and legible` -> **63 chars** (<= 72) ✅
+- `refactor(scripts): make pre-push verification compact and legible` -> **65 chars** (<= 72) ✅
 - `fix(pc): prevent audio jitter buffer underflow on rapid link switch` -> **67 chars** (<= 72) ✅
-- `chore(repo): update git workflow and branch naming guidelines` -> **60 chars** (<= 72) ✅
+- `chore(repo): update git workflow and branch naming guidelines` -> **61 chars** (<= 72) ✅
 - `refactor(scripts): make verification thing show compact and concise while keeping everything` -> **92 chars** (EXCEEDS 72) ❌
 
 ---
@@ -201,25 +208,39 @@ When the user requests to raise, pull, or prepare a PR (e.g., *"pull a PR"*, *"r
    ```text
    <type>(<scope>): <high-level imperative summary>
    ```
-3. **PR Creation**: Provide the GitHub CLI command:
+3. **PR Creation**: Provide the GitHub CLI command (always pass `--base main`, including for fork-stacked PRs, unless intentionally targeting another base branch):
    ```bash
    gh pr create --base main --head <type>/<short-kebab-name> --title "<type>(<scope>): <summary>" --body-file pr-description.md
    ```
 
 ### PR Description Template:
+Aligns with [`.github/PULL_REQUEST_TEMPLATE.md`](../../.github/PULL_REQUEST_TEMPLATE.md):
 ```markdown
 ## Summary
-A concise 2-3 sentence overview of what this pull request introduces and why.
+What does this change, and why? If it fixes an issue: Fixes #123
 
-## Key Changes
-- **Module / Path**: Bulleted summary of concrete architectural and code changes.
-- **Deletions / Relocations**: Note moved or deleted obsolete files.
+## Type
+- [ ] Bug fix
+- [ ] Feature
+- [ ] Performance
+- [ ] Refactor
+- [ ] Documentation
+- [ ] Build / CI / installer
 
-## Invariant & Quality Verification
-- [x] Invariants verified: `python scripts/core/verify-repo-invariants.py` passed (0 errors).
-- [x] Desktop Rust workspace: `cargo fmt --all --check`, `cargo clippy --all-targets -- -D warnings`, `cargo test --workspace` passed.
-- [x] Android client: `./gradlew testDebugUnitTest lintDebug` passed.
-- [x] Binary ban enforced: Zero binaries committed.
+## Area
+- [ ] Android app (`android/`)
+- [ ] Windows app (`desktop/`)
+- [ ] Installer
+- [ ] CI
+
+## How it was tested
+Describe verification performed (UI screenshots/recording, device/OS/link details, or tests added/run).
+
+## Checklist
+- [ ] Android: `./gradlew testDebugUnitTest lintDebug` passes
+- [ ] Windows: `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings` and `cargo test` pass
+- [ ] No new dependency without a maintainer's OK
+- [ ] Comments only where the why is not obvious
 ```
 
 ---
