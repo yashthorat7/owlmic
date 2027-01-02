@@ -6,29 +6,31 @@ Owlmic for Linux ships as a **statically linked `x86_64` musl binary** with zero
 
 ## 1. Quick Install (Any Distro)
 
-Choose **Owlmic Lite** (minimal terminal UI, zero forced camera/USB dependencies) or **Full Desktop** (launcher, icon, and systemd user service):
-
-**Owlmic Lite (minimal audio receiver):**
+**Owlmic Lite** is the default, minimal audio receiver (terminal UI, zero forced camera or USB dependencies):
 
 ```bash
+# curl
 curl -fsSL https://raw.githubusercontent.com/diveshpatil9104/owlmic/main/scripts/packaging/linux/install.sh | sh -s -- --lite
+
+# wget (minimal installs without curl)
+wget -qO- https://raw.githubusercontent.com/diveshpatil9104/owlmic/main/scripts/packaging/linux/install.sh | sh -s -- --lite
 ```
 
-**Full desktop integration:**
+**Full Desktop** adds an application launcher entry and icon on top of the binary and login service:
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/diveshpatil9104/owlmic/main/scripts/packaging/linux/install.sh | sh -s -- --desktop
 ```
 
-Using `wget` (minimal installs without `curl`):
+| Mode | Installs | Optional Flags |
+| :--- | :--- | :--- |
+| **Owlmic Lite** (`--lite`, alias `--cli`) | `~/.local/bin/owlmic` (or `/usr/local/bin/owlmic` as root) + `owlmic.service` when `systemd` is active; uses existing PipeWire/PulseAudio tools (`pw-loopback`/`pw-cat` or `pactl`/`pacat`) without pulling `ffmpeg`, `v4l2loopback`, or `adb`. | `--no-autostart`, `--with-cam`, `--with-usb`, `--no-deps` |
+| **Full Desktop** (`--desktop`) | Same binary and `owlmic.service`, plus `owlmic.desktop` launcher entry and `owlmic.svg` icon. | `--no-autostart`, `--with-cam`, `--with-usb`, `--no-deps` |
 
-```bash
-wget -qO- https://raw.githubusercontent.com/diveshpatil9104/owlmic/main/scripts/packaging/linux/install.sh | sh -s -- --lite
-```
-
-- `--lite` (alias `--cli`) installs `~/.local/bin/owlmic` (or `/usr/local/bin/owlmic` for root), enables `owlmic.service` at login when `systemd` is active (pass `--no-autostart` to skip), and uses your existing PipeWire/PulseAudio tools (`pw-loopback`/`pw-cat` or `pactl`/`pacat`) without pulling `ffmpeg`, `v4l2loopback`, or `adb`.
-- Pass `--with-cam` and/or `--with-usb` if you want optional camera (`ffmpeg` + `v4l2loopback`) or USB debugging (`adb`) prerequisites installed, or `--no-deps` to skip all package installation.
-- Pass `--uninstall` to remove the binary, desktop entry, icon, and systemd user service.
+- `--with-cam` / `--with-usb`: install optional camera (`ffmpeg` + `v4l2loopback`) or USB debugging (`adb`) prerequisites.
+- `--no-autostart`: skip enabling the `owlmic.service` systemd user unit at login.
+- `--no-deps`: skip all system package installation.
+- `--uninstall`: remove the binary, desktop entry, icon, and systemd user service — see [uninstall.md](uninstall.md#3-linux-uninstall).
 
 ---
 
@@ -56,7 +58,7 @@ owlmic --daemon         # Headless / systemd daemon mode
 owlmic status           # Show connection state, IPs, and pending pairing code
 owlmic approve          # Approve a pending pairing request from another terminal
 owlmic reject           # Reject a pending pairing request
-owlmic mic [on|off]     # Turn mic / cam / speaker on or off
+owlmic mic|cam|speaker [on|off] # Turn mic / cam / speaker on or off
 owlmic quit             # Stop the running server cleanly
 ```
 

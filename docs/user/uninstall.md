@@ -1,6 +1,6 @@
 # Uninstalling Owlmic
 
-This document details how to completely remove Owlmic, its virtual drivers, registry keys, and settings from Windows and Android.
+This document details how to completely remove Owlmic, its virtual drivers, registry keys, and settings from Windows, Linux, and Android.
 
 ---
 
@@ -33,3 +33,33 @@ If you ever removed Owlmic manually or want to reset pairings without uninstalli
 2. Tap **App info** (or drag the icon to **Uninstall** at the top of the screen).
 3. Tap **Uninstall** and confirm with **OK**.
 4. Android will remove the application package, foreground service components, and all local cryptographic pairing keys.
+
+---
+
+## 3. Linux Uninstall
+
+### Automated Removal
+
+Run the installer script with `--uninstall`:
+
+```bash
+# From an extracted tarball directory
+./install.sh --uninstall
+
+# Or directly via curl
+curl -fsSL https://raw.githubusercontent.com/diveshpatil9104/owlmic/main/scripts/packaging/linux/install.sh | sh -s -- --uninstall
+```
+
+This stops any running daemon (`owlmic quit`), disables and stops `owlmic.service` when `systemd` is active for a non-root user, and removes:
+- `~/.local/bin/owlmic` (or `/usr/local/bin/owlmic` when run as root)
+- `owlmic.desktop` (from `~/.local/share/applications/` or `/usr/share/applications/`)
+- `owlmic.svg` (from `~/.local/share/icons/hicolor/scalable/apps/` or `/usr/share/icons/hicolor/scalable/apps/`)
+- `~/.config/systemd/user/owlmic.service`
+
+### Manual Config & Pairing Cleanup
+
+`--uninstall` preserves `owlmic.json`. To remove saved settings and pairing keys as well:
+
+```bash
+rm -rf "${XDG_CONFIG_HOME:-$HOME/.config}/owlmic"
+```
