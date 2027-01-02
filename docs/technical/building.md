@@ -7,12 +7,12 @@ This document provides step-by-step instructions for building the Android client
 ## 1. Prerequisites
 
 ### Windows Desktop App
-- **Rust**: Version 1.80+ (stable toolchain: `x86_64-pc-windows-msvc` or `x86_64-pc-windows-gnu`).
+- **Rust**: Version 1.85+ (Rust 2024 edition; stable toolchain: `x86_64-pc-windows-msvc` or `x86_64-pc-windows-gnu`).
 - **Inno Setup**: Version 6.2+ (for building the installer executable `ISCC.exe`).
 - **Git**: With submodule support.
 
 ### Linux Desktop App
-- **Rust**: Version 1.80+ (stable toolchain: `x86_64-unknown-linux-gnu`).
+- **Rust**: Version 1.85+ (Rust 2024 edition; stable toolchain: `x86_64-unknown-linux-gnu`, plus `x86_64-unknown-linux-musl` for static release builds).
 - **System Libraries**: `pkg-config`, `libasound2-dev`, `libdbus-1-dev`, `libpipewire-0.3-dev`, and `v4l2loopback-dkms`.
 - **Systemd**: For user service activation (`owlmic.service`).
 
@@ -48,7 +48,7 @@ This document provides step-by-step instructions for building the Android client
    ```
    This generates:
    - Windows: `target/release/owlmic.exe` (primary background tray app) and `target/release/owlmic_vcam.dll` (Windows 11 virtual camera driver).
-   - Linux: `target/release/owlmic` (native CLI/daemon with PipeWire, `v4l2loopback`, and native pairing dialogs).
+   - Linux: `target/release/owlmic` (native CLI/daemon with PipeWire, `v4l2loopback`, and native pairing dialogs). For portable static release binaries without a `glibc` version dependency, add the target with `rustup target add x86_64-unknown-linux-musl` and build with `cargo build --release --target x86_64-unknown-linux-musl` (output at `target/x86_64-unknown-linux-musl/release/owlmic`).
 
 5. **Package for Distribution**:
    - **Windows Installer**:

@@ -30,7 +30,7 @@ Context windows and model attention are finite resources. Bloating the prompt wi
    - State the action taken, key findings, and next steps directly and concisely.
 2. **No Full-File Echoing**:
    - When modifying code, never dump the entire modified file back in chat.
-   - Provide concise line references or clickable markdown file links (`[file.rs](file:///path/to/file.rs#L10-L25)`).
+   - Provide concise line references or clickable markdown file links (`[app.rs](desktop/crates/owlmic-app/src/app.rs#L10-L25)`).
 3. **Artifact Economy**:
    - When creating or updating markdown artifacts, **never re-summarize or duplicate artifact contents in chat**.
    - Point the user directly to the artifact and highlight only open decisions or critical verification results.
