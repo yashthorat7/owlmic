@@ -4,7 +4,6 @@
 Configures git core.hooksPath to scripts/hooks and sets executable permissions on POSIX systems.
 """
 
-import os
 import platform
 import subprocess
 import sys

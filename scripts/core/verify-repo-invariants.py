@@ -18,7 +18,8 @@ ERRORS = []
 
 BANNED_EXTENSIONS = {
     ".exe", ".dll", ".so", ".dylib", ".apk", ".aab", ".dex",
-    ".class", ".lib", ".a", ".pdb", ".msi", ".deb", ".AppImage", ".zip"
+    ".class", ".lib", ".a", ".pdb", ".msi", ".deb", ".rpm",
+    ".AppImage", ".zip", ".7z", ".iso"
 }
 
 # Construct pattern dynamically to avoid tripping CI name checker
@@ -41,11 +42,11 @@ def check_binaries_and_casing(files):
     for path in files:
         if not path.exists():
             continue
-        if path.suffix in BANNED_EXTENSIONS:
+        if path.suffix in BANNED_EXTENSIONS or path.name.lower().endswith(".tar.gz"):
             ERRORS.append(f"[BINARY BAN] Forbidden binary committed: {path.relative_to(ROOT)}")
             continue
         if path.suffix in {".md", ".rs", ".kt", ".kts", ".json", ".toml", ".html", ".ts", ".tsx"}:
-            if path.name == "verify-repo-invariants.py" or path.name == "allmake.md":
+            if path.name == "verify-repo-invariants.py":
                 continue
             try:
                 content = path.read_text(encoding="utf-8")
@@ -69,7 +70,7 @@ def check_tokio_restriction(files):
             if re.search(r"\buse\s+tokio\b|\btokio::", content):
                 ERRORS.append(
                     f"[CONCURRENCY INVARIANT] {rel} imports tokio. "
-                    "Blocking std::thread + crossbeam_channel is required outside Linux bt.rs."
+                    "Blocking std::thread + owlmic-hub mailboxes are required outside Linux bt.rs."
                 )
 
 def check_json_sources():

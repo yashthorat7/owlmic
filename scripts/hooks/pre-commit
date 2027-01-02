@@ -8,9 +8,9 @@ BRANCH_NAME=$(git rev-parse --abbrev-ref HEAD)
 if [ "$BRANCH_NAME" != "HEAD" ] && [ "$BRANCH_NAME" != "main" ]; then
     PATTERN="^(feat|fix|docs|refactor|perf|test|chore|build|ci)/[a-z0-9-]+$"
     if ! echo "$BRANCH_NAME" | grep -qE "$PATTERN"; then
-        echo "⚠️ WARNING: Branch name '$BRANCH_NAME' does not match style: <type>/<short-kebab-description>"
+        echo "⚠️ WARNING: Branch name '$BRANCH_NAME' does not match <type>/<short-kebab-description> (lowercase letters, digits, hyphens only)"
         echo "Allowed types: feat, fix, docs, refactor, perf, test, chore, build, ci"
-        echo "Example: refactor/repo-refactoring"
+        echo "Example: chore/clean-hooks"
     fi
 fi
 
