@@ -59,6 +59,14 @@ If the Owlmic tray tooltip reports **"Owlmic · Needs a repair"**, or if Owlmic 
 - To keep the PC playing, right-click the Owlmic icon in the tray (with a phone connected) and uncheck **Quiet PC speakers**.
 - Unmuting Windows yourself while Speaker runs also works: Owlmic leaves the mute alone until Speaker next starts.
 
+### System / Master Mute Behavior
+- Windows system/master mute silences the speaker audio streamed to your phone.
+- Owlmic's own **Quiet PC speakers** mute is tracked separately, so it mutes only your PC speakers without silencing playback on your phone.
+
+### Feedback Loop When Monitor Turns Off (`CABLE Input`)
+- When HDMI or monitor sleep causes Windows to switch the default playback device to `Owlmic Bridge` / `CABLE Input`, Owlmic skips muting the virtual bridge endpoint.
+- It also silences loopback capture while the virtual bridge is the default output, resuming automatically once a physical output device returns.
+
 ### Your Voice Is Too Quiet or Too Loud
 - Keep **Auto level** on (tap the live microphone waveform to open): it brings your voice to the same loudness whether you sit close to the phone or a few metres away.
 - If it is still not right for your meeting app, use the **Volume** slider in the mic settings (it applies on top of Auto level).

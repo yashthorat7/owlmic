@@ -15,19 +15,17 @@ Owlmic for PC runs as a lightweight, per-user background application in your Win
 
 ## 2. Download and Installation
 
-1. **Download the Setup Package**:
-   Download the latest `Owlmic-Setup-1.2.1.exe` installer from [GitHub Releases](https://github.com/diveshpatil9104/owlmic/releases) or the official website at [owlmic.com](https://owlmic.com).
+1. **Download the Installer**:
+   Get `Owlmic-Setup-1.2.1.exe` from [GitHub Releases](https://github.com/diveshpatil9104/owlmic/releases) or [owlmic.com](https://owlmic.com).
 
-2. **Run the Installer**:
-   - Double-click `Owlmic-Setup-1.2.1.exe`.
-   - Accept the license agreement.
-   - Choose whether Owlmic should launch automatically when you log in to Windows (recommended).
-   - Click **Install**.
+2. **Run Setup**:
+   - Launch `Owlmic-Setup-1.2.1.exe` and accept the license agreement.
+   - Choose whether Owlmic should start with Windows at login (recommended), then click **Install**.
 
-3. **Driver Installation Prompt**:
-   - During installation, Owlmic will configure the **Owlmic Mic** audio endpoint and the **Owlmic Cam** virtual camera.
-   - If prompted by Windows User Account Control (UAC), click **Yes** to allow `setup-audio-device.ps1` to configure the virtual audio endpoint and Windows Firewall rules.
-   - When setup completes, click **Finish**. Owlmic will launch silently into your taskbar system tray.
+3. **Approve Driver Setup**:
+   - Setup configures **Owlmic Mic** and **Owlmic Cam**.
+   - Click **Yes** on the UAC prompt so `setup-audio-device.ps1` can install the virtual audio endpoint and Windows Firewall rules.
+   - Click **Finish**. Owlmic starts in the system tray.
 
 ---
 
@@ -47,13 +45,9 @@ Settings and pairing tokens are stored securely in:
 
 ## 4. Verifying Installation
 
-1. Look for the **Owl icon** in your Windows notification area (system tray, next to the clock). Windows 11 may hide it under the **^** arrow; drag it onto the taskbar to keep it in view, or open Owlmic again from the Start menu to bring up its panel.
-2. Click the Owl icon:
-   - The Owlmic tray panel will slide open above the taskbar.
-   - You should see the 5-button bottom dock (**Connection**, **Camera**, **Mic**, **Speaker**, **Help**) and the main playground area.
-3. Open Windows Settings (`Win + I`) -> **System** -> **Sound**:
-   - Under **Input**, verify that **Owlmic Mic** is listed as an available recording device.
-4. Open the Windows **Camera** app:
-   - Verify that **Owlmic Cam** is available in your camera switcher.
+1. Check for the **Owl icon** in the system tray (on Windows 11 it may sit under **^**).
+2. Click the icon to open the tray panel and confirm the bottom dock (**Connection**, **Camera**, **Mic**, **Speaker**, **Help**) appears.
+3. Open **Settings** (`Win + I`) -> **System** -> **Sound** -> **Input** and confirm **Owlmic Mic** is listed.
+4. Open the Windows **Camera** app and confirm **Owlmic Cam** appears in the camera switcher.
 
-If either device shows an issue, see [`troubleshooting.md`](troubleshooting.md).
+If either device is missing or reports an issue, see [`troubleshooting.md`](troubleshooting.md).
